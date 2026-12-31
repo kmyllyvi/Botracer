@@ -1,7 +1,8 @@
 # Agents working on Botracer
 
-Botracer has two halves: the Designer (`designer/`) and the Installer (`plugin/`, `template/`,
-`harness/`).
+Botracer has three parts: Work, the team's board where agents build the backlog (`plugin/app/`); Install,
+the checks and agents it puts into a repo (`plugin/`, `template/`, `harness/`); and Design, the workflow
+designer (`designer/`, alpha).
 
 - **The Designer has its own rules**, in `designer/AGENTS.md`: `designer/index.html` stays one
   self-contained file that opens from `file://`, with no build step.

@@ -7,7 +7,7 @@ This file provides guidance to coding agents (Claude Code, Codex, and similar) w
 **Botracer Designer** — an agentic-workflow / SDLC pipeline builder, n8n-style: drag nodes onto a
 canvas, wire them together, and get a live subscription-vs-API cost estimate for the agent
 steps. It designs human-agent workflows (which steps are agents, which are deterministic tool calls,
-which need a named human) and is the Designer half of Botracer, shipped inside the app and kept
+which need a named human) and is the Design part of Botracer, shipped inside the app and kept
 usable on its own as the demo.
 
 ## Where this is going

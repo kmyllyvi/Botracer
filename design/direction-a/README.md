@@ -1,6 +1,6 @@
 # Direction A — Swiss signage (the shared look)
 
-The look both halves of the product use. Drawn in Doop (canvas `2Wn5inu0zd`), rebuilt there from
+The look every part of the product uses. Drawn in Doop (canvas `2Wn5inu0zd`), rebuilt there from
 Paper direction A, and first shipped in Workflow Designer on 2026-11-11
 ([decision 74](../../designer/docs/design/decisions/74-direction-a-reskin-shipped.md)).
 

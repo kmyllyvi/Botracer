@@ -1,34 +1,52 @@
 # Botracer
 
-**Design an agent workflow, see what it costs and where it will stall, then install it in your
-repo with the discipline that keeps it safe.**
+**A modular agent workflow app for software development and product management.**
 
-Botracer has two halves in one repo:
+Plan the backlog, let AI agents build it, and keep your own checks in charge. Take the parts you need.
 
-- **The Designer** (`designer/`): map how work flows today, plan the agent version, and price it
-  before anything is built. One HTML file; open `designer/index.html` in a browser.
-- **The Installer** (`plugin/`, `template/`, `harness/`): a coding agent installs a working
-  discipline into your repository: a backlog, checks that run before work is merged, a reviewer,
-  and a lessons file. Every real mistake becomes a rule, and where one can be written, a check
-  that fails the next time. The checks are plain files in your repo and keep working after the
-  install, with or without an agent.
+Pick an item and press Build. An agent builds it in its own copy of your repo, your checks run, and it
+comes back as a pull request with a reviewer's report. The backlog lives in git, so the whole team
+sees the same board.
+
+Botracer has three parts:
+
+1. **Work**, the team tool and the heart of it (`plugin/app/`). The board shows what's ready, being
+   built, in review and done. Each card shows its steps as they happen, and says why when it's stuck
+   or needs an answer.
+2. **Install**, what makes that safe (`plugin/`, `template/`, `harness/`). It puts a backlog, checks
+   that run before work is merged, a reviewer and a lessons file into your repo. Every real mistake
+   becomes a rule, and where one can be written, a check that fails the next time. The checks are
+   plain files in your repo and keep working with or without an agent.
+3. **Design**, the earliest part (`designer/`). Map how work flows today, plan the agent version, and
+   see what it costs and where it will stall.
 
 Built and tried with Claude Code first. The checks themselves are Node scripts and git hooks and
 don't depend on any agent.
 
 ## Try it
 
-- **Designer:** open `designer/index.html`.
-- **Installer:** in Claude Code, in the repo you want to install into, follow
-  [`plugin/v0/INSTALL.md`](plugin/v0/INSTALL.md). Start on a throwaway copy.
-- **The installer app** (macOS, early): [`plugin/app/README.md`](plugin/app/README.md).
+- **The app** (macOS), for Install and Work. You need Node 22+, git and a Claude login or API key;
+  pull requests also need GitHub's `gh`. Start on a throwaway copy of a repo.
+
+  ```
+  cd plugin/app && npm install && npm start
+  ```
+
+  Pick a project and what goes in; once it's installed, open its **Work** tab. More:
+  [`plugin/app/README.md`](plugin/app/README.md).
+- **Install without the app:** in Claude Code, in the repo you want to install into, follow
+  [`plugin/v0/INSTALL.md`](plugin/v0/INSTALL.md).
+- **Design:** open `designer/index.html` in a browser, or the app's **Workflows** tab.
 
 This repo runs its own harness: `node harness/bin/check.mjs` runs before a push to the main branches
 and on every pull request.
 
 ## Status
 
-Early. Used daily on this repo and tried on simulated projects (`sim/`); not yet on real teams. Expect things to change.
+Early, and not yet used by real teams. Expect things to change.
+
+- **Work** and **Install** are used daily to build Botracer itself, and tried on simulated projects (`sim/`).
+- **Design** is alpha: the least finished part, and the one that will change most.
 
 ## Help with it
 

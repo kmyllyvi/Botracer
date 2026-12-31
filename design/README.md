@@ -1,14 +1,13 @@
 # Design
 
-One design direction for the whole product: **Botracer**, in two halves, **Designer** and
-**Installer** *(Kimmo, 2026-11-13; "workflow" dropped from the name)*. Both look like one thing.
-The lockup is the yellow mark, "Botracer", and the half's name under it: "Designer" or
-"Installer". *(Kimmo, 2026-11-13; refines ONE-REPO R2: the shared design sits at the root, not
-under `designer/`.)*
+One design direction for the whole product: **Botracer**, in three parts, **Work**, **Install**
+and **Design** *(Kimmo, 2026-12-31; two halves until then)*. They look like one thing.
+The lockup is the yellow mark, "Botracer", and under it "Designer" or "Installer" *(Kimmo, 2026-11-13; refines ONE-REPO R2: the
+shared design sits at the root, not under `designer/`)*. Work is a tab in the Installer app and has no lockup so far.
 
 | Folder | What |
 |---|---|
-| [`direction-a/`](direction-a/README.md) | The shared look, Direction A "Swiss signage": the rules both halves follow |
+| [`direction-a/`](direction-a/README.md) | The shared look, Direction A "Swiss signage": the rules every part follows |
 | [`designer/`](designer/README.md) | Workflow Designer's views drawn in that look: canvas, Tools, Analysis, Compare, expanded card |
 | [`installer/`](installer/README.md) | The install wizard: stages 3–4 on one page, module tiles |
 | [`concept/`](concept/README.md) | **Signage**: the same look written project-neutral, for any project visualisation (tokens, two colour grammars, 8 patterns, paste-in CSS) |

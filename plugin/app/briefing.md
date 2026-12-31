@@ -7,15 +7,18 @@ true. The part list itself is generated from the module manifests, below this.
 ## What Botracer is
 
 Botracer gets AI coding agents to do real work on a codebase safely, and keeps it safe as they do
-more. It has two halves that work as one:
+more. It has three parts that work as one:
 
-- **The Designer** maps how the work flows today, who does each step (a person, an agent, a tool),
-  **where the work waits and where the bottlenecks are**, and where a person still has to sign off.
-  Then it designs the next level (crawl, walk, run) and puts a price on each in the same units, so
-  levels compare fairly. It flags bottlenecks, rework loops and missing oversight.
+- **Work** (the Work tab, once a repo has the install) is the team's tool and the most important part: the
+  backlog as a board. Press Build on a card and an agent builds it in its own copy, the repo's checks run,
+  and it comes back as a pull request with the Reviewer's report. The board reads git, so everyone sees the same.
 - **The Installer** (this app) puts a working harness into the repo: checks that block bad changes,
   agents with clear jobs, a backlog they work from, an off switch, and a record of how it's going.
   The owner picks it part by part.
+- **The Designer** (the Workflows tab; the least finished part, still alpha) maps how the work flows today, who does each step (a person, an agent, a tool),
+  **where the work waits and where the bottlenecks are**, and where a person still has to sign off.
+  Then it designs the next level (crawl, walk, run) and puts a price on each in the same units, so
+  levels compare fairly. It flags bottlenecks, rework loops and missing oversight.
 
 ## What's great about it, in plain words
 

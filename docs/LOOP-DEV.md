@@ -106,7 +106,7 @@ in `designer/`, `docs/ONE-REPO.md`), still released separately (tags `designer-v
 `installer-v0.x`) and linked by the design JSON contract (`gate-and-ledger/v3`; a change to it needs a version bump and
 an installer check).
 
-- **One plan, in Botracer's `loop/`.** Goals, roadmap, sprints and questions cover both halves.
+- **One plan, in Botracer's `loop/`.** Goals, roadmap, sprints and questions cover all three parts.
   Items are tagged **[BT]** or **[WD]**. The root `AGENTS.md` points at `designer/`.
 - **One sprint branch** (`sprint/NN`). Merge and close merges it at the close.
 - **Nothing from the private sources goes into `designer/`**, ever; the names gate covers it. Its
