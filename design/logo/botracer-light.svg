@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1129 160" width="1129" height="160" role="img" aria-label="Botracer">
+<title>Botracer</title>
+<g transform="translate(54.93280028431807 30) skewX(-14)">
+<g transform="translate(0 0)"><clipPath id="cBlight"><path d="M0 0H100L120 20V38L110 50L120 62V80L100 100H0Z M22 22H98V39H22Z M22 61H98V78H22Z" clip-rule="evenodd"/></clipPath><path d="M0 0H100L120 20V38L110 50L120 62V80L100 100H0Z M22 22H98V39H22Z M22 61H98V78H22Z" fill="none" stroke="#111111" stroke-width="10" clip-path="url(#cBlight)"/></g>
+<rect x="138" y="4" width="96" height="92" fill="#FFC400" stroke="#111111" stroke-width="8"/>
+<rect x="168" y="32" width="36" height="36" fill="#111111"/>
+<g transform="translate(252 0)"><clipPath id="cTlight"><path d="M0 0H116V22H69V100H47V22H0Z" clip-rule="evenodd"/></clipPath><path d="M0 0H116V22H69V100H47V22H0Z" fill="none" stroke="#111111" stroke-width="10" clip-path="url(#cTlight)"/></g>
+<path transform="translate(388 0)" d="M0 0H100L120 20V42L104 58L122 100H98L82 62H22V100H0Z M22 22H98V40H22Z" fill="#111111" fill-rule="evenodd"/>
+<path transform="translate(524 0)" d="M0 100V30L30 0H124V100H102V70H22V100Z M40 22H102V48H22V40Z" fill="#111111" fill-rule="evenodd"/>
+<path transform="translate(662 0)" d="M30 0H116V22H38L22 38V62L38 78H116V100H30L0 70V30Z" fill="#111111" fill-rule="evenodd"/>
+<path transform="translate(792 0)" d="M30 0H116V22H22V39H104V61H22V78H116V100H30L0 70V30Z" fill="#111111" fill-rule="evenodd"/>
+<path transform="translate(922 0)" d="M0 0H100L120 20V42L104 58L122 100H98L82 62H22V100H0Z M22 22H98V40H22Z" fill="#111111" fill-rule="evenodd"/>
+</g>
+</svg>

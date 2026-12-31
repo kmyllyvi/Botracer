@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "mode": "greenfield",
+  "decidedBy": "Robin",
+  "core": {
+    "rules": { "on": true, "why": "always" },
+    "lesson": { "on": true, "why": "always" },
+    "safety": { "off": "on", "checks": "on", "cases": "on", "status": "on", "replay": "on", "tripwire": "on", "approval": "notInV1" }
+  },
+  "modules": {
+    "intake": { "backlog": { "on": true }, "pm": { "on": true }, "slack": { "on": false, "notInV1": true } },
+    "build": { "dev": { "on": true }, "reviewer": { "on": true }, "workflow": { "on": false, "why": "level 0: you hand items over yourself" }, "ci": { "on": false, "why": "no remote yet" } },
+    "qa": { "blackbox": { "on": false, "notInV1": true } },
+    "watch": { "alerts": { "on": true, "why": "design: rows F and G" }, "tracker": { "on": false, "why": "nothing deployed" }, "triage": { "on": false, "why": "needs a tracker" }, "crosschecks": { "on": false, "notInV1": true } },
+    "insight": { "kpis": { "on": true }, "report": { "on": false } }
+  }
+}

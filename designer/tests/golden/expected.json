@@ -1,0 +1,70 @@
+{
+  "_about": "Expected figures for the golden runner. Every value is transcribed from the confirmed table in loop/publish/WFD-golden-cases.md (section 'The cases', plus Q-a for G4's 135), never from the page. 'row' names the table row each check comes from. Check kinds: 'has' = the text of that page area (whitespace collapsed, case-insensitive) contains the string; 'stat' = the Analysis header stat whose label starts with 'stat' shows 'value' as its leading number. Where the page rounds a table figure, the value is the page's display and 'note' says how (G3 27.5 shows 28; G6 67.5 shows 68; G3 4,584.67 shows 4,585).",
+  "cases": [
+    { "id": "G0", "file": "designer/pipelines/02-scrum-sdlc-baseline.json", "row": "G0 Scrum seed",
+      "checks": [
+        { "where": "summary", "has": "€23,040/sprint", "what": "design cost per sprint" },
+        { "where": "header", "has": "€49,920/mo", "what": "cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "12", "what": "touchpoints" },
+        { "stat": "ACTIVE HUMAN", "value": "320", "what": "person-hours per sprint" },
+        { "where": "inspector", "has": "Implement the story is the priciest step — €13,824", "what": "priciest step and its cost" }
+      ] },
+    { "id": "G1", "file": "loop/publish/golden/G1-one-person.json", "row": "G1 one person",
+      "checks": [
+        { "where": "summary", "has": "€600/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "1", "what": "touchpoints" },
+        { "stat": "HANDOFFS", "value": "0", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "1", "what": "pickups" },
+        { "stat": "ACTIVE HUMAN", "value": "30", "what": "header reads 30 min / run" }
+      ] },
+    { "id": "G2", "file": "loop/publish/golden/G2-seats-breakeven.json", "row": "G2 seats and breakeven",
+      "checks": [
+        { "where": "summary", "has": "€60/month", "what": "design = seats only" },
+        { "where": "inspector", "has": "Seats €60", "what": "seat total" },
+        { "where": "inspector", "has": "€200 / month if the covered steps were paid per API call", "what": "API cost of the covered steps" },
+        { "where": "inspector", "has": "seats cheaper by €140", "what": "seat saving" },
+        { "where": "inspector", "has": "Seats pay off from 30 runs", "what": "breakeven" }
+      ] },
+    { "id": "G3", "file": "loop/publish/golden/G3-walk-iteration.json", "row": "G3 walk, iteration; G3 against G6", "preload": ["G6"],
+      "checks": [
+        { "where": "summary", "has": "€2,116/sprint", "what": "design cost per sprint" },
+        { "where": "header", "has": "€4,585/mo", "what": "cost per month", "note": "table 4,584.67, page rounds" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "2", "what": "touchpoints" },
+        { "stat": "ACTIVE HUMAN", "value": "28", "what": "person-hours per sprint", "note": "table 27.5, page rounds to 28" },
+        { "stat": "HANDOFFS", "value": "2", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "2", "what": "pickups" },
+        { "where": "inspector", "has": "Review the change is the priciest step", "what": "priciest step" },
+        { "where": "inspector", "has": "69% of this design", "what": "priciest share" },
+        { "where": "summary", "has": "−€2,744/sprint (56.5%)", "what": "delta against G6" },
+        { "where": "verdict", "has": "56% cheaper", "what": "cheaper than baseline" },
+        { "where": "verdict", "has": "59% fewer human hours", "what": "fewer human hours" },
+        { "where": "verdict", "has": "33% fewer human touchpoints", "what": "fewer touchpoints" }
+      ] },
+    { "id": "G4", "file": "loop/publish/golden/G4-flow-states.json", "row": "G4 flow states; Q-a",
+      "checks": [
+        { "where": "summary", "has": "€1,350/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "4", "what": "touchpoints" },
+        { "stat": "HANDOFFS", "value": "3", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "2", "what": "pickups" },
+        { "stat": "ACTIVE HUMAN", "value": "135", "what": "active human min / run (Q-a)" }
+      ] },
+    { "id": "G5a", "file": "loop/publish/golden/G5a-oversight-gap.json", "row": "G5a oversight gap",
+      "checks": [
+        { "where": "summary", "has": "€260/month", "what": "design cost per month" },
+        { "where": "risks", "has": "Risks, oversight and gaps ALERT — Agent pays the refund", "what": "Risks status Alert naming the step" }
+      ] },
+    { "id": "G5b", "file": "loop/publish/golden/G5b-oversight-ok.json", "row": "G5b oversight in place",
+      "checks": [
+        { "where": "summary", "has": "€260/month", "what": "design cost per month" },
+        { "where": "risks", "has": "Risks, oversight and gaps NOTHING FLAGGED", "what": "Risks status Nothing flagged" }
+      ] },
+    { "id": "G6", "file": "loop/publish/golden/G6-baseline.json", "row": "G6 baseline for G3",
+      "checks": [
+        { "where": "summary", "has": "€4,860/sprint", "what": "design cost per sprint" },
+        { "where": "header", "has": "€10,530/mo", "what": "cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "3", "what": "touchpoints" },
+        { "stat": "ACTIVE HUMAN", "value": "68", "what": "person-hours per sprint", "note": "table 67.5, page rounds to 68" },
+        { "where": "verdict", "has": "Baseline — this process as it runs", "what": "baseline shows no saving" }
+      ] }
+  ]
+}

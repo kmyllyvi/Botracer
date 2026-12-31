@@ -1,0 +1,41 @@
+{
+  "id": "intake",
+  "name": "Intake",
+  "state": "built",
+  "sentence": "Turns what people ask for into work that can be built.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "backlog",
+      "name": "Backlog",
+      "state": "v1"
+    },
+    {
+      "id": "pm",
+      "name": "PM",
+      "state": "v1"
+    },
+    {
+      "id": "slack",
+      "name": "Slack connector",
+      "state": "coming"
+    }
+  ],
+  "parts": [
+    "intent",
+    "backlog",
+    "pm",
+    "wfd-import",
+    "chat-intent",
+    "transcripts"
+  ],
+  "claims": [
+    "G8"
+  ],
+  "coming": [
+    "Linear",
+    "GitHub issues",
+    "design import from Workflow Designer",
+    "intent from meetings"
+  ]
+}

@@ -1,0 +1,59 @@
+# Triggered fix (card `autofix`; INSTALL.md G19): an error in production starts an agent session in
+# CI that fixes it with a test and opens a pull request. Nobody opens the session; a person merges.
+# Copy to .github/workflows/autofix.yml. The installer fills in the base branch, the agent's install
+# line (the confirmed agent of harness/autonomy.json → agent) and the names of the secrets it reads;
+# it never writes a secret's value here. autofix.mjs decides what to take, keeps to the monthly cap
+# and never merges.
+name: autofix
+on:
+  push:
+    branches: [main]              # BASE: harness/autofix.json → base
+    paths:
+      - 'backlog.md'              # a new E- item pushed to the backlog starts a run
+  schedule:
+    - cron: '17 * * * *'          # hourly: triage reads the error tracker for new errors
+  repository_dispatch:
+    types: [error-reported]       # the tracker's webhook (via a small relay) starts it at once
+  workflow_dispatch: {}
+concurrency:
+  group: autofix                  # one session at a time; the next waits, none is cancelled
+  cancel-in-progress: false
+permissions:
+  contents: write                 # pushes fix/<id> branches, never the base
+  pull-requests: write
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120          # the hard stop; longer than the 90 min of agent time autofix.mjs gives a ticket, the rest is for the checks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # every branch: the month's spend is read from the loop's commits
+          token: ${{ secrets.AUTOFIX_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Install the coding agent
+        run: npm install -g @anthropic-ai/claude-code   # AGENT: the install line for autonomy.json → agent
+      - name: Who commits
+        run: |
+          git config user.name "autofix"
+          git config user.email "autofix@users.noreply.github.com"
+      - name: Triage, then fix one error on its own branch and open a pull request
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # AGENT KEY: the name the agent reads
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}   # TRACKER: the names triage reads (G12)
+          # A pull request opened with the default token starts no other workflow, so CI wouldn't
+          # check it. AUTOFIX_TOKEN (a fine-grained token or a GitHub App token) fixes that.
+          GH_TOKEN: ${{ secrets.AUTOFIX_TOKEN || github.token }}
+        run: node harness/bin/autofix.mjs --run
+      - name: Keep the run line
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autofix-log
+          path: logs/autofix.jsonl
+          if-no-files-found: ignore

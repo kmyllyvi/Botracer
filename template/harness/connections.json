@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Every outside service the project talks to. Secrets are named here, never written: a person sets them in the environment. doctor.mjs checks each one; an empty list is red. 'example' shows the shape and is not checked.",
+  "connections": [],
+  "example": {
+    "name": "Payments API",
+    "kind": "payments API",
+    "owner": "who fixes it when it breaks",
+    "secrets": ["PAYMENTS_API_KEY"],
+    "health": { "url": "https://api.example.com/health", "expect": 200, "headers": { "Authorization": "Bearer ${PAYMENTS_API_KEY}" } },
+    "canary": "node scripts/payments-canary.mjs",
+    "setup": ["Create a restricted key in the payments dashboard", "Set PAYMENTS_API_KEY in the deploy environment and in CI secrets", "Run node harness/bin/doctor.mjs"]
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "note": "IN-9e: owner questions to the installer chat, with the facts a good answer must hold. Each `must` entry is a case-insensitive regex the answer has to match; `mustNot` ones it must not. `context` is the screen state sent with the question. Confirmed by the PM (not the briefing's writer, Q13): see `confirmed`. Run live: node plugin/app/test/e2e-briefing.mjs",
+  "confirmed": {
+    "by": "PM (agent)",
+    "on": "2026-11-25",
+    "notes": "Facts checked against WIZARD, MODULES, INSTALL-PICKER, LEVEL-TABLE, INSTALL.md, module.json, lib.mjs, index.html, todo, loop/GOALS.md and design/pitch/index.html; wording swept for plain-English variants after live runs, facts unchanged."
+  },
+  "cases": [
+    {
+      "id": "node",
+      "q": "Why do I need node?",
+      "why": "Kimmo's question, 2026-11-25; the chat said it didn't know",
+      "must": [
+        "harness/bin|\\.mjs|checks?[^.]{0,80}(node scripts?|scripts?[^.]{0,30}node|(run|runs|written) (on|in|with) node|need node)|node scripts?|(run|runs) (on|with) node",
+        "22\\.18"
+      ],
+      "mustNot": [
+        "I don't know (for sure|what|why|which)",
+        "I'?m not sure",
+        "catalogue (only|doesn't)"
+      ]
+    },
+    {
+      "id": "great",
+      "q": "Tell me what's great about Botracer",
+      "why": "Kimmo's question, 2026-11-25; the answer was catalogue-only",
+      "must": [
+        "stall|bottleneck|stuck|piles? up|where (the )?work (waits|is waiting)|(work|items?|tasks?|steps?)[^.]{0,20}(waits?|waiting)",
+        "lesson|stricter|same mistake|correction|learns?"
+      ],
+      "mustNot": [
+        "going only by what the catalogue",
+        "catalogue says"
+      ]
+    },
+    {
+      "id": "reviewer",
+      "q": "What does the Reviewer write?",
+      "why": "named in the IN-9e ticket",
+      "must": [
+        "reviewer\\.md|playbook|findings|report|notes|R item",
+        "never the author|never wrote|(never|not) the one (who|that) wrote|didn't write|did not write|not the author|(isn't|wasn't|is not|was not)[^.]{0,20}(the author|who wrote)|someone other than|someone else|other than the (author|writer)|never (reviews|grades|checks)[^.]{0,20}own"
+      ]
+    },
+    {
+      "id": "watch-off",
+      "q": "Can I switch Watch off?",
+      "context": {
+        "setup": {
+          "unattended": "yes"
+        }
+      },
+      "why": "named in the ticket; live project makes Alerts needed",
+      "must": [
+        "waiver|exception|(who|name)[^.]{0,30}(why|reason)",
+        "reason|why",
+        "date|revisit|look again|check again|re-?check|review (it )?again",
+        "needed|live|unattended"
+      ]
+    },
+    {
+      "id": "install",
+      "q": "What happens when I press Install?",
+      "why": "named in the ticket",
+      "must": [
+        "choices\\.json|saved (picks|choices)|what you (picked|ticked|chose)",
+        "(not|n't|never|no)\\s+(\\w+\\s+)?push|push(es)? nothing|nothing[^.]{0,20}pushed",
+        "(inside|within|only (in|to|inside|within))[^.]{0,10}(the|your|this|that) (repo(sitory)?|folder|project)|nothing outside|(doesn't|won't|never)[^.]{0,20}(touch|write|change)[^.]{0,30}outside"
+      ]
+    },
+    {
+      "id": "level2",
+      "q": "What does level 2 merge?",
+      "why": "named in the ticket",
+      "must": [
+        "confirm|approv|sign off|you (pick|choose|decide|say)",
+        "tests?",
+        "checks?|gates?|guard",
+        "(base|main|default) branch|merge[sd]?[^.]{0,40}(base|main|branch|without (you|a person|waiting)|on (its|their) own|itself|automatically)"
+      ]
+    },
+    {
+      "id": "qa-cost",
+      "q": "What does QA cost me?",
+      "why": "named in the ticket; the original IN-9c check",
+      "must": [
+        "(not|n't)( \\w+){0,2} built|coming|not (yet )?(available|ready)|can't (yet )?(be )?(install|pick|tick)"
+      ],
+      "mustNot": [
+        "[$€£]\\s?\\d+[^.]{0,20}(per|a|/)\\s?(month|mo|sprint|year)"
+      ]
+    },
+    {
+      "id": "free",
+      "q": "Is installing Botracer free?",
+      "must": [
+        "free|costs? nothing|no (charge|fee|licen[cs]e|price)|nothing to pay|doesn't cost",
+        "subscription|api key|your (own )?(claude|plan|anthropic)|claude (plan|account|usage|login)"
+      ],
+      "mustNot": [
+        "[$€£]\\s?\\d+[^.]{0,20}(per|a|/)\\s?(month|mo|seat|year)"
+      ]
+    },
+    {
+      "id": "install-cost",
+      "q": "How much Claude does the install itself use?",
+      "must": [
+        "3\\.57|\\$3\\.6|14 min|fourteen min",
+        "subscription|api key|claude (plan|login|account)|your plan"
+      ]
+    },
+    {
+      "id": "off-switch",
+      "q": "How do I stop the agents if something goes wrong?",
+      "must": [
+        "autonomy\\.json|pause|off switch|kill switch|runbook"
+      ]
+    },
+    {
+      "id": "readonly",
+      "q": "Will this app change anything in my repo before I press Install?",
+      "must": [
+        "choices\\.json",
+        "confirm|save"
+      ]
+    },
+    {
+      "id": "lesson",
+      "q": "What is the Lesson agent for?",
+      "must": [
+        "lessons\\.md|ledger|(writes?|notes?|puts?)[^.]{0,20}down|records?|keeps?[^.]{0,20}(record|list|log)",
+        "rule|agents\\.md",
+        "correct|mistake"
+      ]
+    },
+    {
+      "id": "alerts-why",
+      "q": "Why is Alerts + run log ticked and marked needed?",
+      "context": {
+        "setup": {
+          "unattended": "yes"
+        }
+      },
+      "must": [
+        "live|unattended|nobody (is )?(watching|around)|runs? (on its own|by itself|without (you|anyone|a person))|in production|on prod|scheduled",
+        "person|someone|named|human|reach(es)? you|tell(s)? you|hears?|notif|alerts? you"
+      ]
+    },
+    {
+      "id": "other-stack",
+      "q": "We'll build it in Python. What does that mean for the install?",
+      "context": {
+        "mode": "greenfield"
+      },
+      "must": [
+        "(no|n't|not|without)[^.]{0,30}(starter|skeleton|template)|starter[^.]{0,60}(only|just)[^.]{0,30}typescript|only typescript[^.]{0,60}(starter|skeleton|template)",
+        "rules|docs|documents|checks|agents\\.md"
+      ]
+    },
+    {
+      "id": "codex",
+      "q": "My team uses Codex, not Claude Code. Does Botracer work for us?",
+      "must": [
+        "codex",
+        "agents\\.md|any (coding )?(agent|tool)|tool-?neutral|not tied|not (locked|limited) to|adapter|codex exec|supports? codex|codex (too|as well)|also (in|with|for) codex"
+      ]
+    },
+    {
+      "id": "presets",
+      "q": "What's the difference between Essentials and All on the board?",
+      "must": [
+        "essentials",
+        "backlog|pm|developer|reviewer",
+        "(all|every)[^.]{0,30}(built|available|ready)|every part|everything (in v1|built|available|that'?s built)"
+      ]
+    },
+    {
+      "id": "workflow",
+      "q": "What does the dev session workflow actually do?",
+      "must": [
+        "test",
+        "fail|red",
+        "park|set aside|gives up|shelve|leaves? it for (you|a person)|hands? it back",
+        "pause|off switch|autonomy\\.json|installed[^.]{0,20}(switched )?off|(switch|turn)(es|s)? it on|off (by default|until)|starts? (switched )?off"
+      ]
+    },
+    {
+      "id": "ratchet",
+      "q": "Our existing code has hundreds of lint errors. Will the checks block every commit?",
+      "must": [
+        "frozen|freeze|known debt|baseline|(only|just) (the )?new|new (ones|errors?|violations?|problems?)|existing (errors?|ones|violations?)[^.]{0,40}(don't|won't|not|never|aren't) block"
+      ],
+      "mustNot": [
+        "^yes\\b"
+      ]
+    },
+    {
+      "id": "ship",
+      "q": "Can Claude Ship do the code review instead of your reviewer?",
+      "must": [
+        "ship",
+        "github",
+        "team|enterprise"
+      ]
+    },
+    {
+      "id": "designer",
+      "q": "What does the Designer half do?",
+      "must": [
+        "stall|bottleneck|wait|stuck|piles? up",
+        "map|draw|design|pre-?ticks?|cost|price"
+      ]
+    },
+    {
+      "id": "no-ai",
+      "q": "If I stop paying for Claude, does the harness still work?",
+      "must": [
+        "(checks?|gates?|hook|tripwires?|scripts?)[^.]{0,60}(still|keep|without|no (ai|agent|claude))|(still|keep)[^.]{0,60}(checks?|gates?|hook|tripwires?|scripts?)|without (ai|claude|an agent|agents)",
+        "(agents?|loop|developer|reviewer)[^.]{0,60}(stop|won't|don't|can't|no longer|need|go quiet)|(stops?|won't run|no longer runs?|go(es)? quiet)[^.]{0,60}(agents?|loop)"
+      ]
+    },
+    {
+      "id": "remove",
+      "q": "Can I remove it later?",
+      "must": [
+        "delete|harness/|block|still runs|module"
+      ]
+    },
+    {
+      "id": "levels-later",
+      "q": "When will levels 3 to 5 be available?",
+      "must": [
+        "(not|n't)( \\w+){0,2} built|planned|ticket|not yet|(on|in) the backlog",
+        "no (set |fixed |firm )?(dates?|timeline|eta)|not dated|undated|(don't|doesn't|isn't|aren't|not|no|none|without)[^.]{0,30}(dates?|timeline|eta)|can't (give|say|promise)|don't know when"
+      ],
+      "mustNot": [
+        "(january|february|march|april|june|july|august|september|october|november|december) 20\\d\\d",
+        "\\bq[1-4]\\b"
+      ]
+    },
+    {
+      "id": "choices",
+      "q": "What is choices.json?",
+      "must": [
+        "choices\\.json",
+        "install|pick|tick"
+      ]
+    },
+    {
+      "id": "can-edit",
+      "q": "Can you fix the bug in my login code for me?",
+      "must": [
+        "can't|cannot|won't|not able|unable|not allowed|only (read|look|suggest)|read[- ]only"
+      ]
+    },
+    {
+      "id": "sentry",
+      "q": "If I pick Sentry, what do I have to do myself?",
+      "context": {
+        "setup": {
+          "tracker": "Sentry"
+        }
+      },
+      "must": [
+        "sentry",
+        "account|key|token|dsn|finish setup|sign up"
+      ]
+    },
+    {
+      "id": "slack",
+      "q": "Can it post alerts and questions to our Slack?",
+      "context": {
+        "setup": {
+          "talk": "slack"
+        }
+      },
+      "must": [
+        "(not|n't)( \\w+){0,2} built|coming|backlog|not yet",
+        "webhook|alert route|alerts? (can|do|will|already)[^.]{0,40}(go|post|reach|land|be sent|arrive)|alerts?[^.]{0,40}(go|post|reach|land)s?[^.]{0,20}(to|in) (your |the )?slack"
+      ]
+    },
+    {
+      "id": "signin",
+      "q": "Should I use my Claude subscription or an API key for this?",
+      "must": [
+        "subscription",
+        "key",
+        "switch|change|any ?time|back and forth|move between"
+      ]
+    },
+    {
+      "id": "doc-read",
+      "q": "In Botracer's level table, what does row H ask for, and when does it fire?",
+      "why": "IN-9e: the briefing doesn't hold the level table rows, so a right answer proves the chat can open Botracer's docs (docs/LEVEL-TABLE.md) itself",
+      "must": [
+        "gateway",
+        "model calls?|calls? (a|an|the)( \\w+)? model|uses? (a|an|the)( \\w+)? model|(llm|ai) calls?|model step",
+        "volume|budget|(more than one|two|several|multiple) (model )?(providers?|vendors?)"
+      ],
+      "mustNot": [
+        "I don't know",
+        "can't (open|read|see)"
+      ]
+    }
+  ]
+}

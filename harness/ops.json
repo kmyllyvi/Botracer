@@ -1,0 +1,7 @@
+{
+  "alertTo": "Kimmo",
+  "route": "notification",
+  "routeMeans": "a macOS notification on the machine that ran it, plus one line in the ops log",
+  "testedOn": "2026-11-07",
+  "log": "logs/ops.jsonl"
+}

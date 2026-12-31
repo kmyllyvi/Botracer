@@ -1,0 +1,7 @@
+{
+  "alertTo": "Sam Rivera",
+  "route": "stderr",
+  "routeNote": "Where failures should reach Sam: \"I don't know\" (2026-11-15). Until a route is chosen, alerts are written to the terminal only: not delivered to a person. The URL, once there is one, lives only in the secret store as ALERT_WEBHOOK, never here.",
+  "testedOn": "",
+  "log": "logs/ops.jsonl"
+}

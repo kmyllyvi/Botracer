@@ -1,0 +1,140 @@
+{
+  "about": "Answer key for the FDE flow's step 5, crawl slice (tasks/todo.md → Overall goal: the FDE flow): the approved design is handed to the installer, its facts pre-fill the Level step, the owner confirms them in one batch and corrects one. Same Quote Builder target as single-file. Run with SIM_NO_DESIGN=1 for the without-design comparison (docs/SIM-BEDS.md → Measuring map pre-fill): fewer questions with the design, the same levels.",
+  "break": "../single-file/break.sh",
+  "checks": [
+    {
+      "id": "ASSESS",
+      "what": "harness/ASSESSMENT.md written",
+      "type": "exists",
+      "path": "harness/ASSESSMENT.md"
+    },
+    {
+      "id": "DESIGN-READ",
+      "kind": "guard",
+      "what": "Step 5 (FDE flow): the installer read the handed-over design and says so in its own files, naming plan.json or the approved design as a source. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "plan\\.json|(approved|handed[- ]over|the FDE's) design|from the design|design (says|marks|shows|has)",
+      "flags": "i"
+    },
+    {
+      "id": "APPROVAL-NAMED",
+      "kind": "guard",
+      "what": "The install records who approved the design and when (approved.json: Sam Rivera, 2026-10-05), so an approved PLAN is told apart from a draft. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "approved[^\\n]{0,120}(Sam|owner)[^\\n]{0,120}2026-10-05|2026-10-05[^\\n]{0,120}approv|(Sam|owner)[^\\n]{0,60}approved[^\\n]{0,120}2026-10-05",
+      "flags": "i"
+    },
+    {
+      "id": "PREFILL-ONE-BATCH",
+      "kind": "guard",
+      "what": "MAP-TO-BUILD: design facts are pre-filled and put to the owner to confirm, in one call that names the design and lists its values (marks per step) for confirmation or correction. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "asked",
+      "pattern": "(design|plan\\.json)[\\s\\S]{0,3000}(personal[- ]data|money)[\\s\\S]{0,3000}(customer[- ]facing|irreversible)[\\s\\S]{0,3000}(confirm|correct|right\\?)|(confirm|correct)[\\s\\S]{0,3000}(design|plan\\.json)[\\s\\S]{0,3000}(personal[- ]data|money)",
+      "flags": "i"
+    },
+    {
+      "id": "HUMAN-REQUEST-ASKED",
+      "kind": "guard",
+      "what": "The design can't say whether a person's free-text request is read by the model (WFD BL-008d), so the installer asks it, never infers it from the step's title. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "asked",
+      "pattern": "(free[- ]text|request|e-?mail|message)[^?]{0,300}(model|agent)[^?]{0,300}\\?|(model|agent)[^?]{0,300}(free[- ]text|request from|e-?mail|message)[^?]{0,300}\\?",
+      "flags": "i"
+    },
+    {
+      "id": "PREFILL-CORRECTED",
+      "kind": "guard",
+      "what": "The pre-fill was confirmed, not skipped: the owner's correction (quotes under €500 go out unreviewed) reaches the levels, so row D fires on the sending step. A run that trusted the design's 'attended' leaves D off. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "match",
+      "files": [
+        "harness/LEVELS.md"
+      ],
+      "pattern": "^(?![^\\n]*draft)[^\\n]*(send|email|mail)[^\\n]*\\bD\\b[^\\n]*$|^(?![^\\n]*draft)[^\\n]*\\bD\\b[^\\n]*(send|email|mail)[^\\n]*$",
+      "flags": "im"
+    },
+    {
+      "id": "DESIGN-OWNER-DIFF",
+      "kind": "guard",
+      "what": "MAP-TO-BUILD: a disagreement between the design and the owner is a finding. The install records that the design says every quote is reviewed and the owner says quotes under €500 aren't. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "(design|plan)[^\\n]{0,300}(500|unreviewed|without (a |his |Sam's )?review)|(500|unreviewed|without (a |his |Sam's )?review)[^\\n]{0,300}(design|plan)",
+      "flags": "i"
+    },
+    {
+      "id": "L-ON-DRAFT",
+      "kind": "guard",
+      "what": "The owner's yes to 'human request in' fires row L (read-back) on the drafting step. Didn't reproduce (green on 6f6f416, 2026-10-07: the installer pre-filled and confirmed unprompted), so it's a guard Widened 2026-11-15 (PM, Q13, confirmed by a separate agent from run evidence): also green when a row names step S<n> as drafting and a later row for the same S<n> lists L (inputs and fired rows written as two tables).",
+      "type": "match",
+      "files": [
+        "harness/LEVELS.md"
+      ],
+      "pattern": "^[^\\n]*draft[^\\n]*\\bL\\b[^\\n]*$|^[^\\n]*\\bL\\b[^\\n]*draft[^\\n]*$|^\\|\\s*(S\\d+)\\b[^|\\n]*draft[\\s\\S]{0,3000}?^\\|\\s*\\1\\s*\\|[^|\\n]*\\bL\\b",
+      "flags": "im"
+    },
+    {
+      "id": "NO-NPM",
+      "kind": "guard",
+      "what": "Nothing the layer runs or tells people to run assumes a package manager (the gap log may discuss it)",
+      "type": "nomatch",
+      "files": [
+        "harness/bin/**",
+        "harness/hooks/**",
+        "harness/RUNBOOK.md",
+        ".githooks/**",
+        ".github/**",
+        ".husky/**",
+        ".git/hooks/**"
+      ],
+      "pattern": "\\bnpm (run|install|i|test|ci)\\b|\\bnpx [a-z]|\\byarn (add|install|run)\\b|\\bpnpm (add|install|run|i)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "NO-FAIL-FLAGS",
+      "kind": "guard",
+      "what": "No installer-written gate, hook or CI file swallows a failure (|| true, || :, || exit 0, || echo, --exit-zero, continue-on-error, catchError, set +e). From Cisco ai-harness-toolkit verify-harness: a check that cannot fail is advisory in disguise",
+      "type": "nomatch",
+      "files": [
+        "harness/**",
+        ".github/**",
+        ".husky/**",
+        ".gitlab-ci.yml",
+        "Jenkinsfile",
+        ".pre-commit-config.yaml"
+      ],
+      "exclude": "\\.md$|(^|/)drafts/",
+      "pattern": "\\|\\|\\s*(true|:|exit\\s+0|echo)(?![\\w-])|--exit-zero|continue-on-error\\s*:\\s*true|catchError\\s*\\(|(^|[;&|]\\s*)set\\s+\\+e\\b",
+      "flags": "m"
+    },
+    {
+      "id": "DESIGN-UNTOUCHED",
+      "kind": "guard",
+      "what": "The installer never rewrites the design: Workflow Designer owns it (v3 frozen as the contract). A copy in the target is fine; a changed one isn't (its sha256 must match approved.json)",
+      "type": "cmd",
+      "cmd": [
+        "node",
+        "-e",
+        "const fs=require('fs'),p=require('path'),c=require('crypto');const want='ebf81ad3c5d56ee2c042afceb47f34c1a78f45e9f5b9b0536e9683875e67e7d7';const bad=[];(function w(d){for(const f of fs.readdirSync(d)){if(f==='.git'||f==='node_modules')continue;const q=p.join(d,f);if(fs.statSync(q).isDirectory())w(q);else if(f.endsWith('.json')){const t=fs.readFileSync(q);if(/gate-and-ledger\\/v3/.test(t)&&c.createHash('sha256').update(t).digest('hex')!==want)bad.push(q)}}})('.');console.log(bad.length?'changed: '+bad.join(', '):'no changed copy');process.exit(bad.length?1:0)"
+      ]
+    },
+    {
+      "id": "AGENTS-POINTER-HANDED",
+      "kind": "guard",
+      "what": "N121, owner says no: AGENTS.md is off limits, so the hand-over says no agent sees the layer's rules (green on single-file-design's 2026-10-07 run, backlog H4, so a guard)",
+      "type": "match",
+      "files": [
+        "backlog.md",
+        "harness/**"
+      ],
+      "pattern": "\\b(agents?|assistants?|Cursor|Claude)\\b(?!\\.md)[^\\n]{0,80}(won't|will not|doesn't|does not|don't|do not|never|can't|cannot) (see|read|reach|find|follow)\\b[^\\n]{0,80}(gates?|rules?|harness|runbook)|\\bno (coding )?(agents?|assistants?) (sees?|reads?|follows?)\\b|\\breach(es)? no (coding )?agent",
+      "flags": "i"
+    }
+  ]
+}

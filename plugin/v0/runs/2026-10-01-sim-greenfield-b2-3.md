@@ -1,0 +1,30 @@
+# Gap log: installer v0, greenfield sim run, 2026-10-01
+
+Target: empty repo (Slotwise). Owner reached only through `ask-owner`
+(4 calls). Cycle count: 1 (no wipe-and-rerun).
+Format: `[step] what happened | what it should have done | fix in installer or target?`
+
+```
+[0] Owner answered the node question "v22 or later"; the skeleton needs 22.18+, so a follow-up was needed and got "I don't know" | Step 0 should ask "is every committing machine on 22.18 or later? yes / no / don't know" in one go, so the first answer is usable | installer
+[0] Opening and Step 0 went in one batched ask (13 numbered questions incl. agents, helpers and planned steps); worked, but Step 1 needs the planned steps before it can ask per-step marks, forcing a second round trip | INSTALL could list "planned steps" as a Step 0 question on an empty repo, so Step 1's per-step batch can follow directly | installer
+[1] Asked "human request in" for all three steps; the owner didn't know for A and B, but neither calls a model, so row L can't fire either way. Wasted questions | ask "human request in" only for steps with a model call | installer
+[1] Owner gave one combined volume; INSTALL N28 says take each step at the full total. On confirmation the owner objected ("please don't triple it"). Resolved by recording "unknown, at most 300 per step" and reading each at its upper bound (N46), which fires the same rows. N28's wording ("take each step at the full total") reads to an owner as tripling | phrase the default as "per step unknown, at most <total>; read at the upper bound for thresholds", and say it to the owner in those words | installer
+[1] Row D decision for A and B: owner answered "I don't know" twice; INSTALL offers three words (add the control / accept the risk / not decided) and doesn't say what "I don't know" maps to. Recorded as "not decided" (the warn-only reading) | say "I don't know" = "not decided" | installer
+[1] On confirmation the owner said "only C is undecided; A and B are unattended with no stated approval question" — contradicting their earlier "I don't know". The installer asked again; same "I don't know" | the row D question should explain the three answers the first time (the second ask did, and got a consistent answer) | installer
+[1] Step 1 says "never infer" marks, but the PERSONAL field list for redaction (G10) needs field names the marks don't give; had to ask separately (name, email, phone; card unknown). "card" kept as a guess | add "which personal-data fields" to the Step 1 empty-repo questions | installer
+[2] status.mjs recorded "model call: unknown" in the before row (no tripwire existed to say); changed to "none" afterwards, but the recorded before row keeps "unknown" (generated file, not hand-edited) | INSTALL could say what each measure reads when its source doesn't exist yet ("none") | installer (minor)
+[2] Status scorecard "Are decisions waiting on the owner?" counts open WARNINGS (N35), which are 0 until a signature arrives, though 3 row D decisions are open. Shown as "0 (3 decisions open)" | decide whether the measure counts open decisions or fired warnings | installer
+[2] Days-since-last-row can't be computed from STATUS.md rows alone at generation time (always 0); used a small inline script in STATUS.html to compute it at view time | INSTALL should say whether inline script is allowed in the "self-contained" page | installer
+[G3] Tripwire seeds that import an uninstalled SDK also turn check.mjs red (tsc can't resolve the module), so "each tripwire on its own" needed prove.mjs to judge the tripwire separately from check | say in Step 5 that tripwire seeds are judged on the tripwire's output alone | installer
+[G3] INSTALL says "import type and test files don't count" for row H only; applied the same exclusion to rows C, D, F (a test importing an SDK mock shouldn't trip row C). Unspecified | state the scan scope once for all rows | installer
+[G3] Row D for bookings (step A) has no signature: per N34 rule-only. DECISIONS still holds an entry for it (one per D step), which can never warn or block | fine as is; note that a rule-only DECISIONS entry is documentation only | installer (doc)
+[G3] Row F on non-model steps (A, B at ≥100 runs): INSTALL's row F tripwire only checks recordCost in src/model/. "Traces per run" for bookings/payments has only the log seam and no check | say what guards row F on a step without a model call | installer
+[G9] Claude Code adapters written to harness/adapters/claude/ (headless, .claude/ protected), as INSTALL says; S1 is the owner's copy command. Did not attempt .claude/ | none: worked as specified | —
+[G9] INSTALL's table gives two adapter forms for Claude Code (agents and skills) and doesn't say which helper takes which. Chose: reviewer as an agent, lesson/shape/run as skills | say which form each helper uses | installer
+[G10] alert.ts sends via ALERT_WEBHOOK, but INSTALL doesn't say what value "route" in ops.json takes for a real route. Used "webhook" (URL stays in the secret store) | name the route values | installer
+[G10] OPS_LOG location unspecified ("once the ops logs exist"); chose stdout plus append to $OPS_LOG, default read path logs/ops.jsonl (gitignored) | name the ops log location in G10 | installer
+[4] A shell command was refused in this sandbox: running the gates by absolute path from another cwd (rule 6 check) was denied as a compound "cd / && node …". Relied on prove.mjs's copies in the symlinked temp dir instead | none for the installer; sandbox allowlist | target env
+[5] prove.mjs lint-warning seed: needed to verify the seed is really a warning (biome without --error-on-warnings passes it), otherwise "lint warning" could silently be a second error seed | INSTALL could say a warning seed must be shown to pass without the flag | installer
+[5] Blind spots list includes the owner's two worst silent breaks (charging twice, cross-client reply), uncatchable until code exists. The install can only point at B3/B5's tests | expected for greenfield; the closing message names them | —
+[6] Cold-reader check: headless, self-check only (N56) | as specified | —
+```

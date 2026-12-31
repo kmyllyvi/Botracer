@@ -1,0 +1,2 @@
+# Append-only ledgers: two branches each adding rows keep both, never a conflict.
+STATUS.md merge=union

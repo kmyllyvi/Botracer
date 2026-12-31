@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mockup — Flow deepdive: visual weight (ux/21 §14, approved 2026-09-26)</title>
+<style>
+  /* Tokens copied verbatim from index.html's :root / dark-mode block so this mockup reads in the
+     product's own palette. Only the tokens this page actually uses are included. Zero new custom
+     colour properties are introduced anywhere below — decision 47 §10.1's binding constraint.
+     Every fill/halo/stripe is a color-mix() of these tokens, so dark mode is inherited for free. */
+  :root{
+    --bg:#F2F4F7;
+    --surface:#FFFFFF;
+    --surface-2:#E8EBF0;
+    --border:#D6DBE3;
+    --text:#1B1F27;
+    --text-dim:#5B6472;
+    --accent:#2F6A96;
+    --accent-ink:#FFFFFF;
+    --good:#2F7350;
+    --good-bg:#E4F2E9;
+    --bad:#B0463E;
+    --bad-bg:#F6E6E4;
+    --type-gate:#9C5209;     --type-gate-bg:#FCEEDD;
+    --type-tool:#0B6E77;     --type-tool-bg:#E2F4F5;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10131A;
+      --surface:#181C25;
+      --surface-2:#212632;
+      --border:#2C3240;
+      --text:#E7EAF0;
+      --text-dim:#8B93A5;
+      --accent:#6CA6D9;
+      --accent-ink:#0C1119;
+      --good:#5FB98A;
+      --good-bg:#1B2A22;
+      --bad:#D97A72;
+      --bad-bg:#2E1E1D;
+      --type-gate:#E0A059;     --type-gate-bg:#2E2113;
+      --type-tool:#4FC2C9;     --type-tool-bg:#16292A;
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:"Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background:var(--bg); color:var(--text); padding:32px; line-height:1.4;
+  }
+  h1{ font-size:1.1rem; margin:0 0 4px; }
+  .lede{ color:var(--text-dim); font-size:.85rem; max-width:800px; margin:0 0 6px; }
+  .theme-note{ font-size:.72rem; color:var(--text-dim); margin:0 0 24px; }
+  .theme-note code{ background:var(--surface-2); padding:1px 5px; border-radius:4px; }
+
+  .toggle-row{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+  .toggle-row button{
+    font: inherit; font-size:.76rem; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;
+  }
+  .toggle-row button[aria-pressed="true"]{ border-color:var(--text); font-weight:700; }
+
+  .analysis-view-inner{ max-width:980px; }
+
+  /* ---- deepdive shell ---- */
+  .deepdive-head h3{ margin:0 0 3px; font-size:1rem; }
+  .deepdive-caveat{
+    font-size:.8rem; color:var(--text-dim); margin:0 0 18px; line-height:1.5;
+    background:var(--surface-2); border-radius:8px; padding:10px 12px;
+  }
+
+  /* ================================================================================
+     THE PIPE — ux/21 §2 layout, §14 visual weight. Scrolls inside its own box below
+     520px, unchanged (§14.8).
+     ================================================================================ */
+  .flow-pipe-outer{ overflow-x:auto; padding-bottom:2px; }
+  .flow-pipe-stack{ display:flex; flex-direction:column; gap:14px; margin:8px 0 6px; min-width:520px; }
+  .flow-pipe-row{ display:flex; align-items:center; gap:10px; position:relative; }
+  /* §14.5: clamp overhang room reserved on the row itself, grown for the bigger beam. */
+  .flow-pipe-row.has-clamp{ padding:18px 0 46px; }                       /* was 12px 0 34px */
+  .flow-pipe-row[data-open="false"].has-clamp{ padding:12px 0 30px; }    /* muted clamp is smaller, §14.7 */
+  .flow-pipe-row[data-open="false"]{ cursor:pointer; }
+  .flow-pipe-row[data-open="false"]:hover .flow-pipe{ filter:brightness(0.98); }
+  .flow-pipe-row-label{
+    flex:0 0 92px; font-size:.74rem; font-weight:700; text-transform:capitalize; color:var(--text-dim);
+    display:flex; align-items:center; gap:5px;
+  }
+  .flow-pipe-row[data-open="true"] .flow-pipe-row-label{ color:var(--text); }
+  .flow-pipe-open-badge{
+    font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:1px 6px;
+    color:var(--text);
+  }
+  .flow-pipe-row[data-open="true"] .flow-pipe{ outline:2px solid var(--text); outline-offset:2px; }
+
+  /* ---- §14.1/§14.3: thicker outline, 48px tall (open row); §14.7 thins it for muted rows ---- */
+  .flow-pipe{
+    flex:1; display:grid; grid-template-columns:repeat(5,1fr) 14px minmax(90px,120px);
+    height:48px; border-radius:8px; border:2.5px solid var(--text); position:relative; overflow:visible;
+  }
+  .flow-pipe-row[data-open="false"] .flow-pipe{ height:36px; border-width:1.5px; border-color:var(--border); }
+
+  .flow-pipe-seg{
+    position:relative; display:flex; align-items:center; justify-content:center; gap:3px;
+    flex-wrap:wrap; border-right:1px solid var(--surface); overflow:visible; padding:2px;
+    --flow-fill-mix: 46%;                                                /* §14.2 */
+  }
+  .flow-pipe-row[data-open="false"] .flow-pipe-seg{ --flow-fill-mix: 22%; }   /* §14.7, muted */
+  .flow-pipe-seg:first-child{ border-radius:6px 0 0 6px; }
+  .flow-pipe-gap{ border:none; background:none !important; }
+  .flow-pipe-seg.notplaced{ border-radius:0 6px 6px 0; border:1.5px dashed var(--border); border-left:none; }
+
+  /* §14.2: intensified, still token-derived fill */
+  .flow-pipe-seg[data-state="bottleneck"]{ background:color-mix(in srgb, var(--bad) var(--flow-fill-mix), var(--bad-bg)); }
+  .flow-pipe-seg[data-state="watch"]{ background:color-mix(in srgb, var(--type-gate) var(--flow-fill-mix), var(--type-gate-bg)); }
+  .flow-pipe-seg[data-state="good"]{ background:color-mix(in srgb, var(--good) var(--flow-fill-mix), var(--good-bg)); }
+  .flow-pipe-seg[data-state="empty"]{
+    background-image:repeating-linear-gradient(45deg, var(--border) 0 4px, transparent 4px 8px);
+  }
+  /* §14.3: lengthwise stripe texture, never on Empty, never on muted rows (quieter, §14.7) */
+  .flow-pipe-seg[data-state]:not([data-state="empty"]){
+    background-image: repeating-linear-gradient(180deg, transparent 0 7px, color-mix(in srgb, var(--surface) 28%, transparent) 7px 8px);
+  }
+  .flow-pipe-row[data-open="false"] .flow-pipe-seg[data-state]:not([data-state="empty"]){ background-image:none; }
+
+  /* §14.4: bigger tick, contrast halo layered under the chain ring */
+  .flow-tick{
+    width:14px; height:14px; border-radius:50%; border:1.5px solid var(--surface);
+    cursor:pointer; padding:0; font-size:0; flex:0 0 auto;
+    --flow-tick-halo: 0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent);
+    box-shadow:var(--flow-tick-halo);
+  }
+  .flow-pipe-row[data-open="false"] .flow-tick{ width:11px; height:11px; }
+  .flow-tick[data-flow="bottleneck"]{ background:var(--bad); }
+  .flow-tick[data-flow="watch"]{ background:var(--type-gate); }
+  .flow-tick[data-flow="good"]{ background:var(--good); }
+  .flow-tick[data-chain="1"]{ box-shadow:var(--flow-tick-halo), 0 0 0 3px var(--text); }
+
+  /* ---- §14.5: the I-beam clamp — real flanges via ::before/::after, zero new markup,
+     neutral beam (var(--text)), coloured label only (var(--bad)) ---- */
+  .flow-clamp{
+    position:absolute; top:-14px; height:92px; display:flex; flex-direction:column;
+    align-items:center; gap:4px; pointer-events:none; white-space:nowrap;
+  }
+  .flow-clamp-bar{
+    position:relative; width:6px; height:64px; background:var(--text); border-radius:1px; flex:0 0 auto;
+  }
+  .flow-clamp-bar::before, .flow-clamp-bar::after{
+    content:""; position:absolute; left:50%; transform:translateX(-50%);
+    width:22px; height:7px; background:var(--text); border-radius:1px;
+  }
+  .flow-clamp-bar::before{ top:0; }
+  .flow-clamp-bar::after{ bottom:0; }
+  .flow-clamp-label{
+    flex:0 0 auto; font-size:.72rem; font-weight:800; letter-spacing:.01em; color:var(--bad);
+    background:color-mix(in srgb, var(--surface) 90%, transparent); padding:1px 6px; border-radius:3px;
+  }
+  /* §14.7: muted clamp on non-open rows — smaller, never absent */
+  .flow-pipe-row[data-open="false"] .flow-clamp{ top:-10px; height:66px; }
+  .flow-pipe-row[data-open="false"] .flow-clamp-bar{ width:4px; height:44px; }
+  .flow-pipe-row[data-open="false"] .flow-clamp-bar::before,
+  .flow-pipe-row[data-open="false"] .flow-clamp-bar::after{ width:15px; height:5px; }
+  .flow-pipe-row[data-open="false"] .flow-clamp-label{ font-size:.64rem; padding:1px 4px; }
+
+  /* ---- §14.6: quieter axis — thin baseline + one literal tick per label ---- */
+  .flow-stage-axis{
+    display:grid; grid-template-columns:repeat(5,1fr) 14px minmax(90px,120px);
+    margin:4px 0 0 102px;
+  }
+  .flow-stage-axis span{
+    text-align:center; font-size:.66rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--text-dim); border-top:1px solid var(--border); padding-top:8px; position:relative;
+  }
+  .flow-stage-axis span::before{
+    content:""; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+    width:1.5px; height:6px; background:var(--text-dim);
+  }
+  .flow-stage-axis .flow-axis-gap{ border-top:none; }
+  .flow-stage-axis .flow-axis-gap::before{ content:none; }
+  .flow-axis-notplaced{ font-weight:400; font-style:italic; text-transform:none; letter-spacing:0; }
+
+  .flow-stack-more{ font-size:.74rem; color:var(--text-dim); margin:8px 0 0 102px; }
+
+  /* ---- off-flow row, aligned to the same grid (ux/21 §2.6) ---- */
+  .flow-offflow-row{ margin:14px 0 0; }
+  .flow-offflow-label{ font-size:.72rem; color:var(--text-dim); margin:0 0 6px 102px; }
+  .flow-offflow-grid{
+    display:grid; grid-template-columns:repeat(5,1fr) 14px minmax(90px,120px);
+    grid-auto-rows:min-content; margin-left:102px; gap:4px;
+  }
+  .flow-offflow-chip{
+    font:inherit; font-size:.68rem; padding:5px 7px; border-radius:6px;
+    border:1.5px dashed var(--border); background:var(--surface-2); color:var(--text-dim);
+    text-align:center; justify-self:stretch;
+  }
+
+  /* ---- legend ---- */
+  .flow-legend{
+    display:flex; flex-wrap:wrap; gap:14px; margin:18px 0 4px 0; padding:10px 12px;
+    background:var(--surface-2); border-radius:8px; font-size:.72rem; color:var(--text-dim);
+  }
+  .flow-legend-item{ display:flex; align-items:center; gap:6px; }
+  .flow-legend-swatch{ width:16px; height:12px; border-radius:3px; flex:0 0 auto; border:1.5px solid var(--border); }
+  .flow-legend-swatch.bottleneck{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 46%, var(--bad-bg)); }
+  .flow-legend-swatch.watch{ border-color:var(--type-gate); background:color-mix(in srgb, var(--type-gate) 46%, var(--type-gate-bg)); }
+  .flow-legend-swatch.good{ border-color:var(--good); background:color-mix(in srgb, var(--good) 46%, var(--good-bg)); }
+  .flow-legend-swatch.empty{
+    background-image:repeating-linear-gradient(45deg, var(--border) 0 3px, transparent 3px 6px);
+  }
+  .flow-legend-swatch.chain{ background:var(--surface); box-shadow:0 0 0 2px var(--text) inset; }
+  .flow-legend-swatch.beam{ background:var(--text); border-color:var(--text); }
+
+  /* ---- findings ---- */
+  .analysis-findings{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-top:16px;
+  }
+  .analysis-findings h4{ margin:0 0 10px; font-size:.86rem; }
+  .finding-card{ padding:8px 0; border-bottom:1px solid var(--border); }
+  .finding-card:last-child{ border-bottom:none; }
+  .finding-text{ margin:0; font-size:.84rem; line-height:1.5; }
+  .finding-node-link{
+    font: inherit; font-weight:600; color:var(--text); background:none; border:none;
+    padding:0; text-decoration:underline; text-decoration-color:var(--border); cursor:pointer;
+  }
+  .finding-node-link:hover{ text-decoration-color:var(--text); }
+  details.chain-list{ margin-top:6px; font-size:.78rem; }
+  details.chain-list summary{ cursor:pointer; color:var(--text-dim); }
+  details.chain-list ol{ margin:6px 0 0 18px; padding:0; }
+  details.chain-list li{ margin-bottom:3px; }
+
+  .mockup-note{
+    font-size:.74rem; color:var(--text-dim); background:var(--surface-2); border-radius:8px;
+    padding:10px 12px; margin:0 0 16px; max-width:800px;
+  }
+  .approved-badge{
+    display:inline-block; font-size:.66rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.04em; background:var(--good-bg); color:var(--good); border-radius:999px;
+    padding:2px 9px; margin-left:8px; vertical-align:middle;
+  }
+</style>
+</head>
+<body>
+
+<h1>Mockup — Flow deepdive: bolder visual weight
+  <span class="approved-badge">§14, approved 2026-09-26</span></h1>
+<p class="lede">Reworked once more per Kimmo's side-by-side comparison to
+  <code>example-pipeline.jpg</code>: thicker outlined pipe, saturated striped fill, a real I-beam
+  clamp (neutral beam, coloured label) overhanging the pipe, a bolder label, and a quieter literal
+  tick axis — every value from <code>ux/21</code> §14, built entirely from existing tokens via
+  <code>color-mix()</code>.</p>
+<p class="theme-note">Colours read live from <code>prefers-color-scheme</code> — toggle your OS/
+  browser dark mode to see the dark-mode token set from <code>index.html</code>. This is a static
+  mockup: the toggle below swaps between hand-authored states, it does not run the real
+  classification algorithm. Narrow your browser window below ~560px to see the pipe scroll inside
+  its own box (§14.8) rather than the page.</p>
+
+<div class="toggle-row" role="tablist" aria-label="Mockup state">
+  <button type="button" aria-pressed="true" onclick="showState('scrum')">Scrum baseline (worked, stricter rule, new weight)</button>
+  <button type="button" aria-pressed="false" onclick="showState('stacked')">Illustrative: stacked group — open full weight, others muted</button>
+  <button type="button" aria-pressed="false" onclick="showState('noclamp')">Edge case: no stage reaches Bottleneck</button>
+</div>
+
+<div class="analysis-view-inner">
+  <div class="deepdive-head">
+    <h3>Flow</h3>
+    <p class="deepdive-caveat">Structure only — computed from who feeds whom, who waits, and how
+      many people are named on a step. Not a measured wait time, elapsed time or critical-path
+      duration. This pipe never changes width: a narrower pipe would claim less throughput escapes
+      past the bottleneck, a number this document cannot compute. See "Time as a second value
+      axis" in the parking lot for what a real time axis would need.</p>
+  </div>
+
+  <div id="noteArea"></div>
+  <div class="flow-pipe-outer"><div id="pipeArea"></div></div>
+
+  <div class="flow-legend">
+    <span class="flow-legend-item"><span class="flow-legend-swatch bottleneck"></span> Bottleneck</span>
+    <span class="flow-legend-item"><span class="flow-legend-swatch watch"></span> Watch</span>
+    <span class="flow-legend-item"><span class="flow-legend-swatch good"></span> Flowing well</span>
+    <span class="flow-legend-item"><span class="flow-legend-swatch empty"></span> No on-flow steps</span>
+    <span class="flow-legend-item"><span class="flow-legend-swatch chain"></span> On the longest chain (ring)</span>
+    <span class="flow-legend-item"><span class="flow-legend-swatch beam"></span> Clamp beam (neutral — label carries the colour)</span>
+  </div>
+
+  <div id="findingsArea"></div>
+</div>
+
+<script>
+  var STAGES = ["plan","build","test","deploy","operate"];
+  var STAGE_LABEL = { plan:"Plan", build:"Build", test:"Test", deploy:"Deploy", operate:"Operate" };
+
+  function tick(title, flow, chain){
+    var label = { bottleneck:"Bottleneck", watch:"Watch", good:"Flowing well" }[flow];
+    var aria = title + ". " + label + (chain ? ", on the longest chain" : "") + ". Click to open on the canvas.";
+    return '<button type="button" class="flow-tick" data-flow="' + flow + '"' +
+      (chain ? ' data-chain="1"' : '') +
+      ' aria-label="' + aria.replace(/"/g,"&quot;") + '"' +
+      ' onclick="event.stopPropagation(); alert(\'jumpToNode() would open: ' + title.replace(/'/g,"") + '\')">' +
+      '</button>';
+  }
+
+  function rollup(steps){
+    if (!steps.length) return "empty";
+    if (steps.some(function(s){ return s.flow === "bottleneck"; })) return "bottleneck";
+    if (steps.some(function(s){ return s.flow === "watch"; })) return "watch";
+    return "good";
+  }
+  function countState(steps, state){ return steps.filter(function(s){ return s.flow === state; }).length; }
+
+  // Clamp placement, ux/21 §2.7: most Bottleneck steps, tie by most Watch steps, tie by leftmost.
+  function placeClamp(stageSteps, notPlaced){
+    var order = STAGES.map(function(id, i){
+      var steps = stageSteps[id] || [];
+      return { id:id, label: STAGE_LABEL[id], col:i+1, b: countState(steps,"bottleneck"), w: countState(steps,"watch") };
+    });
+    order.push({ id:"notplaced", label:"Not placed", col:7, b: countState(notPlaced||[],"bottleneck"), w: countState(notPlaced||[],"watch") });
+    var candidates = order.filter(function(o){ return o.b > 0; });
+    if (!candidates.length) return null;
+    var maxB = Math.max.apply(null, candidates.map(function(o){ return o.b; }));
+    candidates = candidates.filter(function(o){ return o.b === maxB; });
+    if (candidates.length > 1){
+      var maxW = Math.max.apply(null, candidates.map(function(o){ return o.w; }));
+      candidates = candidates.filter(function(o){ return o.w === maxW; });
+    }
+    return candidates[0];
+  }
+
+  // §14.5: clamp markup is now beam (neutral, via ::before/::after flanges in CSS) + label (coloured).
+  function pipeRowHtml(stageSteps, notPlaced, opts){
+    opts = opts || {};
+    var segs = STAGES.map(function(id){
+      var steps = stageSteps[id] || [];
+      var state = rollup(steps);
+      return '<div class="flow-pipe-seg" data-state="' + state + '">' +
+        steps.map(function(s){ return tick(s.title, s.flow, s.chain); }).join('') +
+      '</div>';
+    }).join('') + '<div class="flow-pipe-gap"></div>';
+    var npState = rollup(notPlaced || []);
+    segs += '<div class="flow-pipe-seg notplaced" data-state="' + npState + '">' +
+      (notPlaced || []).map(function(s){ return tick(s.title, s.flow, s.chain); }).join('') +
+    '</div>';
+
+    var clampAt = placeClamp(stageSteps, notPlaced);
+    var clampHtml = "";
+    if (clampAt){
+      clampHtml = '<div class="flow-clamp" style="left:calc(' + ((clampAt.col-1) / 7 * 100) + '% + ' +
+        (clampAt.col <= 5 ? '2px' : '4px') + ')">' +
+        '<div class="flow-clamp-bar"></div>' +
+        '<span class="flow-clamp-label">Bottleneck: ' + clampAt.label + '</span>' +
+      '</div>';
+    }
+
+    var labelHtml = opts.label ?
+      '<span class="flow-pipe-row-label">' + opts.label +
+        (opts.open ? ' <span class="flow-pipe-open-badge">open</span>' : '') + '</span>' : '';
+
+    return '<div class="flow-pipe-row' + (clampAt ? ' has-clamp' : '') + '" data-open="' + (opts.open ? "true" : "false") + '"' +
+      (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') + '>' +
+      labelHtml +
+      '<div class="flow-pipe">' + clampHtml + segs + '</div>' +
+    '</div>';
+  }
+
+  function axisHtml(){
+    return '<div class="flow-stage-axis">' +
+      STAGES.map(function(id){ return '<span>' + STAGE_LABEL[id] + '</span>'; }).join('') +
+      '<span class="flow-axis-gap"></span><span class="flow-axis-notplaced">Not placed</span>' +
+    '</div>';
+  }
+
+  var states = {};
+
+  // ---- Scrum baseline, worked under the stricter rule, new visual weight ----
+  states.scrum = function(){
+    var stageSteps = {
+      plan:   [ { title:"PO writes and scopes the story", flow:"watch", chain:true } ],
+      build:  [ { title:"Ticket system: board and transitions", flow:"good", chain:true },
+                { title:"Implement the story", flow:"watch", chain:true },
+                { title:"Peer code review", flow:"watch", chain:true } ],
+      test:   [ { title:"CI: build, unit tests, lint, SAST", flow:"good", chain:true },
+                { title:"Auto-deploy to staging on merge", flow:"good", chain:true },
+                { title:"QA verifies the story", flow:"watch", chain:true },
+                { title:"Manual regression pass before release", flow:"bottleneck", chain:true } ],
+      deploy: [ { title:"Release go/no-go", flow:"bottleneck", chain:true },
+                { title:"Promote build to production", flow:"good", chain:true } ],
+      operate:[ { title:"Alerting and dashboards", flow:"good", chain:true },
+                { title:"On-call triage of production issues", flow:"watch", chain:true } ]
+    };
+    document.getElementById("noteArea").innerHTML =
+      '<p class="mockup-note">Same classification as before (2 Bottleneck, 5 Watch, 5 Flowing well; ' +
+      'clamp at Test on the Watch-count tie-break) — <strong>this pass only changes visual weight</strong> ' +
+      '(ux/21 §14, decision 47 §10): a 48px pipe with a 2.5px dark outline, a saturated striped fill, ' +
+      '14px ticks with a contrast halo, a real I-beam clamp with a neutral beam and a bold coloured ' +
+      'label, and a quieter tick-marked axis.</p>';
+    document.getElementById("pipeArea").innerHTML =
+      '<div class="flow-pipe-stack">' + pipeRowHtml(stageSteps, [], {}) + '</div>' +
+      axisHtml() +
+      '<div class="flow-offflow-row">' +
+        '<p class="flow-offflow-label">Runs on its own cadence — excluded from flow:</p>' +
+        '<div class="flow-offflow-grid">' +
+          '<div class="flow-offflow-chip" style="grid-column:1">Backlog refinement<br>&#8635;</div>' +
+          '<div class="flow-offflow-chip" style="grid-column:1">Sprint planning<br>&#8635;</div>' +
+          '<div class="flow-offflow-chip" style="grid-column:2">Daily standup<br>&#8635;</div>' +
+          '<div class="flow-offflow-chip" style="grid-column:5">Sprint review / demo<br>&#8635;</div>' +
+          '<div class="flow-offflow-chip" style="grid-column:5">Sprint retrospective<br>&#8635;</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("findingsArea").innerHTML =
+      '<div class="analysis-findings">' +
+        '<h4>Flow findings</h4>' +
+        '<div class="finding-card"><p class="finding-text">The longest chain through this process is ' +
+          '<strong>12</strong> steps, and the run stops for a person <strong>7</strong> times along it.</p>' +
+          '<details class="chain-list"><summary>Show the chain (12 steps)</summary><ol>' +
+          ['PO writes and scopes the story','Ticket system: board and transitions','Implement the story',
+           'Peer code review','CI: build, unit tests, lint, SAST','Auto-deploy to staging on merge',
+           'QA verifies the story','Manual regression pass before release','Release go/no-go',
+           'Promote build to production','Alerting and dashboards','On-call triage of production issues']
+            .map(function(t){ return '<li><button class="finding-node-link">' + t + '</button></li>'; }).join('') +
+          '</ol></details></div>' +
+        '<div class="finding-card"><p class="finding-text">The bottleneck is at <strong>Test</strong> ' +
+          '— <button class="finding-node-link">Manual regression pass before release</button>.</p></div>' +
+        '<div class="finding-card"><p class="finding-text"><strong>2</strong> of <strong>12</strong> ' +
+          'work steps are structural bottlenecks: <button class="finding-node-link">Manual regression ' +
+          'pass before release</button> (the run stops here, and 2 people are named on this step) and ' +
+          '<button class="finding-node-link">Release go/no-go</button> (the run stops here, and 4 ' +
+          'people are named on this step).</p></div>' +
+        '<div class="finding-card"><p class="finding-text"><strong>5</strong> steps are flagged ' +
+          '<strong>Watch</strong> — a wait on the chain with nothing else compounding it: ' +
+          '<button class="finding-node-link">PO writes and scopes the story</button>, ' +
+          '<button class="finding-node-link">Implement the story</button>, ' +
+          '<button class="finding-node-link">Peer code review</button>, ' +
+          '<button class="finding-node-link">QA verifies the story</button>, ' +
+          '<button class="finding-node-link">On-call triage of production issues</button>.</p></div>' +
+        '<div class="finding-card"><p class="finding-text"><strong>5</strong> more steps run on their own ' +
+          'cadence and are excluded from every count on this page.</p></div>' +
+      '</div>';
+  };
+
+  // ---- Illustrative stacked group — open row full weight, others muted (§14.7) ----
+  states.stacked = function(){
+    document.getElementById("noteArea").innerHTML =
+      '<p class="mockup-note">Illustrative only — no crawl/walk/run sibling of the Scrum SDLC baseline ' +
+      'ships today. Shows §14.7\'s two-tier weight: the open row (Crawl) at full saturation/size, the ' +
+      'other three at a shared, halved fill-mix with a thinner pipe and a smaller clamp — <strong>never ' +
+      'a hidden clamp</strong>, so the bottleneck moving from Baseline\'s Test/Deploy split down to ' +
+      'Walk\'s single Deploy point and disappearing at Run stays visible even muted.</p>';
+
+    function s(f, c){ return { title:"step", flow:f, chain: !!c }; }
+    var rows = [
+      { level:"Crawl", open:true, stages:{
+          plan:[], build:[s("watch")], test:[s("bottleneck",true),s("watch",true)],
+          deploy:[s("bottleneck",true)], operate:[s("watch")] } },
+      { level:"Baseline", open:false, stages:{
+          plan:[s("watch",true)], build:[s("good"),s("watch",true),s("watch",true)],
+          test:[s("good"),s("good"),s("watch",true),s("bottleneck",true)],
+          deploy:[s("bottleneck",true),s("good")], operate:[s("good"),s("watch",true)] } },
+      { level:"Walk", open:false, stages:{
+          plan:[s("good")], build:[s("good")], test:[s("good")], deploy:[s("bottleneck",true)], operate:[s("good")] } },
+      { level:"Run", open:false, stages:{
+          plan:[s("good")], build:[s("good")], test:[s("good")], deploy:[s("watch")], operate:[s("good")] } }
+    ];
+    var rowsHtml = rows.map(function(r){
+      return pipeRowHtml(r.stages, [], {
+        label: r.level, open: r.open,
+        onclick: r.open ? "" : "alert('switchPipeline() then setView(\\'analysis\\') would open: " + r.level + "')"
+      });
+    }).join("");
+    document.getElementById("pipeArea").innerHTML =
+      '<div class="flow-pipe-stack">' + rowsHtml + '</div>' +
+      axisHtml() +
+      '<p class="flow-stack-more">4 of 4 variants of this process shown.</p>';
+    document.getElementById("findingsArea").innerHTML =
+      '<div class="analysis-findings"><h4>Flow findings</h4>' +
+      '<div class="finding-card"><p class="finding-text">Showing the <strong>open</strong> variant\'s ' +
+      '(Crawl) findings here — the bottleneck is at <strong>Test</strong>. Click another row above to ' +
+      'see its own findings; each row\'s clamp stays visible, just smaller, so its own bottleneck ' +
+      '(or lack of one) is legible at a glance.</p></div></div>';
+  };
+
+  // ---- Edge case: no stage reaches Bottleneck ----
+  states.noclamp = function(){
+    document.getElementById("noteArea").innerHTML =
+      '<p class="mockup-note">Illustrative — every on-flow step here is either Flowing well or a ' +
+      'plain wait with nothing compounding it (Watch), so no segment reaches Bottleneck. No clamp ' +
+      'renders anywhere on the pipe; the findings list states the busiest Watch stage in words instead.</p>';
+    var stageSteps = {
+      plan:   [ { title:"Intake request", flow:"good", chain:true } ],
+      build:  [ { title:"Draft response", flow:"watch", chain:true } ],
+      test:   [ { title:"Peer check", flow:"watch", chain:true } ],
+      deploy: [ { title:"Send to customer", flow:"good", chain:true } ],
+      operate:[ { title:"Log outcome", flow:"good", chain:true } ]
+    };
+    document.getElementById("pipeArea").innerHTML =
+      '<div class="flow-pipe-stack">' + pipeRowHtml(stageSteps, [], {}) + '</div>' + axisHtml();
+    document.getElementById("findingsArea").innerHTML =
+      '<div class="analysis-findings"><h4>Flow findings</h4>' +
+      '<div class="finding-card"><p class="finding-text">No stage reaches Bottleneck. ' +
+      '<strong>Build</strong> and <strong>Test</strong> tie with the most Watch signal (1 step each); ' +
+      'shown here as Build by the leftmost tie-break.</p></div></div>';
+  };
+
+  function showState(key){
+    document.querySelectorAll('.toggle-row button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    event.currentTarget.setAttribute('aria-pressed','true');
+    states[key]();
+  }
+  showState('scrum');
+</script>
+
+</body>
+</html>

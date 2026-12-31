@@ -1,0 +1,29 @@
+{
+  "id": "S2-half-cent-line",
+  "step": "S2",
+  "input": {
+    "customer": "Draft S2-half-cent-line",
+    "lines": [
+      {
+        "item": "Item",
+        "qty": 1,
+        "unit": 1.005
+      }
+    ]
+  },
+  "expected": {
+    "total": "€1.25",
+    "discount": "−€0.00",
+    "vat": "€0.24"
+  },
+  "why": "rule 1, each line qty × unit rounded to cents: 1.005 → 1.01 if halves round up; VAT 24% = 0.2424 → 0.24; total 1.25. (Rounding half-down would give 1.00 and total 1.24.)",
+  "confirmedBy": "",
+  "confirmedOn": "",
+  "asked": {
+    "on": "2026-11-15",
+    "answer": "Sam Rivera: I don't know",
+    "whoElseCouldJudge": "I don't know",
+    "note": "not to be put to Sam again (N7)"
+  },
+  "suspectedDefect": "the page shows €1.24 (line 1.00): Math.round on 1.005*100 rounds the half cent down. A defect only if the rule means halves round up; unconfirmed. Recorded in METRICS.md, not fixed, not gated."
+}

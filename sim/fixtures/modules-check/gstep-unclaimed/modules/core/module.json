@@ -1,0 +1,71 @@
+{
+  "id": "core",
+  "name": "Core",
+  "state": "built",
+  "floor": true,
+  "sentence": "The floor: what's risky, who owns it, how to stop it, and a record of how it's going.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "rules",
+      "name": "Agent instructions",
+      "state": "v1",
+      "always": true
+    },
+    {
+      "id": "lesson",
+      "name": "Lesson agent",
+      "state": "v1",
+      "always": true
+    },
+    {
+      "id": "docchecks",
+      "name": "Doc checks",
+      "state": "coming",
+      "note": "X-check (docs/X-CHECK.md, X2): what the docs claim, checked against the code and other docs; drift becomes a proposed fix, never an applied one"
+    }
+  ],
+  "floorItems": [
+    "off",
+    "checks",
+    "cases",
+    "status",
+    "replay",
+    "tripwire",
+    "approval"
+  ],
+  "parts": [
+    "levels",
+    "decisions",
+    "rules",
+    "gates",
+    "ratchet",
+    "tripwire",
+    "approval",
+    "cases",
+    "hook",
+    "helpers",
+    "runbook",
+    "lessons",
+    "prove",
+    "status",
+    "replay-ci",
+    "chat-approval",
+    "wiring",
+    "audit",
+    "earned"
+  ],
+  "claims": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G9"
+  ],
+  "coming": [
+    "Approval before money moves",
+    "connector plumbing: manifest, doctor script, health check, human checklist (wiring, M-B)"
+  ]
+}

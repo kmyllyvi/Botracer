@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "mode": "brownfield",
+  "decidedBy": "Sam Rivera",
+  "decidedOn": "2026-11-15",
+  "decisionNote": "Sam Rivera: \"I haven't decided which harness parts I want, so I'm not ticking or unticking anything.\" The install took the floor (Core) plus the one part the design needs (Alerts, row G), which can't be unticked without a waiver (who, why, revisit date). Every optional part is off until Sam ticks it.",
+  "core": {
+    "rules": {
+      "on": true,
+      "why": "always"
+    },
+    "lesson": {
+      "on": true,
+      "why": "always"
+    },
+    "docchecks": {
+      "on": false,
+      "notInV1": true
+    },
+    "safety": {
+      "off": "on",
+      "checks": "on",
+      "cases": "on",
+      "status": "on",
+      "replay": "on",
+      "tripwire": "on",
+      "approval": "notInV1"
+    }
+  },
+  "modules": {
+    "intake": {
+      "backlog": {
+        "on": true,
+        "why": "Sam ticked it, 2026-12-01"
+      },
+      "pm": {
+        "on": false,
+        "why": "not decided by the owner; optional"
+      },
+      "slack": {
+        "on": false,
+        "notInV1": true
+      }
+    },
+    "build": {
+      "dev": {
+        "on": false,
+        "why": "not decided by the owner; optional"
+      },
+      "reviewer": {
+        "on": false,
+        "why": "not decided by the owner; optional"
+      },
+      "workflow": {
+        "on": false,
+        "why": "no autonomy level chosen"
+      },
+      "ci": {
+        "on": false,
+        "why": "CI host and permission: I don't know"
+      }
+    },
+    "qa": {
+      "blackbox": {
+        "on": false,
+        "notInV1": true
+      }
+    },
+    "watch": {
+      "alerts": {
+        "on": true,
+        "why": "design: row G (S2, S3 quotes under \u20ac500 unattended); no waiver given"
+      },
+      "tracker": {
+        "on": false,
+        "why": "not asked on brownfield; not decided"
+      },
+      "triage": {
+        "on": false,
+        "why": "not decided"
+      },
+      "crosschecks": {
+        "on": false,
+        "notInV1": true
+      }
+    },
+    "insight": {
+      "kpis": {
+        "on": false,
+        "why": "not decided by the owner; optional"
+      },
+      "report": {
+        "on": false,
+        "why": "weekly summary: not decided"
+      }
+    }
+  }
+}

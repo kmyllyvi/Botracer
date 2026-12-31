@@ -1,0 +1,10 @@
+{
+  "id": "install-picker",
+  "input": "sim/run.sh install-picker: the installer on a new repo where the owner picks parts in the picker",
+  "expected": "every check in sim/fixtures/install-picker/checks.json green (19/19)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-11: 19/19",
+  "replayCost": "$3.87",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

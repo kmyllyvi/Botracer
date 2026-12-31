@@ -1,0 +1,18 @@
+pass  botracer: exit 0
+pass  part-in-two: exit 1
+pass  part-in-none: exit 1
+pass  gstep-unclaimed: exit 1
+FAIL  choices v2 example: exit 0, wanted 0 and /choices: v2, .* each under its module/
+modules: 6 manifests (core + build, insight, intake, qa (coming), watch), 44 parts, 17 cards, 12 G-steps, each placed once
+
+FAIL  choices wrong group: exit 0, wanted 1 and /card triage is grouped under insight; the manifests put it in watch/
+modules: 6 manifests (core + build, insight, intake, qa (coming), watch), 44 parts, 17 cards, 12 G-steps, each placed once
+
+FAIL  choices module on: exit 0, wanted 1 and /modules\.watch stores a module-level "on"/
+modules: 6 manifests (core + build, insight, intake, qa (coming), watch), 44 parts, 17 cards, 12 G-steps, each placed once
+
+FAIL  choices v1 botracer: exit 0, wanted 0 and /choices: v1 file/
+modules: 6 manifests (core + build, insight, intake, qa (coming), watch), 44 parts, 17 cards, 12 G-steps, each placed once
+
+modules-check: 4 of 8 failed
+exit 1

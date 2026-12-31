@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mockup — Tool identity at creation (ux/20)</title>
+<style>
+  /* Tokens and base rules copied verbatim from index.html's :root / body so this mockup reads in
+     the product's own palette rather than a generic one. Only the selectors this page actually
+     uses are included — this is a mockup, not a copy of the whole stylesheet. */
+  :root{
+    --bg:#F2F4F7;
+    --surface:#FFFFFF;
+    --surface-2:#E8EBF0;
+    --border:#D6DBE3;
+    --text:#1B1F27;
+    --text-dim:#5B6472;
+    --accent:#2F6A96;
+    --accent-ink:#FFFFFF;
+    --type-tool:#0B6E77;     --type-tool-bg:#E2F4F5;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10131A;
+      --surface:#181C25;
+      --surface-2:#212632;
+      --border:#2C3240;
+      --text:#E7EAF0;
+      --text-dim:#8B93A5;
+      --accent:#6CA6D9;
+      --type-tool:#4FC2C9;     --type-tool-bg:#16292A;
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:"Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background:var(--bg); color:var(--text); padding:32px; line-height:1.4;
+  }
+  h1{ font-size:1.1rem; margin:0 0 4px; }
+  .lede{ color:var(--text-dim); font-size:.85rem; max-width:640px; margin:0 0 28px; }
+  .stage{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:20px; margin-bottom:28px; max-width:760px;
+  }
+  .stage h2{ font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); margin:0 0 14px; }
+  .stage-note{ font-size:.78rem; color:var(--text-dim); margin:10px 0 0; }
+
+  /* ---- palette block card, verbatim from index.html .block-card/.block-icon/.block-copy ---- */
+  .palette-demo{ width:280px; }
+  .block-card{
+    display:flex; align-items:flex-start; gap:10px; width:100%;
+    text-align:left; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:10px; cursor:pointer; font:inherit; color:var(--text);
+  }
+  .block-card:hover, .block-card:focus-visible{ border-color:var(--accent); background:var(--surface-2); }
+  .block-icon{
+    width:28px; height:28px; border-radius:8px; flex:none;
+    background:var(--surface-2); display:flex; align-items:center; justify-content:center;
+  }
+  .block-icon.type-tool{ background:var(--type-tool-bg); color:var(--type-tool); }
+  .block-icon svg{ width:16px; height:16px; }
+  .block-copy{ min-width:0; }
+  .block-title{ font-size:.85rem; font-weight:600; }
+  .block-tip{ font-size:.74rem; color:var(--text-dim); line-height:1.35; margin-top:2px; }
+
+  /* ---- modal sheet, verbatim shape from index.html .sheet-backdrop/.sheet ---- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(10,12,16,.45);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .sheet-backdrop[hidden]{ display:none; }
+  .sheet{
+    width:min(420px,100%); background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:18px 20px; box-shadow:var(--shadow); max-height:86vh; overflow:auto;
+  }
+  .sheet h3{ margin:0 0 4px; font-size:.95rem; }
+  .sheet-sub{ margin:0 0 14px; font-size:.75rem; color:var(--text-dim); line-height:1.5; }
+
+  /* ---- new: the tool-pick list, per spec §2 ---- */
+  .tool-pick-list{ display:flex; flex-direction:column; gap:6px; max-height:340px; overflow:auto; }
+  .tool-pick-btn{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:8px 10px; cursor:pointer; font:inherit; color:var(--text);
+  }
+  .tool-pick-btn:hover, .tool-pick-btn:focus-visible{ border-color:var(--accent); background:var(--surface-2); outline:none; }
+  .tool-pick-btn .block-icon{ width:26px; height:26px; }
+  .tool-pick-later{
+    display:block; width:100%; text-align:center; margin-top:12px; padding:8px;
+    background:none; border:none; border-top:1px solid var(--border);
+    color:var(--text-dim); font-size:.78rem; cursor:pointer; font:inherit;
+  }
+  .tool-pick-later:hover, .tool-pick-later:focus-visible{ color:var(--text); outline:none; }
+
+  /* ---- node card, simplified shape for the "after" state, reusing real class names ---- */
+  .node-demo{
+    border:1px solid var(--border); border-radius:12px; background:var(--surface);
+    width:340px; overflow:hidden;
+  }
+  .node-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 12px; border-bottom:1px solid var(--border); background:var(--surface-2);
+  }
+  .pcard-eyebrow{
+    font-size:.63rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim);
+    display:block; margin-bottom:2px;
+  }
+  .node-title-demo{ font-weight:700; font-size:.95rem; }
+  .node-body{ padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+  .field-label{
+    font-size:.63rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim);
+    margin-bottom:3px; display:block;
+  }
+  .field-select{
+    width:100%; border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    border-radius:7px; padding:7px 8px; font:inherit; font-size:.82rem;
+  }
+  .tool-pair-row{ display:flex; align-items:center; gap:8px; }
+  .tool-pair-row .field-select{ flex:1; min-width:0; }
+  .tool-pair-sep{ color:var(--text-dim); font-size:.8rem; }
+  .tag-pill{
+    display:inline-flex; align-items:center; gap:4px; font-size:.72rem; font-weight:600;
+    padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--text);
+  }
+  .pill-row{ display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 12px; }
+  .before-after{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .col-label{ font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); margin-bottom:8px; }
+</style>
+</head>
+<body>
+
+<h1>Mockup — Tool identity at creation (ux/20)</h1>
+<p class="lede">Static, from <code>docs/design/ux/20-tool-identity-at-creation.md</code>. The
+  picker below is genuinely wired up (click "Add tool call" to open it, pick a tool or "Decide
+  later," Escape/backdrop to cancel) so the title-default and field-rename behaviour can be seen
+  firing, not just read about. Nothing here talks to the real app — it's a from-scratch demo of
+  the interaction using the product's own tokens and class names.</p>
+
+<div class="stage">
+  <h2>1 — the palette, unchanged</h2>
+  <div class="palette-demo">
+    <button class="block-card" id="addToolBtn" type="button">
+      <span class="block-icon type-tool">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/></svg>
+      </span>
+      <span class="block-copy">
+        <span class="block-title">Add tool call</span>
+        <span class="block-tip">A deterministic call — MCP, script, API. No model cost.</span>
+      </span>
+    </button>
+  </div>
+  <p class="stage-note">Same card, same position, same look as every other block. Only its click
+    behaviour changes — try it.</p>
+</div>
+
+<div class="stage">
+  <h2>2 — the picker sheet (opens on click, above)</h2>
+  <p class="stage-note" style="margin:0 0 12px;">Rendered inline here (rather than as a real
+    fixed-position overlay) so both states are visible on the page at once — click "Add tool call"
+    above to open the real overlay version.</p>
+  <div id="toolPickInline" class="sheet" style="max-width:420px;">
+    <h3 id="toolPickTitle">Which tool?</h3>
+    <p class="sheet-sub">Pick what this step runs on. You can change it later from the step's own
+      card, or skip for now.</p>
+    <div class="tool-pick-list" id="toolPickList"></div>
+    <button type="button" class="tool-pick-later" data-role="tool-pick-skip-inline">
+      Decide later — add the step unidentified.
+    </button>
+  </div>
+</div>
+
+<div class="stage">
+  <h2>3 — result on the node card: before vs. after</h2>
+  <div class="before-after">
+    <div>
+      <div class="col-label">Today</div>
+      <div class="node-demo">
+        <div class="node-head">
+          <div>
+            <span class="pcard-eyebrow">Tool</span>
+            <span class="node-title-demo">Tool call</span>
+          </div>
+        </div>
+        <div class="node-body">
+          <div>
+            <span class="field-label">What runs this</span>
+            <select class="field-select" disabled>
+              <option>— not identified —</option>
+            </select>
+          </div>
+        </div>
+        <div class="pill-row"></div>
+      </div>
+      <p class="stage-note">Created unidentified by default. Label implies a separate runner. No
+        pill, no Tools-board card.</p>
+    </div>
+    <div>
+      <div class="col-label">After picking "Slack"</div>
+      <div class="node-demo">
+        <div class="node-head">
+          <div>
+            <span class="pcard-eyebrow">Tool</span>
+            <span class="node-title-demo">Slack</span>
+          </div>
+        </div>
+        <div class="node-body">
+          <div>
+            <span class="field-label">Tool</span>
+            <select class="field-select" disabled>
+              <option>— not identified —</option>
+              <option selected>Slack</option>
+              <option>Linear</option>
+              <option>…</option>
+            </select>
+          </div>
+        </div>
+        <div class="pill-row"><span class="tag-pill">Slack</span></div>
+      </div>
+      <p class="stage-note">Title defaults to the tool's own label. Field renamed "Tool." Collapsed
+        chip and Tools-board card exist immediately — no second trip to the card needed.</p>
+    </div>
+    <div>
+      <div class="col-label">After picking "Self-hosted LLM"</div>
+      <div class="node-demo">
+        <div class="node-head">
+          <div>
+            <span class="pcard-eyebrow">Tool</span>
+            <span class="node-title-demo">Self-hosted LLM</span>
+          </div>
+        </div>
+        <div class="node-body">
+          <div>
+            <span class="field-label">Tool</span>
+            <select class="field-select" disabled>
+              <option>…</option>
+              <option selected>Self-hosted LLM</option>
+            </select>
+          </div>
+          <div class="tool-pair-row">
+            <select class="field-select" disabled><option>— model —</option></select>
+            <span class="tool-pair-sep">·</span>
+            <select class="field-select" disabled><option>— runtime —</option></select>
+          </div>
+        </div>
+        <div class="pill-row"><span class="tag-pill">Self-hosted LLM</span></div>
+      </div>
+      <p class="stage-note">Kind is set; model/runtime stay unpaired until the author picks them on
+        the card, per decision 32 §1.5/§8.6 — the picker never pre-fills the pairing.</p>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+  <h2>4 — "Decide later"</h2>
+  <div class="node-demo">
+    <div class="node-head">
+      <div>
+        <span class="pcard-eyebrow">Tool</span>
+        <span class="node-title-demo">Tool call</span>
+      </div>
+    </div>
+    <div class="node-body">
+      <div>
+        <span class="field-label">Tool</span>
+        <select class="field-select" disabled>
+          <option selected>— not identified —</option>
+        </select>
+      </div>
+    </div>
+    <div class="pill-row"></div>
+  </div>
+  <p class="stage-note">Same result as today's default — a legal, fully-priced, unidentified step.
+    The difference is that this is now a chosen action ("Decide later"), not the silent default of
+    every tool step ever created.</p>
+</div>
+
+<!-- Real fixed-position overlay, for the actual click-to-open demo -->
+<div class="sheet-backdrop" id="toolPickSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolPickTitleReal">
+    <h3 id="toolPickTitleReal">Which tool?</h3>
+    <p class="sheet-sub">Pick what this step runs on. You can change it later from the step's own
+      card, or skip for now.</p>
+    <div class="tool-pick-list" id="toolPickListReal"></div>
+    <button type="button" class="tool-pick-later" data-role="tool-pick-skip-real">
+      Decide later — add the step unidentified.
+    </button>
+  </div>
+</div>
+
+<div id="resultNote" class="stage" style="display:none;">
+  <h2>Result of your last pick</h2>
+  <p id="resultText" style="font-size:.85rem;"></p>
+</div>
+
+<script>
+  // TOOL_DEFS, copied verbatim from index.html so the mockup's list matches the real vocabulary
+  // and order exactly (slack, linear, github, sentry, claude, codex, cursor, gdrive, ci, custom,
+  // selfhosted_llm).
+  var TOOL_ICONS = {
+    slack:   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7l-3 2.5V11H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M5.3 6.4h5.4M5.3 8.4h3.6"/></svg>',
+    linear:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M7 3h6v6"/></svg>',
+    github:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.4" r="1.6"/><circle cx="4" cy="12.6" r="1.6"/><circle cx="12.2" cy="8" r="1.6"/><path d="M4 5v6M4 6.8c0 2.6 2.4 1.2 6.6 1.2"/></svg>',
+    sentry:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.5 13.4H1.5Z"/><path d="M8 6.3v3.2"/><circle cx="8" cy="11.5" r="0.65" fill="currentColor" stroke="none"/></svg>',
+    claude:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3M4.1 4.1l2.1 2.1M9.8 9.8l2.1 2.1M11.9 4.1 9.8 6.2M6.2 9.8l-2.1 2.1"/></svg>',
+    codex:   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>',
+    cursor:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5 12.5 8l-4 1-1 4.5Z"/></svg>',
+    gdrive:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 2.5h3.4l4 6.9-1.7 2.9H4l-1.7-2.9Z"/><path d="M4.6 9.4h6.8"/></svg>',
+    ci:      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/></svg>',
+    custom:  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M8 5.5v5M5.5 8h5"/></svg>',
+    selfhosted_llm: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="10" height="4.2" rx="1.1"/><rect x="3" y="9.3" width="10" height="4.2" rx="1.1"/><path d="M8 6.7v2.6"/></svg>'
+  };
+  var TOOL_DEFS = [
+    { kind:"slack",  label:"Slack",  tip:"Chat, alerts, human handoffs." },
+    { kind:"linear", label:"Linear", tip:"Issue tracking and planning." },
+    { kind:"github", label:"GitHub", tip:"Source control, PRs, CI triggers." },
+    { kind:"sentry", label:"Sentry", tip:"Error tracking and monitoring." },
+    { kind:"claude", label:"Claude", tip:"LLM for drafting, review, agents." },
+    { kind:"codex",  label:"Codex",  tip:"LLM coding agent / code generation." },
+    { kind:"cursor", label:"Cursor", tip:"AI-native code editor." },
+    { kind:"gdrive", label:"Google Drive", tip:"Docs, specs, shared files." },
+    { kind:"ci",     label:"CI runner", tip:"Automated builds & test runs." },
+    { kind:"custom", label:"Custom tool", tip:"Name anything else in the stack." },
+    { kind:"selfhosted_llm", label:"Self-hosted LLM", tip:"An open-weight model, run on your own infrastructure. Pick the model and the runtime." }
+  ];
+
+  function renderList(container, onPick){
+    TOOL_DEFS.forEach(function(def){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tool-pick-btn";
+      btn.dataset.kind = def.kind;
+      btn.innerHTML =
+        '<span class="block-icon type-tool">'+TOOL_ICONS[def.kind]+'</span>' +
+        '<span class="block-copy">' +
+          '<span class="block-title">'+def.label+'</span>' +
+          '<span class="block-tip">'+def.tip+'</span>' +
+        '</span>';
+      btn.addEventListener("click", function(){ onPick(def); });
+      container.appendChild(btn);
+    });
+  }
+
+  function showResult(text){
+    document.getElementById("resultNote").style.display = "block";
+    document.getElementById("resultText").textContent = text;
+    document.getElementById("resultNote").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+
+  // Inline (always-visible) list, section 2 of the page.
+  renderList(document.getElementById("toolPickList"), function(def){
+    showResult('Picked "'+def.label+'" — a real step would be created with toolKind:"'+def.kind+
+      '" and title "'+def.label+'."');
+  });
+  document.querySelector('[data-role="tool-pick-skip-inline"]').addEventListener("click", function(){
+    showResult('Picked "Decide later" — a real step would be created unidentified, title "Tool call."');
+  });
+
+  // Real overlay, opened by the palette card.
+  var sheet = document.getElementById("toolPickSheet");
+  renderList(document.getElementById("toolPickListReal"), function(def){
+    sheet.hidden = true;
+    showResult('Picked "'+def.label+'" — a real step would be created with toolKind:"'+def.kind+
+      '" and title "'+def.label+'."');
+    document.getElementById("addToolBtn").focus();
+  });
+  document.getElementById("addToolBtn").addEventListener("click", function(){
+    sheet.hidden = false;
+    var first = document.querySelector("#toolPickListReal .tool-pick-btn");
+    if (first) first.focus();
+  });
+  document.querySelector('[data-role="tool-pick-skip-real"]').addEventListener("click", function(){
+    sheet.hidden = true;
+    showResult('Picked "Decide later" — a real step would be created unidentified, title "Tool call."');
+    document.getElementById("addToolBtn").focus();
+  });
+  sheet.addEventListener("mousedown", function(e){
+    if (e.target === sheet){
+      sheet.hidden = true;
+      showResult('Closed without picking — no step would be added at all.');
+      document.getElementById("addToolBtn").focus();
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !sheet.hidden){
+      sheet.hidden = true;
+      showResult('Closed with Escape — no step would be added at all.');
+      document.getElementById("addToolBtn").focus();
+    }
+  });
+</script>
+</body>
+</html>

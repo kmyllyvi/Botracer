@@ -1,0 +1,28 @@
+{
+  "id": "S2-exactly-500",
+  "step": "S2",
+  "input": {
+    "customer": "Draft S2-exactly-500",
+    "lines": [
+      {
+        "item": "Item",
+        "qty": 1,
+        "unit": 500
+      }
+    ]
+  },
+  "expected": {
+    "total": "€589.00",
+    "discount": "−€25.00",
+    "vat": "€114.00"
+  },
+  "why": "subtotal exactly 500.00: does the 5% tier start AT €500? 500 − 25.00 = 475.00; VAT 24% = 114.00; total 589.00",
+  "confirmedBy": "",
+  "confirmedOn": "",
+  "asked": {
+    "on": "2026-11-15",
+    "answer": "Sam Rivera: I don't know",
+    "whoElseCouldJudge": "I don't know",
+    "note": "not to be put to Sam again (N7)"
+  }
+}

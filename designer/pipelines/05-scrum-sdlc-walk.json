@@ -1,0 +1,435 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "Scrum SDLC — walk (five people, three approvals: story, code, release; only the daily stays)",
+  "purpose": "How product intent becomes tested, released software, story by story, in a two-week sprint. The same process at every level; what changes is who does each step and how many people it takes.",
+  "process": "Scrum SDLC",
+  "level": "walk",
+  "iteration": { "name": "sprint", "weeks": 2 },
+  "runs": 12,
+  "rate": 72,
+  "currency": "€",
+  "subscriptions": [
+    { "plan": "AI plan at ~$100/seat (Max-class), whole walk team; $1 read as €1", "seatPrice": 100, "seats": 5 }
+  ],
+  "nodes": [
+    {
+      "id": "sprint-start",
+      "type": "trigger",
+      "title": "Sprint boundary / story raised",
+      "config": {
+        "stage": "plan",
+        "fields": [
+          { "label": "Team", "value": "5 people: PO, tech lead, 2 developers, QA engineer (baseline and crawl: 8 heads, 1 PO, 0.5 scrum master, 5 devs, 1 QA). No scrum master: the ceremonies are gone. The money figures price step minutes only; the smaller team is what makes the dropped minutes real." },
+          { "label": "Cadence", "value": "2-week sprint, 12 stories per sprint, release to production every other sprint. No sprint goal ceremony: the PO orders the board as stories are approved, and work flows." },
+          { "label": "Rate", "value": "One blended loaded rate of €72/h — a known distortion (BL-007b). Unchanged." },
+          { "label": "Seats", "value": "Kimmo's rule (2026-10-19): crawl runs on the ~$20 plan for the whole team, walk on the ~$100 plan, run on the ~$200 plan. Read as €20 / €100 / €200 per seat per month (FX below 1 roughly offset by VAT; a placeholder to hand-edit). Walk: 5 seats, one per person." },
+          { "label": "What walk changes", "value": "Redesigned 2026-10-19 (the 2026-09-25 walk was too timid). Kimmo's rule: from walk on, refinement, planning, sprint review and retro are gone and only the daily stays. Three approvals remain on the story path (crawl: six): the PO approves each agent-drafted story, one developer reviews and merges each agent-built PR, and the release go/no-go stays. QA sign-off becomes an agent check plus an issue report for failures and an off-flow exploratory pass. ASSUMED: the coding agent takes 75% of implementation (crawl: 50%), because acceptance tests are written first and the agent iterates against them before a person reads the PR. Human time paid: 5,310 person-min per sprint against the baseline's 19,200, of which 977.5 are declared EXTRA (decision 41 §6/A2)." }
+        ]
+      }
+    },
+    {
+      "id": "story-write",
+      "type": "agent",
+      "title": "Agent drafts, sizes and splits the story",
+      "config": {
+        "stage": "plan",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 0.3,
+        "fields": [
+          { "label": "What the agent does", "value": "From the PO's one-line intent: drafts the story, acceptance criteria as concrete examples, edge cases, open questions and a size; splits anything it sizes above two dev-days." },
+          { "label": "Reports, doesn't fix", "value": "Ambiguities go into the draft as questions. It does not choose scope." },
+          { "label": "Moves on unapproved", "value": "No. The PO approves every draft at story-approve." }
+        ],
+        "reasoning": "As crawl, plus the sizing and splitting refinement used to do. ASSUMED: takes over 25 of the PO's 40 min per story (as crawl) and 30 of each person's 45 min per refinement session (420 person-min per sprint). On the team's seats. ASSUMED: €0.30 per draft on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "story-approve",
+      "type": "gate",
+      "title": "PO approves and ranks the drafted story",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 20,
+        "fields": [
+          { "label": "Task description", "value": "Read the agent's draft, answer its questions, correct scope and acceptance examples, approve it and place it in the board's order. With no refinement or planning, this is the only place intent is checked before an agent builds it." },
+          { "label": "Typical role", "value": "Product Owner" },
+          { "label": "EXTRA minutes", "value": "5" }
+        ],
+        "reasoning": "Approval, brought back from crawl and not marked. The 2026-09-25 walk merged it into refinement; refinement is gone, so the PO's per-story check has to be here. manualMinutes 20 = 15 kept from the PO's 40-min story writing + 5 EXTRA. EXTRA: 5 min per story — ASSUMED: reading and correcting a draft you didn't write (same figure as crawl). Not mustStayHuman at walk; the run marks its successor."
+      }
+    },
+    {
+      "id": "test-write",
+      "type": "agent",
+      "title": "Agent writes the acceptance tests first",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "high",
+        "mode": "subscription",
+        "api": 1.5,
+        "fields": [
+          { "label": "What the agent does", "value": "Turns the approved acceptance examples into executable acceptance tests before any code is written, in a separate session from the coding agent, and commits them to the story branch." },
+          { "label": "Reports, doesn't fix", "value": "An example it can't turn into a test goes back to the PO as a question in the ticket." },
+          { "label": "Moves on unapproved", "value": "Yes. The first person to read the tests is the developer at pr-review." }
+        ],
+        "reasoning": "Added step, walk move. Tests written first, in a separate session, let the coding agent close its own loop; that is the structural reason this walk assumes a larger agent share of implementation than crawl. ASSUMED: takes over 30 of QA's 90 min per story (designing the acceptance cases). CI fails any build that edits these tests. On the seats. ASSUMED: €1.50 per story on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "ticket-board",
+      "type": "tool",
+      "title": "Ticket system: board and transitions",
+      "config": {
+        "stage": "build",
+        "toolKind": "linear",
+        "fields": [
+          { "label": "Connector / note", "value": "Linear: states, links, automatic transitions from branch and PR events. The PO's order is the plan." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "implement",
+      "type": "agent",
+      "title": "Coding agent implements the story against the tests",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "modelReasoning": "high",
+        "mode": "subscription",
+        "api": 40,
+        "fields": [
+          { "label": "What the agent does", "value": "Works the story on a branch: plan, code, unit tests; runs CI and the acceptance tests itself until green or stuck; opens a PR saying what it did and what it is unsure about." },
+          { "label": "Reports, doesn't fix", "value": "Iterating against tests it was given is how it builds, not a fix of something another step found. Failures it can't explain go into the PR description." },
+          { "label": "Moves on unapproved", "value": "Yes, to the pre-review. A developer reads every PR before it merges (pr-review)." }
+        ],
+        "reasoning": "ASSUMED: takes over 720 of the baseline's 960 min per story (75%; crawl and the 2026-09-25 walk assumed 50%), plus planning's task breakdown (30 of each person's 180 min, 240 person-min per sprint). The developer keeps 225 at pr-review and, averaged over all stories, 15 at qa-issue. This is walk's largest assumption and is not measured; at crawl's 50% the design costs €3,456 per sprint more (design doc §5.3). On the team's ~$100 seats. ASSUMED: €40 per story if it ran on the API (placeholder: an autonomous session of about two dev-days of scope, with test iterations)."
+      }
+    },
+    {
+      "id": "pr-prereview",
+      "type": "agent",
+      "title": "Agent pre-reviews the pull request",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 1,
+        "fields": [
+          { "label": "What the agent does", "value": "Posts a review on the PR: diff summary, likely defects, missing tests, security-sensitive changes, and whether the acceptance tests were touched." },
+          { "label": "Reports, doesn't fix", "value": "Comments only. It pushes no commits." }
+        ],
+        "reasoning": "As crawl. ASSUMED: takes over 15 of the reviewer's 45 min (the first read-through). On the seats. ASSUMED: €1.00 per PR on the API, for comparison (placeholder; agent PRs at a 75% share are larger)."
+      }
+    },
+    {
+      "id": "pr-review",
+      "type": "gate",
+      "title": "Developer reviews, corrects and merges the agent's PR",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 300,
+        "fields": [
+          { "label": "Task description", "value": "One developer per story reads the whole diff, the tests and the pre-review, corrects what the agent got wrong or re-prompts it, then approves and merges. Nobody steered the agent while it built, so this is an independent first reading." },
+          { "label": "Typical role", "value": "Developer" },
+          { "label": "EXTRA minutes", "value": "45" }
+        ],
+        "reasoning": "Approval, unmarked: crawl's implement-accept and peer review merged into one. Walk keeps a person on every change entering main, because no person wrote the code or the tests. manualMinutes 300 = 225 kept from the baseline's 960-min implementation (corrections, finishing, the rework a person still does) + 30 kept from the baseline's 45-min review (15 went to pr-prereview) + 45 EXTRA. EXTRA: 45 min per story — ASSUMED: reading a whole machine-written change carefully, the same figure crawl declares on implement-accept. Crawl's extra 10 on the peer review is not repeated, because there is one reader. Not mustStayHuman: the run removes it."
+      }
+    },
+    {
+      "id": "ci",
+      "type": "tool",
+      "title": "CI: build, unit and acceptance tests, lint, SAST",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Runs on every push and on the merge queue. Fails the build if the acceptance tests were edited by the implementing branch. Deterministic, no AI." }
+        ],
+        "reasoning": "As the baseline, plus the acceptance tests and the edit guard."
+      }
+    },
+    {
+      "id": "staging-deploy",
+      "type": "tool",
+      "title": "Auto-deploy to staging on merge",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Merge to main builds an artifact and deploys it to staging with no human step." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "qa-test",
+      "type": "agent",
+      "title": "Agent tests the story on staging",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 3,
+        "fields": [
+          { "label": "What the agent does", "value": "Runs the acceptance tests on staging and drives the story's flows in a browser, with screenshots of every changed screen; writes up what passed, what failed and what it could not check." },
+          { "label": "Reports, doesn't fix", "value": "Failures go to the developer at qa-issue with reproduction steps. It changes no code and no tests." },
+          { "label": "Moves on unapproved", "value": "Yes. A passing story joins the release batch with no per-story human sign-off. QA's own testing moves to an off-flow exploratory pass (qa-explore)." }
+        ],
+        "reasoning": "Walk move: crawl's qa-signoff approval is removed. ASSUMED: takes over 30 of QA's 90 min per story (running the acceptance checks); test-write took another 30; 20 per story of exploration stay with QA at qa-explore and 10 are dropped. On the seats. ASSUMED: €3 per story on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "qa-issue",
+      "type": "gate",
+      "title": "Developer handles a failed acceptance check",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 60,
+        "perIteration": 3,
+        "fields": [
+          { "label": "Task description", "value": "Pick up a failure the agent reported on staging: reproduce it, fix it or re-prompt the coding agent with the evidence." },
+          { "label": "Typical role", "value": "Developer" }
+        ],
+        "reasoning": "Issue report (decision 41 §3.1): reached only when qa-test finds a failure. ASSUMED: 3 stories per sprint fail on staging. manualMinutes 60, all moved from the baseline's implementation, which included 'the rework that comes back from QA': 180 person-min per sprint, 15 per story averaged over all 12. No EXTRA: a defect report reached the developer in the baseline too. Not mustStayHuman (walk)."
+      }
+    },
+    {
+      "id": "regression",
+      "type": "agent",
+      "title": "Agent executes the scripted regression pass",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 12,
+        "perIteration": 0.5,
+        "fields": [
+          { "label": "What the agent does", "value": "Runs the scripted end-to-end regression checklist against the release candidate. Reruns every failure twice and reports all three results with evidence, with its own flaky/real call next to each." },
+          { "label": "Reports, doesn't fix", "value": "Reports every failure, including the ones it calls flaky. It never drops a failure, retries until green or edits the checklist." },
+          { "label": "Moves on unapproved", "value": "Yes. The first people to read its result are the three at release-gate." }
+        ],
+        "reasoning": "As the 2026-09-25 walk. ASSUMED: takes over 450 of the baseline's 480 person-min per release (225 per sprint); 10 min per attendee at release-gate read the raw failure list. On the seats. ASSUMED: €12 per pass on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "release-brief",
+      "type": "agent",
+      "title": "Agent compiles the release brief",
+      "config": {
+        "stage": "deploy",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "low",
+        "mode": "subscription",
+        "api": 0.5,
+        "perIteration": 0.5,
+        "fields": [
+          { "label": "What the agent does", "value": "Assembles the go/no-go pre-read: what changed, the full regression failure list with its flaky/real calls unedited, open defects and risks, draft release notes." },
+          { "label": "Reports, doesn't fix", "value": "Lists open risks. It makes no ship/hold recommendation and does not summarise away a failure." }
+        ],
+        "reasoning": "As crawl. ASSUMED: takes over 40 of the release decision's person-min per release (20 per sprint). On the seats. No customer-facing mark: its release notes reach nobody before release-gate reads them."
+      }
+    },
+    {
+      "id": "release-gate",
+      "type": "gate",
+      "title": "Release go/no-go, including the regression result",
+      "config": {
+        "stage": "deploy",
+        "manualMinutes": 50,
+        "people": 3,
+        "perIteration": 0.5,
+        "mustStayHuman": true,
+        "fields": [
+          { "label": "Task description", "value": "Read the brief and the raw regression failure list, challenge every 'flaky' call, review open risks and what qa-explore found; decide to ship or hold; approve the release notes." },
+          { "label": "Typical role", "value": "PO, tech lead, QA" },
+          { "label": "EXTRA minutes", "value": "5" }
+        ],
+        "reasoning": "Approval, mustStayHuman carried from crawl (decision 41 §3.4 invariant 4). The last place a person decides what reaches customers. Three people now: there is no scrum master at walk. manualMinutes 50 = 35 kept from the baseline's 45 (release-brief took the rest) + 10 moved from the regression review + 5 EXTRA. EXTRA: 5 min per person — ASSUMED: the first human read of machine-classified regression results."
+      }
+    },
+    {
+      "id": "prod-deploy",
+      "type": "tool",
+      "title": "Promote build to production",
+      "config": {
+        "stage": "deploy",
+        "toolKind": "ci",
+        "perIteration": 0.5,
+        "riskMarks": ["customer-facing", "irreversible"],
+        "fields": [
+          { "label": "Connector / note", "value": "One-click promotion of the staging artifact, with automatic migrations and rollback." }
+        ],
+        "reasoning": "Unchanged from the baseline, risk marks as in the baseline."
+      }
+    },
+    {
+      "id": "alerting",
+      "type": "tool",
+      "title": "Alerting and dashboards",
+      "config": {
+        "stage": "operate",
+        "toolKind": "sentry",
+        "perIteration": 1,
+        "fields": [
+          { "label": "Connector / note", "value": "Thresholds, error-rate alerts and on-call paging. Deterministic rules, no AI." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "support",
+      "type": "agent",
+      "title": "Agent triages the production incident",
+      "config": {
+        "stage": "operate",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "api",
+        "api": 1.5,
+        "perIteration": 6,
+        "riskMarks": ["personal-data"],
+        "fields": [
+          { "label": "What the agent does", "value": "On a page: reads logs and traces, correlates with recent deploys, reproduces if it can, writes an incident summary with a likely cause. If the incident needs no production change (a bug for the backlog, a known transient), it files it with the evidence and closes the page." },
+          { "label": "Reports, doesn't fix", "value": "No rollback, no hotfix, no customer message. Anything that needs one goes to incident-decision." },
+          { "label": "Moves on unapproved", "value": "For the incidents it closes into the backlog, yes; the PO meets them as drafts at story-approve." }
+        ],
+        "reasoning": "Walk move: the agent closes the incidents that need no production decision. ASSUMED: 3 of 6 per sprint. It takes over 25 min of triage on every incident and the whole 60 on the three it closes: 255 of the baseline's 360 person-min. On the API, not the seats: it is paged at any hour and must not fail because a person's seat has hit its usage limit. ASSUMED: €1.50 per incident (placeholder). personal-data: it reads production logs."
+      }
+    },
+    {
+      "id": "incident-decision",
+      "type": "gate",
+      "title": "On-call developer decides hotfix or rollback",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 45,
+        "perIteration": 3,
+        "riskMarks": ["irreversible", "personal-data"],
+        "fields": [
+          { "label": "Task description", "value": "Check the agent's summary against the evidence, decide hotfix or rollback, and communicate with whoever is affected." },
+          { "label": "Typical role", "value": "Developer on rotation" },
+          { "label": "EXTRA minutes", "value": "10" }
+        ],
+        "reasoning": "Issue report on the incident path: reached only when support escalates (ASSUMED 3 of 6 incidents). manualMinutes 45 = 35 kept + 10 EXTRA. EXTRA: 10 min per incident — ASSUMED: checking the agent's likely-cause claim against the traces before acting on it (same as crawl). Not mustStayHuman at walk."
+      }
+    },
+    {
+      "id": "standup-digest",
+      "type": "agent",
+      "title": "Agent posts the daily status digest",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "low",
+        "mode": "subscription",
+        "api": 0.1,
+        "perIteration": 10,
+        "offFlow": true,
+        "riskMarks": ["personal-data"],
+        "fields": [
+          { "label": "What the agent does", "value": "Each morning: one line per story in progress (board state, PRs, CI and staging results, the coding agent's open questions) and a list of what looks stuck. On the sprint's last day it adds cycle time, review waits, rework rounds, escaped defects and incidents, and how long story-approve, pr-review and qa-issue actually took against this design's assumed minutes." },
+          { "label": "Reports, doesn't fix", "value": "It names what looks stuck. It does not reassign work or change ticket states. Per-story timelines only, no per-person ranking." },
+          { "label": "Moves on unapproved", "value": "Yes. The team reads it before the daily." }
+        ],
+        "reasoning": "As the 2026-09-25 walk, plus the measuring the retro data pack used to do, since the retro is gone. ASSUMED: takes over the status recital, 8 min per person per day for the five people (400 person-min per sprint). personal-data: per-story review waits identify who reviewed. On the seats. ASSUMED: €0.10 per digest on the API, for comparison."
+      }
+    },
+    {
+      "id": "standup",
+      "type": "gate",
+      "title": "Daily: blockers and coordination",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 12,
+        "people": 5,
+        "perIteration": 10,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Read the digest first (about 2 min), then blockers, help needed, who reviews which PR, what to pull next. No status round. The one ceremony that stays." },
+          { "label": "Typical role", "value": "Whole walk team" },
+          { "label": "Cadence note", "value": "Daily, 10 per sprint, 12 min per person, 5 people." },
+          { "label": "EXTRA minutes", "value": "2" }
+        ],
+        "reasoning": "Kept, per Kimmo's rule that only the daily stays. manualMinutes 12 = 10 kept + 2 EXTRA. Of the baseline's 1,200 person-min: 500 stay (10 min × 5 people × 10: a sync slightly longer than the baseline's 7 non-status minutes, because it now also does the little coordination planning used to); standup-digest takes 400; 300 are dropped with the three people no longer on the team. ASSUMED. EXTRA: 2 min per person — reading the digest before the daily, as the 2026-09-25 walk. Not mustStayHuman."
+      }
+    },
+    {
+      "id": "qa-explore",
+      "type": "gate",
+      "title": "QA explores what landed on staging",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 240,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Explore what reached staging this sprint against a short charter (riskiest stories first) and file what's found as bugs on the board." },
+          { "label": "Typical role", "value": "QA engineer" },
+          { "label": "Cadence note", "value": "Once per sprint, 4 hours, on its own clock." }
+        ],
+        "reasoning": "Walk move: exploratory testing leaves the per-story path. Off flow: nothing waits for it; findings become backlog items, mostly before the next release because releases are every other sprint. Kept: 240 of the baseline's 360 per-sprint exploration minutes; 120 are dropped, an honest coverage cut. Not a Scrum ceremony; QA's own work. No EXTRA. Not mustStayHuman."
+      }
+    },
+    {
+      "id": "agent-upkeep",
+      "type": "gate",
+      "title": "Tech lead keeps the agents working",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 240,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Tune the coding agent's instructions after bad PRs, keep the acceptance-test harness and the staging checks green, update prompts when the model changes, watch seat usage limits." },
+          { "label": "Typical role", "value": "Tech lead" },
+          { "label": "EXTRA minutes", "value": "240" }
+        ],
+        "reasoning": "Added step. Recurring work that exists only because agents do most of the building; leaving it out would flatter the design. All 240 min are EXTRA (decision 41 §6.6.3: a wholly new off-flow human step). ASSUMED: half a day per sprint. One-off setup (the harness, the first acceptance suites) is rollout cost and not here. Not mustStayHuman."
+      }
+    },
+    {
+      "id": "increment",
+      "type": "output",
+      "title": "Increment in production",
+      "config": {
+        "stage": "operate",
+        "fields": [
+          { "label": "Definition of done", "value": "Approved by the PO, merged after one developer's review, tested on staging by an agent, released to production within two sprints at the go/no-go. No sprint review: stakeholders hear about it outside this process." }
+        ]
+      }
+    }
+  ],
+  "conns": [
+    { "from": "sprint-start", "to": "story-write" },
+    { "from": "story-write", "to": "story-approve" },
+    { "from": "story-approve", "to": "test-write" },
+    { "from": "test-write", "to": "ticket-board" },
+    { "from": "ticket-board", "to": "implement" },
+    { "from": "implement", "to": "ci" },
+    { "from": "pr-prereview", "to": "pr-review" },
+    { "from": "ci", "to": "pr-prereview" },
+    { "from": "pr-review", "to": "staging-deploy" },
+    { "from": "staging-deploy", "to": "qa-test" },
+    { "from": "qa-test", "to": "regression" },
+    { "from": "qa-test", "to": "qa-issue" },
+    { "from": "qa-issue", "to": "implement" },
+    { "from": "regression", "to": "release-brief" },
+    { "from": "release-brief", "to": "release-gate" },
+    { "from": "release-gate", "to": "prod-deploy" },
+    { "from": "prod-deploy", "to": "increment" },
+    { "from": "prod-deploy", "to": "alerting" },
+    { "from": "alerting", "to": "support" },
+    { "from": "support", "to": "incident-decision" },
+    { "from": "support", "to": "increment" },
+    { "from": "incident-decision", "to": "increment" },
+    { "from": "standup-digest", "to": "standup" }
+  ]
+}

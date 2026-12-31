@@ -1,0 +1,26 @@
+{
+  "level": 1,
+  "levelMeans": "Agents run the whole SDLC on their own inside the gates: the PM agent plans and confirms, the loop builds, the Reviewer agent approves, clean green work merges, develop included (Kimmo, 2026-12-16: \"Full SDLC should be possible without human in the loop\"). Kimmo is told after and can override.",
+  "agent": ["claude", "-p", "--permission-mode", "acceptEdits", "--settings", ".claude/settings.json", "--output-format", "json", "--max-budget-usd", "20"],
+  "base": "sprint/NN (the open sprint's branch), else develop; agents merge into develop too (Kimmo, 2026-12-16)",
+  "push": "any branch, develop included, behind the pre-push checks and the Reviewer's findings: none; never --no-verify, never a force push (Kimmo, 2026-12-16: \"Every git action is allowed for agents\")",
+  "paused": true,
+  "pausedWhy": "paused again 2026-12-05 after S6-5's one supervised Build on Botracer (H1, PR #2). Was: installed in Sprint 0; loop.mjs is written in Sprint 1 after N138",
+  "caps": { "itemsPerRun": 3, "attemptsPerItem": 3, "minutesPerItem": 180, "minutesPerStep": { "implement": 60, "default": 30 }, "failuresInARow": 2, "reviewRounds": 2 },
+  "capsWhy": "minutesPerItem is the whole ticket's agent time (test, building, reviews, fixes; not the push or GitHub's checks); minutesPerStep is each agent step's: building (implement) and every other one (default) (H117; Kimmo, 2026-12-28: \"let's make build 60min cap\", \"180min for whole ticket then\").",
+  "review": "gate",
+  "reviewWhy": "The Reviewer agent approves (findings: none) or blocks the merge. Findings go back to the agent to fix and are reviewed again, up to caps.reviewRounds rounds; only what still stands after that goes to Kimmo, and other work goes on (Kimmo, 2026-12-15: \"if reviewer doesn't accept the loop should make the changes and call review again until it's approved\"; \"the review agent can block/approve and should and must\"). \"off\" skips the review.",
+  "merge": "person",
+  "mergeWhy": "\"all\": a green pull request merges on its own when the Reviewer agent found nothing and nobody holds it (the Hold button, or a \"hold\" label), into a sprint branch or develop alike (Kimmo, 2026-12-16: \"merging into develop should also be allowed for agents. Every git action is allowed for agents\"). \"auto\" (the shipped default): the same, but develop, main and master wait for a person. \"person\": every merge waits for a person's Merge press.",
+  "sprintClose": "on",
+  "sprintCloseWhy": "Work's sprint block: Close sprint (the sprint-close playbook), the Reviewer agent's acceptance of the review, then Merge and close: sprint/NN into develop through a pull request with green CI (CI runs the checks; the close runs none of its own), the next sprint branch, open pull requests moved, tidy, sprint/NN deleted, a Left to decide card (H51, Kimmo 2026-12-12; agents close, 2026-12-16). Kimmo may accept or press first; nothing waits for him. \"off\" switches the part off.",
+  "fullChecks": "develop",
+  "fullChecksWhy": "check.mjs and tripwire.mjs run on a push to develop, main or master and on every PR into develop (CI), not in a Build's copy, attempts, status rows or end (Kimmo, 2026-12-14: \"cut cut cut\"; they were most of a Build's time). Missing: they run at every step, as before.",
+  "guard": {
+    "why": "Botracer's own additions to the shipped guard (Sprint 6, S6-1)",
+    "protect": ["^loop/GOALS\\.md$", "^loop/sprints/[^/]+/plan\\.md$", "^sim/grade\\.mjs$", "^sim/fixtures/[^/]+/(checks\\.json|truth\\.md)$", "^eval/pyproject\\.toml$"],
+    "tests": ["^eval/tests/.*\\.py$", "^sim/fixtures/[^/]+/checks\\.json$"],
+    "protectWhy": "No path is protected by default (Kimmo, 2026-12-13: \"no limits is better policy\"); these are kept from the loop so it can't rewrite what it is judged by: the goals, a sprint plan, the grader and its answer keys. The PM agent writes and confirms sprint plans in a session (2026-12-16)."
+  },
+  "budget": { "agentMinutesPerWindow": 120, "windowHours": 5, "setBy": "Kimmo", "setOn": "2026-11-08" }
+}

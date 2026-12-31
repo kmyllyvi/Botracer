@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "about": "What the anomaly-logger may read. The owner ticks each source; a source not listed or with on:false is never read. Read-only. Team level only: no named people, nothing scored or ranked.",
+  "privacy": "team-level",
+  "sources": [
+    { "id": "repo:STATUS.md", "kind": "numbers", "on": true, "everyDays": 7, "read": "snapshot of the table's numbers (sightings.mjs snapshot)" },
+    { "id": "retro", "kind": "retrospectives", "on": true, "everyDays": 14, "read": "loop/sprints/*/retro.md, and loop/sprints/*/review.md", "note": "the most important source: look for repeats, what vanished, and said against done" },
+    { "id": "questions", "kind": "decisions", "on": true, "everyDays": 14, "read": "loop/QUESTIONS.md: what is asked again, what waits long, what is answered by someone else" },
+    { "id": "lessons", "kind": "corrections", "on": true, "everyDays": 14, "read": "harness/LESSONS.md and corrections in the sprint logs: the same correction twice" },
+    { "id": "sprint-logs", "kind": "ways of working", "on": true, "everyDays": 14, "read": "loop/sprints/*/log.md and plan.md: plans that changed mid-sprint, items that slipped, work done off the plan" },
+    { "id": "analytics", "kind": "customer behaviour", "on": false, "everyDays": 7, "read": "product analytics, once connected: cohort retention, funnel steps, time to first value, feature use over time" },
+    { "id": "slack", "kind": "team conversation", "on": false, "everyDays": 7, "read": "channels the owner names, once connected: topics that appear or fade, questions left unanswered" },
+    { "id": "drive", "kind": "meeting notes and feedback", "on": false, "everyDays": 14, "read": "folders the owner names, once connected: notes, client feedback, employee feedback" }
+  ]
+}

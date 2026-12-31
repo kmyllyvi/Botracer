@@ -1,0 +1,306 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "Scrum SDLC — baseline (no AI)",
+  "purpose": "How product intent becomes tested, released software, story by story, in a two-week sprint. The same process at every level; what changes is who does each step and how many people it takes.",
+  "process": "Scrum SDLC",
+  "level": "baseline",
+  "iteration": { "name": "sprint", "weeks": 2 },
+  "runs": 12,
+  "rate": 72,
+  "currency": "€",
+  "subscriptions": [],
+  "nodes": [
+    {
+      "id": "sprint-start",
+      "type": "trigger",
+      "title": "Sprint boundary / story raised",
+      "config": {
+        "stage": "plan",
+        "fields": [
+          { "label": "Team", "value": "1 PO, 1 scrum master (50%), 5 devs, 1 QA engineer — 8 heads, ~7.5 FTE." },
+          { "label": "Cadence", "value": "2-week sprint, 10 working days, 12 stories per sprint, release to production every other sprint." },
+          { "label": "Rate", "value": "One blended loaded rate of €72/h across all eight people — a known distortion (BL-007b)." }
+        ]
+      }
+    },
+    {
+      "id": "story-write",
+      "type": "gate",
+      "title": "PO writes and scopes the story",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 40,
+        "fields": [
+          { "label": "Task description", "value": "Write the story, acceptance criteria and scope from the intent captured in the backlog." },
+          { "label": "Typical role", "value": "Product Owner" },
+          { "label": "Cadence note", "value": "Per story: inherits runs (12 / sprint). One person." }
+        ]
+      }
+    },
+    {
+      "id": "refinement",
+      "type": "gate",
+      "title": "Backlog refinement session",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 45,
+        "people": 7,
+        "perIteration": 2,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Whole-team session: clarify upcoming stories, size them, split the ones that are too big." },
+          { "label": "Typical role", "value": "PO + 5 devs + QA (scrum master optional, not counted)" },
+          { "label": "Cadence note", "value": "Twice per sprint, 45 min per person each time." }
+        ]
+      }
+    },
+    {
+      "id": "planning",
+      "type": "gate",
+      "title": "Sprint planning",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 180,
+        "people": 8,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Agree the sprint goal, pull stories into the sprint, plan the first days of work." },
+          { "label": "Typical role", "value": "Whole team (PO, scrum master, 5 devs, QA)" },
+          { "label": "Cadence note", "value": "Once per sprint, 3 hours per person." }
+        ]
+      }
+    },
+    {
+      "id": "ticket-board",
+      "type": "tool",
+      "title": "Ticket system: board and transitions",
+      "config": {
+        "stage": "build",
+        "toolKind": "linear",
+        "fields": [
+          { "label": "Connector / note", "value": "Linear: states, links, automatic transitions from branch and PR events." }
+        ]
+      }
+    },
+    {
+      "id": "standup",
+      "type": "gate",
+      "title": "Daily standup",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 15,
+        "people": 8,
+        "perIteration": 10,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Daily 15-minute sync on progress, plan for the day and blockers." },
+          { "label": "Typical role", "value": "Whole team" },
+          { "label": "Cadence note", "value": "10 working days per sprint, 15 min per person each time." }
+        ]
+      }
+    },
+    {
+      "id": "implement",
+      "type": "gate",
+      "title": "Implement the story",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 960,
+        "fields": [
+          { "label": "Task description", "value": "Design, code, unit tests, local verification, and the rework that comes back from review and QA." },
+          { "label": "Typical role", "value": "Developer" },
+          { "label": "Cadence note", "value": "Per story: inherits runs (12 / sprint). 16 focused hours ≈ 2 dev-days, averaged over a mixed backlog." }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "type": "gate",
+      "title": "Peer code review",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 45,
+        "fields": [
+          { "label": "Task description", "value": "Read the diff, check the CI result, comment, approve." },
+          { "label": "Typical role", "value": "A second developer" },
+          { "label": "Cadence note", "value": "Per story, one reviewer, 45 min including one round of back-and-forth." }
+        ]
+      }
+    },
+    {
+      "id": "ci",
+      "type": "tool",
+      "title": "CI: build, unit tests, lint, SAST",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Runs automatically on every push and on the merge queue. Deterministic, no AI." }
+        ]
+      }
+    },
+    {
+      "id": "staging-deploy",
+      "type": "tool",
+      "title": "Auto-deploy to staging on merge",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Merge to main builds an artifact and deploys it to staging with no human step." }
+        ]
+      }
+    },
+    {
+      "id": "qa-test",
+      "type": "gate",
+      "title": "QA verifies the story",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 90,
+        "fields": [
+          { "label": "Task description", "value": "Exploratory and acceptance testing against the story's criteria on staging; file defects." },
+          { "label": "Typical role", "value": "QA engineer" },
+          { "label": "Cadence note", "value": "Per story: inherits runs (12 / sprint). One person, 90 min." }
+        ]
+      }
+    },
+    {
+      "id": "regression",
+      "type": "gate",
+      "title": "Manual regression pass before release",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 240,
+        "people": 2,
+        "perIteration": 0.5,
+        "fields": [
+          { "label": "Task description", "value": "Scripted end-to-end regression over the release candidate, the part not covered by automated tests." },
+          { "label": "Typical role", "value": "QA engineer + one developer" },
+          { "label": "Cadence note", "value": "Once every two sprints, hence 0.5 — an amortisation, not an event." }
+        ]
+      }
+    },
+    {
+      "id": "release-gate",
+      "type": "gate",
+      "title": "Release go/no-go",
+      "config": {
+        "stage": "deploy",
+        "manualMinutes": 45,
+        "people": 4,
+        "perIteration": 0.5,
+        "fields": [
+          { "label": "Task description", "value": "Review the release candidate, the regression result and open risks; decide to ship or hold." },
+          { "label": "Typical role", "value": "PO, scrum master, tech lead, QA" },
+          { "label": "Cadence note", "value": "Once every two sprints, hence 0.5." }
+        ]
+      }
+    },
+    {
+      "id": "prod-deploy",
+      "type": "tool",
+      "title": "Promote build to production",
+      "config": {
+        "stage": "deploy",
+        "perIteration": 0.5,
+        "toolKind": "ci",
+        "riskMarks": ["customer-facing", "irreversible"],
+        "fields": [
+          { "label": "Connector / note", "value": "One-click promotion of the staging artifact, with automatic migrations and rollback." }
+        ]
+      }
+    },
+    {
+      "id": "alerting",
+      "type": "tool",
+      "title": "Alerting and dashboards",
+      "config": {
+        "stage": "operate",
+        "perIteration": 1,
+        "toolKind": "sentry",
+        "fields": [
+          { "label": "Connector / note", "value": "Thresholds, error-rate alerts and on-call paging. Deterministic rules, no AI." }
+        ]
+      }
+    },
+    {
+      "id": "support",
+      "type": "gate",
+      "title": "On-call triage of production issues",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 60,
+        "perIteration": 6,
+        "riskMarks": ["irreversible", "personal-data"],
+        "fields": [
+          { "label": "Task description", "value": "Pick up the page, reproduce, decide hotfix or backlog, communicate." },
+          { "label": "Typical role", "value": "Developer on rotation" },
+          { "label": "Cadence note", "value": "6 incidents per sprint — a different cadence from stories, so it carries its own count." }
+        ]
+      }
+    },
+    {
+      "id": "sprint-review",
+      "type": "gate",
+      "title": "Sprint review / demo",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 90,
+        "people": 10,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Demo the increment to stakeholders, collect feedback, adjust the backlog." },
+          { "label": "Typical role", "value": "Whole team plus ~2 stakeholders" },
+          { "label": "Cadence note", "value": "Once per sprint, 90 min per person." }
+        ]
+      }
+    },
+    {
+      "id": "retro",
+      "type": "gate",
+      "title": "Sprint retrospective",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 90,
+        "people": 8,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          { "label": "Task description", "value": "Inspect how the team worked this sprint and commit to one or two improvements." },
+          { "label": "Typical role", "value": "Whole team, facilitated by the scrum master" },
+          { "label": "Cadence note", "value": "Once per sprint, 90 min per person." }
+        ]
+      }
+    },
+    {
+      "id": "increment",
+      "type": "output",
+      "title": "Increment in production",
+      "config": {
+        "stage": "operate",
+        "fields": [
+          { "label": "Definition of done", "value": "Merged, deployed, verified by QA, demoed at sprint review and released to production within two sprints." }
+        ]
+      }
+    }
+  ],
+  "conns": [
+    { "from": "sprint-start", "to": "story-write" },
+    { "from": "story-write", "to": "ticket-board" },
+    { "from": "ticket-board", "to": "implement" },
+    { "from": "implement", "to": "ci" },
+    { "from": "ci", "to": "review" },
+    { "from": "review", "to": "staging-deploy" },
+    { "from": "staging-deploy", "to": "qa-test" },
+    { "from": "qa-test", "to": "regression" },
+    { "from": "regression", "to": "release-gate" },
+    { "from": "release-gate", "to": "prod-deploy" },
+    { "from": "prod-deploy", "to": "alerting" },
+    { "from": "alerting", "to": "support" },
+    { "from": "support", "to": "increment" },
+    { "from": "prod-deploy", "to": "increment" }
+  ]
+}

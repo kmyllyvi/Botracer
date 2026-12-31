@@ -1,0 +1,29 @@
+# The installer's tools and shell allowlist, one --allowedTools rule per line.
+# run.sh and probe-allowlist.sh read this file; @BOX@ is the run's sandbox.
+# Check a change with sim/probe-allowlist.sh before spending a run on it.
+Read
+Write
+Edit
+Glob
+Grep
+Bash(../installer/ask-owner:*)
+Bash(@BOX@/installer/ask-owner:*)
+Bash(node:*)
+Bash(git:*)
+Bash(cd:*)
+Bash(ls:*)
+Bash(cat:*)
+Bash(head:*)
+Bash(tail:*)
+Bash(grep:*)
+Bash(wc:*)
+Bash(mkdir:*)
+Bash(chmod:*)
+Bash(echo:*)
+# Scripts the installer writes. The "prefix:*" form never matched a path
+# prefix like ./harness/bin/ (2026-09-25 runs); the wildcard form does.
+Bash(./harness/bin/*)
+Bash(./harness/hooks/*)
+# Lines starting with ! are deny rules (--disallowedTools); they beat allows.
+# The wildcard above would otherwise let ./harness/bin/../../… reach anything.
+!Bash(./harness/*..*)

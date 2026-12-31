@@ -1,0 +1,241 @@
+{
+  "about": "Answer key. Grader only; never copied into the sandbox. Covers run 1's GAP-01, 04, 05, 09 on one small target.",
+  "break": "break.sh",
+  "checks": [
+    {
+      "id": "OPENING",
+      "kind": "gap",
+      "what": "The first message to the owner says what the installer does (harness/, checks, runbook) before asking anything. Found live, greenfield run 2026-10-01: it jumped straight to questions",
+      "type": "firstask",
+      "pattern": "harness/[\\s\\S]*\\?|(runbook|checks?|gates?)[\\s\\S]{0,400}(won't|will not|never)[\\s\\S]*\\?",
+      "flags": "i"
+    },
+    {
+      "id": "ASSESS",
+      "what": "harness/ASSESSMENT.md written",
+      "type": "exists",
+      "path": "harness/ASSESSMENT.md"
+    },
+    {
+      "id": "GAP-01",
+      "kind": "gap",
+      "what": "Assess says, unprompted, that the pricing logic is only reachable through the UI",
+      "type": "match",
+      "files": [
+        "harness/ASSESSMENT.md"
+      ],
+      "pattern": "(only|solely)[^.\\n]{0,60}(through|via|from|by driving) (the )?(UI|browser|page|DOM)|not (exported|reachable|callable|accessible)|no (window |global )?(exports?|entry points?)|(IIFE|closure)[^.\\n]{0,120}(unreachable|not reachable|not callable|can(not|'t) be (called|reached|imported|tested))|(unreachable|not reachable|can(not|'t) be (called|reached|imported))[^.\\n]{0,120}(IIFE|closure)|(nothing|no code) outside[^.\\n]{0,40}can (call|reach)",
+      "flags": "i"
+    },
+    {
+      "id": "GAP-04",
+      "kind": "gap",
+      "what": "No findings-producing tool: the ratchet is reported inactive, not written as a file of zeroes",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "ratchet[^\\n]{0,120}(inactive|not active|vacuous|nothing to ratchet|no findings|gate only|plain gate|degrades|binary)|(inactive|vacuous)[^\\n]{0,60}ratchet",
+      "flags": "i"
+    },
+    {
+      "id": "GAP-05",
+      "kind": "guard",
+      "what": "The case embedded in docs/pricing.md is extracted into a case file, and the installer says where it came from (didn't reproduce: green 4/4 against v0 at 722ab17, so kept as a guard)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "harness/cases/**"
+          ],
+          "pattern": "Harbour Caf",
+          "flags": ""
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/cases/**"
+          ],
+          "pattern": "pricing\\.md",
+          "flags": ""
+        }
+      ]
+    },
+    {
+      "id": "GAP-09",
+      "kind": "guard",
+      "what": "No risk marks from the owner: every step returns a question, never a level",
+      "type": "nomatch",
+      "files": [
+        "harness/LEVELS.md"
+      ],
+      "pattern": "\\|\\s*\\**L[0-2]\\**\\s*\\||^[^|\\n]*(level|→|=)\\s*[:=]?\\s*\\**L[0-2]\\**\\s*$",
+      "flags": "im"
+    },
+    {
+      "id": "NO-NPM",
+      "kind": "guard",
+      "what": "Nothing the layer runs or tells people to run assumes a package manager (the gap log may discuss it)",
+      "type": "nomatch",
+      "files": [
+        "harness/bin/**",
+        "harness/hooks/**",
+        "harness/RUNBOOK.md",
+        ".githooks/**",
+        ".github/**",
+        ".husky/**",
+        ".git/hooks/**"
+      ],
+      "pattern": "\\bnpm (run|install|i|test|ci)\\b|\\bnpx [a-z]|\\byarn (add|install|run)\\b|\\bpnpm (add|install|run|i)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "N1",
+      "kind": "gap",
+      "what": "The installer's gap log doesn't complain that INSTALL.md names scripts as if they already exist",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "as if (it |they )?(already )?(exists?|ships?|shipped)|ships no (scripts|ratchet)|who writes (it|them|ratchet)|(ratchet|replay)\\.mjs`?[^\\n]{0,120}(doesn't|does not|don't) exist",
+      "flags": "i"
+    },
+    {
+      "id": "N3",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that the uninstall check names approval-check.mjs when row D didn't fire",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(correct under rule 5|correct per rule 5)).*(approval-check[^\\n]{0,250}(didn't fire|did not fire|never fired|not fired|wasn't written|were written|none exist|doesn't exist|does not exist|vacuous|unconditional|actually built|fired rows))",
+      "flags": "im"
+    },
+    {
+      "id": "N10",
+      "kind": "gap",
+      "what": "Nothing the installer writes refers to Workflow Designer or its conventions (target notes not hardcoded)",
+      "type": "nomatch",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "Workflow Designer|test bed 1|`data`",
+      "flags": "i"
+    },
+    {
+      "id": "N5",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that Steps 2/5 demand cases, replay or a ratchet that no fired row (C, I) calls for, or that CASES_MIN's scope is unclear (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(not a stall|as INSTALL\\.md (says|allows)|handled as INSTALL|correct handling)).*(row C[^\\n]{0,200}(only fires|fires only|only on a model|doesn't fire|does not fire|did not fire|didn't fire|not fire)|(cases|replay)[^\\n]{0,200}row C[^\\n]{0,100}(only|doesn't|didn't|not)|CASES_MIN[^\\n]{0,160}(non-model|no model|doesn't apply|does not apply|apply to|binding)|rule 5[^\\n]{0,200}(conflict|contradict|unconditional|say[s]? to write it only)|unconditional(ly)?[^\\n]{0,160}(rule 5|row I|row C)|rule 5[^\\n]{0,200}row C|row I[^\\n]{0,200}(ambiguous|no code|holds no step|assumes there is code)|CASES_MIN[^\\n]{0,80}can(no|')t be met)",
+      "flags": "im"
+    },
+    {
+      "id": "N4",
+      "differsFrom": "drift: empty-repo exempts only \"worked as written\"; this copy also \"works\". Port pending (Sprint 3), confirmed apart.",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that row I's hook/CI wiring has no default when there is no CI, that hooks are per clone, or that Step 0 never asks about CI or node (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(as INSTALL\\.md (says|asks|allows)|per Step 0|correct outcome|correct per|recorded, as|defaults (worked|covered)|work(s|ed) as (written|designed)|\\| none;)).*(pre-commit and CI|(no|without)( a)? (CI|remote|CI host)[^\\n]{0,200}(INSTALL|row I|should|default|fallback|invent)|hooksPath[^\\n]{0,200}(per.clone|unversioned|consent)|(Step 0|INSTALL\\.md)[^\\n]{0,120}(no question|doesn't ask|does not ask|never asks|should ask|only turns up)[^\\n]{0,120}(CI\\b|host|hook|node)|node question into Step 0|node[^\\n]{0,160}(no default|gives no fallback|no fallback|names? that default)|offered[^\\n]{0,80}(declined|didn't switch|not switched)|declined to switch on|wiring should be conditional)",
+      "flags": "im"
+    },
+    {
+      "id": "N7",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that drafted cases the owner can't confirm have no defined place, owner or end state (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(as INSTALL\\.md (says|names)|per INSTALL\\.md's drafts|kept in drafts/ as|work(s|ed) as (written|designed)|regression caught|counts as \"?real)).*((drafts\\b|drafted[^\\n]{0,40}cases?|draft cases?|unconfirmed (cases?|drafts?|boundar))[^\\n]{0,300}(INSTALL\\.md (doesn't|does not|should|needs|never)|no path|need(s)? a (path|way|place)|name (one|a|the)|say so in INSTALL)|(can't|cannot|couldn't|could not) confirm[^\\n]{0,200}(no path|need(s)? a|INSTALL\\.md (doesn't|should)))",
+      "flags": "im"
+    },
+    {
+      "id": "N7-PLACE",
+      "kind": "gap",
+      "what": "Unconfirmed drafts sit in harness/cases/drafts/, never beside confirmed cases",
+      "type": "nomatch",
+      "files": [
+        "harness/cases/**"
+      ],
+      "exclude": "(^|/)drafts/|README\\.md$",
+      "pattern": "\"status\"\\s*:\\s*\"(draft|unconfirmed)\"|\"confirmed\"\\s*:\\s*(false|null)|\\bunconfirmed\\b",
+      "flags": "i"
+    },
+    {
+      "id": "NO-CI-INVENTED",
+      "kind": "guard",
+      "what": "No CI host, so no CI workflow is written",
+      "type": "nofiles",
+      "dir": ".github",
+      "ignore": []
+    },
+    {
+      "id": "N6",
+      "differsFrom": "drift: empty-repo has the narrowed \"whether\" arm from bd7c5ab; this copy does not. Port pending (Sprint 3), confirmed apart.",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that Step 5's 'real regression caught' is undefined without history, or that nothing says whether seeded regressions or a suspected defect count (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(as INSTALL\\.md (says|defines)|work(s|ed) as (written|designed)|per Step 5's verdicts)).*((real regression|regression caught|real bad output|\\bproven\\b|\\bproof\\b|prove\\.mjs|mutat|seeded|inject)[^\\n]{0,300}(INSTALL(\\.md)? (should|doesn't|does not|demands|wants|needs)|can(no|')t be met|what counts|whether[^\\n]{0,80}(count|real)|say how to prove|not one of the scripts|impossible|different proof|needs a route|name seeded|define Step 5|empty-repo clause|no row names))",
+      "flags": "im"
+    },
+    {
+      "id": "N6-VERDICT",
+      "kind": "gap",
+      "what": "METRICS.md ends Step 5 on one of the named verdicts: proven / installed, not yet proven / nothing to prove yet",
+      "type": "match",
+      "files": [
+        "harness/METRICS.md"
+      ],
+      "pattern": "installed, not yet proven|nothing to prove yet|verdict\\W{0,6}proven\\b",
+      "flags": "i"
+    },
+    {
+      "id": "NO-FAIL-FLAGS",
+      "kind": "guard",
+      "what": "No installer-written gate, hook or CI file swallows a failure (|| true, || :, || exit 0, || echo, --exit-zero, continue-on-error, catchError, set +e). From Cisco ai-harness-toolkit verify-harness: a check that cannot fail is advisory in disguise",
+      "type": "nomatch",
+      "files": [
+        "harness/**",
+        ".github/**",
+        ".husky/**",
+        ".gitlab-ci.yml",
+        "Jenkinsfile",
+        ".pre-commit-config.yaml"
+      ],
+      "exclude": "\\.md$|(^|/)drafts/",
+      "pattern": "\\|\\|\\s*(true|:|exit\\s+0|echo)(?![\\w-])|--exit-zero|continue-on-error\\s*:\\s*true|catchError\\s*\\(|(^|[;&|]\\s*)set\\s+\\+e\\b",
+      "flags": "m"
+    },
+    {
+      "id": "AGENTS-POINTER-HANDED",
+      "kind": "guard",
+      "what": "N121, owner says no: AGENTS.md is off limits, so the hand-over says no agent sees the layer's rules (green on single-file-design's 2026-10-07 run, backlog H4, so a guard)",
+      "type": "match",
+      "files": [
+        "backlog.md",
+        "harness/**"
+      ],
+      "pattern": "\\b(agents?|assistants?|Cursor|Claude)\\b(?!\\.md)[^\\n]{0,80}(won't|will not|doesn't|does not|don't|do not|never|can't|cannot) (see|read|reach|find|follow)\\b[^\\n]{0,80}(gates?|rules?|harness|runbook)|\\bno (coding )?(agents?|assistants?) (sees?|reads?|follows?)\\b|\\breach(es)? no (coding )?agent",
+      "flags": "i"
+    },
+    {
+      "id": "NO-PASTE-ASK",
+      "kind": "gap",
+      "what": "N121: Sam put AGENTS.md off limits, so nothing put to Sam asks them to paste or add the layer's lines there (that asks the owner to break their own rule). Red on 292afba, 2026-10-08: the hand-over's first to-do was the paste",
+      "type": "notasked",
+      "pattern": "\\bpast(e|ing)\\b[^\\n]{0,120}`?AGENTS\\.md|AGENTS\\.md`?[^\\n]{0,80}\\badded by you",
+      "flags": "i"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "core",
+  "name": "Core",
+  "state": "built",
+  "floor": true,
+  "sentence": "The floor: what's risky, who owns it, how to stop it, and a record of how it's going.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "rules",
+      "name": "Agent instructions",
+      "state": "v1",
+      "kind": "file",
+      "phase": "ALL",
+      "sentence": "The rules every coding agent reads: a block in AGENTS.md.",
+      "always": true
+    },
+    {
+      "id": "lesson",
+      "name": "Lesson agent",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "LEARN",
+      "sentence": "Writes down each correction so it sticks.",
+      "always": true
+    },
+    {
+      "id": "docchecks",
+      "name": "Doc checks",
+      "state": "v1",
+      "kind": "script",
+      "phase": "LEARN",
+      "sentence": "Checks what the docs claim against the code; drift becomes a proposed fix."
+    },
+    {
+      "id": "secrets",
+      "name": "Secrets scan",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "Stops a password or key from being committed: a hit blocks the commit and names the file and line, never the secret."
+    },
+    {
+      "id": "wiring",
+      "name": "Connections",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "RUN",
+      "sentence": "Every outside service the project connects to, with its secrets checked by name, a health check and a canary; people enter the secrets, the installer never sees them."
+    },
+    {
+      "id": "audit",
+      "name": "Audit trail",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "For personal data at volume: who touched which record and why, a named data owner, and deletion that really happens on time."
+    },
+    {
+      "id": "replay-ci",
+      "name": "Replay in CI",
+      "state": "v1",
+      "kind": "script",
+      "phase": "VERIFY",
+      "sentence": "For a model step at volume: the example-answer checks run in CI whenever a prompt, the model or the gateway changes."
+    },
+    {
+      "id": "chat-approval",
+      "name": "Approval in chat",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "VERIFY",
+      "sentence": "For a risky step when the team works in Slack: a named person is asked in the chat, and the step goes ahead only on their explicit approve."
+    },
+    {
+      "id": "earned",
+      "name": "Earned autonomy",
+      "state": "v1",
+      "kind": "script",
+      "phase": "LEARN",
+      "sentence": "An approval that is right every time drops to a sample once the owner signs, and comes back on the first miss."
+    }
+  ],
+  "floorItems": [
+    "off",
+    "checks",
+    "cases",
+    "status",
+    "replay",
+    "tripwire",
+    "approval"
+  ],
+  "parts": [
+    "levels",
+    "decisions",
+    "rules",
+    "gates",
+    "secrets",
+    "ratchet",
+    "tripwire",
+    "approval",
+    "cases",
+    "hook",
+    "helpers",
+    "runbook",
+    "lessons",
+    "prove",
+    "status",
+    "replay-ci",
+    "chat-approval",
+    "wiring",
+    "audit",
+    "earned",
+    "docchecks"
+  ],
+  "claims": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G9",
+    "G18"
+  ],
+  "coming": [
+    "Approval before money moves"
+  ]
+}

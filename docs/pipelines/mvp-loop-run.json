@@ -1,0 +1,882 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "Scrum SDLC — run (Botracer loop: people confirm intent, machines gate the build)",
+  "purpose": "How a normal 8-person Scrum team runs a sprint: per-story work, per-day and per-sprint ceremonies, and a release every other sprint.",
+  "process": "Scrum SDLC",
+  "level": "run",
+  "iteration": {
+    "name": "sprint",
+    "weeks": 2
+  },
+  "runs": 12,
+  "rate": 72,
+  "currency": "€",
+  "subscriptions": [
+    {
+      "plan": "Coding agent — heavy-use plan (developers)",
+      "seatPrice": 100,
+      "seats": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sprint-start",
+      "type": "trigger",
+      "title": "Sprint boundary / story raised",
+      "config": {
+        "stage": "plan",
+        "fields": [
+          {
+            "label": "Team",
+            "value": "1 PO, 1 scrum master (50%), 5 devs, 1 QA engineer — 8 heads, ~7.5 FTE. Unchanged from the baseline."
+          },
+          {
+            "label": "Cadence",
+            "value": "2-week sprint, 10 working days, 12 stories per sprint, release to production every other sprint."
+          },
+          {
+            "label": "Rate",
+            "value": "One blended loaded rate of €72/h across all eight people — a known distortion (BL-007b)."
+          },
+          {
+            "label": "What run changes",
+            "value": "Starts from the walk (05) and installs the Botracer loop: a local loop script picks only intent-confirmed items, has an agent write the acceptance test first (it must fail), lets the coding agent implement until it passes, runs a diff guard and every gate itself, and merges when all are green. No person approves a change on the story path. People stay where decision 41 run allows: steps marked mustStayHuman, and one issue-report branch per kind of issue (a parked loop item, an incident needing a rollback or a customer message). Minutes are moved, never invented: 20,265 person-min per sprint as in the baseline, plus the EXTRA declared below."
+          },
+          {
+            "label": "Loop limits",
+            "value": "harness/autonomy.json: autonomy level (asked at install, default 1 = people confirm intent only), attempts per item, items per run, spend per run, and a paused kill switch. Steps touching marked paths (auth, money, migrations, secrets) are never picked by the loop; they go to the parked branch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "story-write",
+      "type": "agent",
+      "title": "Agent drafts the story and acceptance criteria",
+      "config": {
+        "stage": "plan",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 0.2,
+        "manualMinutes": 40,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Drafts the story, acceptance criteria, edge cases and open questions from the PO's one-line intent, in the team's template, and puts it on the board in Draft state."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Where the intent is ambiguous it lists the question in the draft. It does not choose scope."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. The draft reaches the board with no per-story approval. The PO and the team review it at refinement, and planning commits it; both are off flow, so the graph cannot show that check."
+          }
+        ],
+        "reasoning": "Walk move: crawl's story-approve gate is removed and its 15 moved min per story move here, so this agent now carries the whole of the baseline's 40-min story-writing step. The PO's acceptance happens at refinement, which in the baseline already clarified every story. ASSUMED: €0.20 per draft (hand-edited placeholder, not live pricing). The cost of the team meeting unapproved drafts is declared as EXTRA on refinement (decision 41 §6.6, A2)."
+      }
+    },
+    {
+      "id": "refinement",
+      "type": "gate",
+      "title": "Backlog refinement: team confirms each story's intent and acceptance criteria",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 55,
+        "people": 7,
+        "perIteration": 2,
+        "offFlow": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Whole-team session: read the agent-drafted stories, clarify, size, split. The PO confirms each story's intent and its acceptance criteria, which mark it as loop-ready. Unconfirmed items are never picked by the loop."
+          },
+          {
+            "label": "Typical role",
+            "value": "PO + 5 devs + QA (scrum master optional, not counted)"
+          },
+          {
+            "label": "Cadence note",
+            "value": "Twice per sprint, 55 min per person each time (45 as before + 10 for drafts nobody approved first and criteria that now become the only test spec)."
+          },
+          {
+            "label": "EXTRA minutes",
+            "value": "10"
+          }
+        ],
+        "reasoning": "Run move: this is the one place a person decides what gets built, so it gains mustStayHuman (allowed going up, decision 33 row 12). It stays off flow: it runs on the sprint's clock, and the loop enforces it by picking only confirmed items, not by waiting on the meeting. manualMinutes 55 = 45 moved (baseline refinement) + 10 EXTRA. EXTRA: 10 min per person per session, up from walk's 5. ASSUMED: acceptance criteria are now the only spec the test-first agent works from, so the room reads them as tests, not as intent.",
+        "mustStayHuman": true
+      }
+    },
+    {
+      "id": "planning",
+      "type": "gate",
+      "title": "Sprint planning",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 180,
+        "people": 8,
+        "perIteration": 1,
+        "offFlow": true,
+        "mustStayHuman": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Agree the sprint goal, pull stories into the sprint, plan the first days of work."
+          },
+          {
+            "label": "Typical role",
+            "value": "Whole team (PO, scrum master, 5 devs, QA)"
+          },
+          {
+            "label": "Cadence note",
+            "value": "Once per sprint, 3 hours per person."
+          }
+        ],
+        "reasoning": "Unchanged. mustStayHuman carried from crawl (decision 41 §3.4 invariant 4): the sprint commitment is a negotiation between the PO and the people doing the work."
+      }
+    },
+    {
+      "id": "ticket-board",
+      "type": "tool",
+      "title": "Ticket system: board and transitions",
+      "config": {
+        "stage": "build",
+        "toolKind": "linear",
+        "manualMinutes": 15,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Linear: states, links, automatic transitions from branch and PR events."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "15 combined person-minutes per story. Invented in the baseline, inherited unchanged."
+          }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "standup-digest",
+      "type": "agent",
+      "title": "Agent posts the daily status digest",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 0.1,
+        "manualMinutes": 64,
+        "perIteration": 10,
+        "offFlow": true,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Each morning, posts one digest per story in progress: board state, PRs opened or merged, CI and staging results, and the open questions the coding agent wrote into its PRs. Ends with a list of items that look stuck."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "It names what looks stuck. It does not reassign work, nudge people or change ticket states."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. Nobody approves it; the team reads it before standup."
+          }
+        ],
+        "reasoning": "Added step, walk move. It takes the status-recital part of the standup: 8 of each person's 15 minutes, × 8 people = 64 combined minutes per day (agent minutes are combined). ASSUMED: 8 of 15 min is recital that the board, PRs and CI already know. The 2 min each person now spends reading the digest are declared as EXTRA on standup, not netted off here (decision 41 §6.6, A2). ASSUMED: €0.10 per digest (placeholder). Off flow, like the standup it serves: nothing in the story path waits on it."
+      }
+    },
+    {
+      "id": "standup",
+      "type": "gate",
+      "title": "Daily standup: blockers and coordination only",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 9,
+        "people": 8,
+        "perIteration": 10,
+        "offFlow": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Read the digest first (about 2 min), then a short sync on blockers, help needed and who pairs with whom. No status round."
+          },
+          {
+            "label": "Typical role",
+            "value": "Whole team"
+          },
+          {
+            "label": "Cadence note",
+            "value": "Still daily, 10 per sprint; 9 min per person, down from 15."
+          },
+          {
+            "label": "EXTRA minutes",
+            "value": "2"
+          }
+        ],
+        "reasoning": "As in walk, now marked mustStayHuman because run requires every remaining gate to carry it. It stays because five developers still coordinate parked items, refinement prep and incidents. A digest doesn't do that. manualMinutes 9 = 7 moved + 2 EXTRA, as walk.",
+        "mustStayHuman": true
+      }
+    },
+    {
+      "id": "test-first",
+      "type": "agent",
+      "title": "Agent writes the acceptance test first and proves it fails",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "mode": "subscription",
+        "toolKind": "claude",
+        "api": 2,
+        "manualMinutes": 60,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Turns the confirmed acceptance criteria into an executable test on the item's branch and runs it. The loop accepts the test only if it fails for the stated reason (red first). A test that passes before any code is written is rejected."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Criteria it cannot express as a test park the item with the question attached. It does not narrow the criteria to make them testable."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. The red test goes straight to implement. The guard later checks that the test was not weakened."
+          }
+        ],
+        "reasoning": "Added step, run move. It takes the specification part of the developer's acceptance: the developer used to check the change against the criteria in their head; now the criteria are a test before the code exists. 60 of implement-accept's 480 moved min. ASSUMED: 60 min per story. ASSUMED: €2 per story on the API (placeholder); it runs on the developers' seats."
+      }
+    },
+    {
+      "id": "implement",
+      "type": "agent",
+      "title": "Coding agent implements the story",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "mode": "subscription",
+        "api": 15,
+        "manualMinutes": 855,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Run headless by the loop on the item's branch: code until the red test and every existing gate pass, within the attempts cap. Writes what it is unsure about into the item's log."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "At the attempts cap, or on a failure it cannot explain, it stops and the item parks. It never edits the acceptance test or a gate to get green (the guard checks this)."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. Nobody reads the diff before the guard and the gates do."
+          }
+        ],
+        "reasoning": "Run move: the developer's accept step is gone, and its 480 moved min go to the steps that now do its job. 375 come here: briefing the agent, correcting it and the rework rounds, which the loop now drives as retries against the red test. So 480 + 375 = 855. 60 go to test-first, 30 to guard and 15 to parked (averaged over the items that park). ASSUMED: that split. ASSUMED: €15 per story on the API, as walk; retries are inside the seats."
+      }
+    },
+    {
+      "id": "guard",
+      "type": "tool",
+      "title": "Diff guard: no test removed or weakened, no protected path touched",
+      "config": {
+        "stage": "build",
+        "toolKind": "custom",
+        "toolName": "guard.mjs",
+        "manualMinutes": 30,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Deterministic script run by the loop on the item's diff: fails if a test or assertion was deleted or loosened, a gate or its config changed, a protected path (secrets, migrations, auth, money, the harness itself) was touched, or the red test from test-first was edited. Fails closed."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "30 combined person-min per story: the part of the developer's acceptance read that looked for exactly these."
+          }
+        ],
+        "reasoning": "Added step, run move. 30 of implement-accept's 480 moved min. ASSUMED: 30. A guard failure parks the item; it is not fixed by the loop. AUTOFIX: none."
+      }
+    },
+    {
+      "id": "pr-prereview",
+      "type": "agent",
+      "title": "Agent reviews the diff against the story and the lessons",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 0.5,
+        "manualMinutes": 35,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Reads the whole diff, the story and LESSONS.md; lists likely defects, missing tests and anything a lesson says to block."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "A blocking finding parks the item. It pushes no commits."
+          }
+        ],
+        "reasoning": "Run move: the peer review is gone and the agent is now the only reader of the diff, so it gets 20 of review's 30 moved min (15 + 20 = 35). The other 10 go to loop-merge. ASSUMED: that split. ASSUMED: €0.50 per PR, as walk. The quality risk of having no human reader is real. The guard and the gates cover regressions, not design. That is the bet run makes, and retro-data measures it (escaped defects)."
+      }
+    },
+    {
+      "id": "ci",
+      "type": "tool",
+      "title": "CI: build, unit tests, lint, SAST",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "manualMinutes": 45,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Runs automatically on every push and on the merge queue. Deterministic, no AI."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "45 combined person-minutes per story. Invented in the baseline, inherited unchanged."
+          }
+        ],
+        "reasoning": "Unchanged from the baseline.",
+        "title": "CI and every local gate, re-run by the loop before merge"
+      }
+    },
+    {
+      "id": "loop-merge",
+      "type": "tool",
+      "title": "Loop merges to main when test, guard, review and gates are green",
+      "config": {
+        "stage": "build",
+        "toolKind": "custom",
+        "toolName": "loop.mjs",
+        "manualMinutes": 10,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Merges the item's branch only if the red-first test now passes, the guard passed, the review found nothing blocking and CI is green, all on the merge commit. Otherwise the item parks. Writes one line per item to the loop log."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "10 combined person-min per story: the approve-and-merge part of the peer review."
+          }
+        ],
+        "reasoning": "Added step, run move. 10 of review's 30 moved min. No risk mark: a merge to main is undone with a revert inside this workflow, so it is not irreversible under decision 26. Production is reached only through release-gate."
+      }
+    },
+    {
+      "id": "parked",
+      "type": "gate",
+      "title": "Named developer handles items the loop parked",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 75,
+        "perIteration": 3,
+        "mustStayHuman": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Reads the parked item's log (attempts, guard or review finding, the agent's open questions) and chooses: re-scope with the PO, do it by hand, or send it back to the loop with a note. Also handles items that touch a protected path, which the loop never takes."
+          },
+          {
+            "label": "Typical role",
+            "value": "Developer on rotation"
+          },
+          {
+            "label": "Cadence note",
+            "value": "ASSUMED: 1 in 4 stories parks, so 3 per sprint."
+          },
+          {
+            "label": "EXTRA minutes",
+            "value": "15"
+          }
+        ],
+        "reasoning": "Issue-report branch (decision 41 run): agents and tools report to a named person. Takes 15 of implement-accept's 480 moved min per story, averaged over the items that park: 15 × 12 / 3 = 60, + 15 EXTRA = 75. EXTRA: 15 min per parked item. ASSUMED: reading a machine's failed attempts before deciding costs more than starting from the story."
+      }
+    },
+    {
+      "id": "staging-deploy",
+      "type": "tool",
+      "title": "Auto-deploy to staging on merge",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "manualMinutes": 15,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Merge to main builds an artifact and deploys it to staging with no human step."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "15 combined person-minutes per story. Invented in the baseline, inherited unchanged."
+          }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "qa-test",
+      "type": "agent",
+      "title": "Agent runs the acceptance checks on staging",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 2,
+        "manualMinutes": 65,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Turns the acceptance criteria into test cases, drives the staging build through them, and writes up what passed, what failed and what it could not check."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Files defects with reproduction steps. It does not change code."
+          }
+        ],
+        "reasoning": "As in walk, plus 25 min per story moved from QA sign-off: the scripted part of the check on the half of stories QA no longer explores (50 × 6 / 12). ASSUMED: €2 per story, as walk. Defects it files go back to the board as items. They are not fixed in place."
+      }
+    },
+    {
+      "id": "qa-explore",
+      "type": "gate",
+      "title": "QA explores a sample of stories on staging",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 50,
+        "perIteration": 6,
+        "mustStayHuman": true,
+        "advisory": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Explores half of the sprint's stories on staging, chosen by risk, after they merged. Files what it finds as new items. Blocks nothing."
+          },
+          {
+            "label": "Typical role",
+            "value": "QA engineer"
+          }
+        ],
+        "reasoning": "Run move: QA sign-off stops being an approval. It is advisory (nothing waits on it), and it is mustStayHuman because exploratory testing is the one thing no step here replaces (walk §9.2). Sampled: 6 of 12 stories at 50 moved min; the other 6 × 50 move to qa-test. ASSUMED: half, by risk."
+      }
+    },
+    {
+      "id": "regression",
+      "type": "agent",
+      "title": "Agent executes the scripted regression pass",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 10,
+        "manualMinutes": 440,
+        "perIteration": 0.5,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Runs the scripted end-to-end regression checklist against the release candidate. Reruns every failure twice and reports all three results with evidence, with its own flaky/real call next to each."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Reports every failure, including the ones it calls flaky. It never drops a failure from the report, retries until green or edits the checklist."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. Its result goes straight to release-brief. The first people to read it are the four at release-gate."
+          }
+        ],
+        "reasoning": "Walk move: crawl's regression-review gate is removed. Its 120 moved person-min per release (60 min × 2 people) split into 80 here (the reruns and the evidence the pair used to gather by hand) and 40 to release-gate (10 min per attendee reading the raw failure list). So this step is 360 + 80 = 440 combined minutes per pass. ASSUMED: that 80/40 split. ASSUMED: €10 per pass (placeholder; the reruns are cheap next to the pass)."
+      }
+    },
+    {
+      "id": "release-brief",
+      "type": "agent",
+      "title": "Agent compiles the release brief",
+      "config": {
+        "stage": "deploy",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 0.5,
+        "manualMinutes": 40,
+        "perIteration": 0.5,
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Assembles the go/no-go pre-read: what changed, the full regression failure list with its flaky/real calls unedited, open defects and risks, draft release notes."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Lists open risks. It makes no ship/hold recommendation and does not summarise away a failure."
+          }
+        ],
+        "reasoning": "As in crawl. ASSUMED: 40 of the release gate's 180 person-min per release move here. ASSUMED: €0.50 per release (placeholder). No customer-facing mark: its release notes reach nobody before release-gate reads them."
+      }
+    },
+    {
+      "id": "release-gate",
+      "type": "gate",
+      "title": "Release go/no-go, including the regression result",
+      "config": {
+        "stage": "deploy",
+        "manualMinutes": 50,
+        "people": 4,
+        "perIteration": 0.5,
+        "mustStayHuman": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Read the brief and the raw regression failure list, challenge every 'flaky' call, review open risks; decide to ship or hold; approve the release notes."
+          },
+          {
+            "label": "Typical role",
+            "value": "PO, scrum master, tech lead, QA"
+          },
+          {
+            "label": "EXTRA minutes",
+            "value": "5"
+          }
+        ],
+        "reasoning": "Approval, mustStayHuman carried from crawl. manualMinutes 50 = 35 (as crawl) + 10 moved from the removed regression-review + 5 EXTRA. EXTRA: 5 min per person — ASSUMED: this is now the first human read of machine-classified regression results, and nobody pre-checked them. 20 person-min per release, the same as crawl declares on regression-review (10 × 2 people), where crawl's first read happens."
+      }
+    },
+    {
+      "id": "prod-deploy",
+      "type": "tool",
+      "title": "Promote build to production",
+      "config": {
+        "stage": "deploy",
+        "toolKind": "ci",
+        "manualMinutes": 90,
+        "perIteration": 0.5,
+        "riskMarks": [
+          "customer-facing",
+          "irreversible"
+        ],
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "One-click promotion of the staging artifact, with automatic migrations and rollback."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "90 combined person-minutes per release. Invented in the baseline, inherited unchanged."
+          }
+        ],
+        "reasoning": "Unchanged from the baseline, risk marks as in the baseline."
+      }
+    },
+    {
+      "id": "alerting",
+      "type": "tool",
+      "title": "Alerting and dashboards",
+      "config": {
+        "stage": "operate",
+        "toolKind": "sentry",
+        "manualMinutes": 120,
+        "perIteration": 1,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Thresholds, error-rate alerts and on-call paging. Deterministic rules, no AI."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "120 combined person-minutes per sprint. Invented in the baseline, inherited unchanged."
+          }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "support",
+      "type": "agent",
+      "title": "Triage agent groups production errors and writes the reproduction",
+      "config": {
+        "stage": "operate",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 1,
+        "manualMinutes": 42.5,
+        "perIteration": 6,
+        "riskMarks": [
+          "personal-data"
+        ],
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "On each new error group from the tracker (or the ops log if tracking is opted out): reads the trace, links the deploy that introduced it, writes a failing test that reproduces it and files a Harden item carrying that test."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "No rollback, no hotfix, no customer message. Groups that need one of those go to the on-call developer."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. The Harden item enters the backlog as confirmed; see harden-intake."
+          }
+        ],
+        "reasoning": "Run move: absorbs the half of incident decisions that were 'backlog it'. 25 (walk) + 105 / 6 = 42.5 combined min per incident: 3 of 6 decisions × 35 moved min no longer need a person. ASSUMED: half. personal-data kept: it reads production traces."
+      }
+    },
+    {
+      "id": "harden-intake",
+      "type": "tool",
+      "title": "Harden item queued as confirmed, with its reproduction as the red test",
+      "config": {
+        "stage": "operate",
+        "toolKind": "custom",
+        "toolName": "loop.mjs",
+        "manualMinutes": 0,
+        "perIteration": 6,
+        "fields": [
+          {
+            "label": "Connector / note",
+            "value": "Adds the item to backlog.md with intent 'make this error impossible', the reproduction test attached and marked confirmed. The loop picks it like any confirmed story, so it skips test-first only in that its test already exists."
+          },
+          {
+            "label": "By-hand counterfactual",
+            "value": "0: the triage minutes already include filing."
+          }
+        ],
+        "reasoning": "AUTOFIX: this is the one place the design fixes what it finds without a person confirming intent. Allowed because the intent is fixed (make the reproduction pass) and the fix goes through the same guard, review and gates as any story. Items whose trace touches a protected path go to parked instead. Decided (Kimmo, 2026-10-02): only clear bugs (a failing reproduction) take this path, and only while a loop session is running; nice-to-have items wait for refinement like any story."
+      }
+    },
+    {
+      "id": "incident-decision",
+      "type": "gate",
+      "title": "On-call developer decides rollback, hotfix-now or customer message",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 45,
+        "perIteration": 3,
+        "riskMarks": [
+          "irreversible",
+          "personal-data"
+        ],
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Check the agent's summary against the evidence, decide hotfix, rollback or backlog, and communicate with whoever is affected."
+          },
+          {
+            "label": "Typical role",
+            "value": "Developer on rotation"
+          },
+          {
+            "label": "EXTRA minutes",
+            "value": "10"
+          }
+        ],
+        "reasoning": "Issue-report branch, now mustStayHuman. Only incidents that need an irreversible or customer-facing call reach it. ASSUMED: 3 of 6. manualMinutes 45 = 35 moved + 10 EXTRA, as walk.",
+        "mustStayHuman": true
+      }
+    },
+    {
+      "id": "sprint-review",
+      "type": "gate",
+      "title": "Sprint review / demo",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 90,
+        "people": 10,
+        "perIteration": 1,
+        "offFlow": true,
+        "mustStayHuman": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Demo the increment to stakeholders, collect feedback, adjust the backlog."
+          },
+          {
+            "label": "Typical role",
+            "value": "Whole team plus ~2 stakeholders"
+          },
+          {
+            "label": "Cadence note",
+            "value": "Once per sprint, 90 min per person."
+          }
+        ],
+        "reasoning": "Unchanged. mustStayHuman carried from crawl. Not merged with the retro: stakeholders belong here and not in the retro."
+      }
+    },
+    {
+      "id": "retro-data",
+      "type": "agent",
+      "title": "Agent compiles the retro data pack",
+      "config": {
+        "stage": "operate",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 1,
+        "manualMinutes": 160,
+        "perIteration": 1,
+        "offFlow": true,
+        "riskMarks": [
+          "personal-data"
+        ],
+        "fields": [
+          {
+            "label": "What the agent does",
+            "value": "Before the retro: per-story cycle time, time each PR waited for review, rework rounds, reopened stories, escaped defects and incidents, and how long accept/review/QA actually took against this design's assumed minutes."
+          },
+          {
+            "label": "Reports, doesn't fix",
+            "value": "Team-level figures and per-story timelines only; no per-person ranking. It proposes no actions."
+          },
+          {
+            "label": "Moves on unapproved",
+            "value": "Yes. The team reads it at the retro."
+          }
+        ],
+        "reasoning": "Added step, walk move. It takes the 'gather data' part of the retro: 20 of each person's 90 min × 8 people = 160 combined minutes. ASSUMED: 20 of 90. ASSUMED: €1 per sprint (placeholder). personal-data is a fact, not a caution: PR and review timestamps identify who did the work. It is also the only step in any Scrum variant that measures the assumptions every variant rests on (the implement split, the EXTRA minutes)."
+      }
+    },
+    {
+      "id": "retro",
+      "type": "gate",
+      "title": "Sprint retrospective",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 70,
+        "people": 8,
+        "perIteration": 1,
+        "offFlow": true,
+        "fields": [
+          {
+            "label": "Task description",
+            "value": "Read the data pack, add what the numbers don't show, and commit to one or two improvements, including whether an assumed minute in this design was wrong."
+          },
+          {
+            "label": "Typical role",
+            "value": "Whole team, facilitated by the scrum master"
+          },
+          {
+            "label": "Cadence note",
+            "value": "Once per sprint, 70 min per person, down from 90."
+          }
+        ],
+        "reasoning": "As in walk, now mustStayHuman: this is where the team writes LESSONS that become gates, and where the loop's own assumptions (park rate, escaped defects) get checked against retro-data. manualMinutes 70, all moved.",
+        "mustStayHuman": true
+      }
+    },
+    {
+      "id": "increment",
+      "type": "output",
+      "title": "Increment in production",
+      "config": {
+        "stage": "operate",
+        "fields": [
+          {
+            "label": "Definition of done",
+            "value": "Merged, deployed, verified by QA, demoed at sprint review and released to production within two sprints. Unchanged from the baseline."
+          }
+        ]
+      }
+    }
+  ],
+  "conns": [
+    {
+      "from": "sprint-start",
+      "to": "story-write"
+    },
+    {
+      "from": "story-write",
+      "to": "ticket-board"
+    },
+    {
+      "from": "ticket-board",
+      "to": "test-first"
+    },
+    {
+      "from": "test-first",
+      "to": "implement"
+    },
+    {
+      "from": "implement",
+      "to": "guard"
+    },
+    {
+      "from": "guard",
+      "to": "pr-prereview"
+    },
+    {
+      "from": "pr-prereview",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "loop-merge"
+    },
+    {
+      "from": "loop-merge",
+      "to": "staging-deploy"
+    },
+    {
+      "from": "guard",
+      "to": "parked"
+    },
+    {
+      "from": "parked",
+      "to": "ticket-board"
+    },
+    {
+      "from": "staging-deploy",
+      "to": "qa-test"
+    },
+    {
+      "from": "staging-deploy",
+      "to": "qa-explore"
+    },
+    {
+      "from": "qa-test",
+      "to": "regression"
+    },
+    {
+      "from": "regression",
+      "to": "release-brief"
+    },
+    {
+      "from": "release-brief",
+      "to": "release-gate"
+    },
+    {
+      "from": "release-gate",
+      "to": "prod-deploy"
+    },
+    {
+      "from": "prod-deploy",
+      "to": "alerting"
+    },
+    {
+      "from": "alerting",
+      "to": "support"
+    },
+    {
+      "from": "support",
+      "to": "harden-intake"
+    },
+    {
+      "from": "harden-intake",
+      "to": "ticket-board"
+    },
+    {
+      "from": "support",
+      "to": "incident-decision"
+    },
+    {
+      "from": "incident-decision",
+      "to": "increment"
+    },
+    {
+      "from": "prod-deploy",
+      "to": "increment"
+    },
+    {
+      "from": "standup-digest",
+      "to": "standup"
+    },
+    {
+      "from": "retro-data",
+      "to": "retro"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "intake",
+  "name": "Intake",
+  "state": "built",
+  "sentence": "Turns what people ask for into work that can be built.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "backlog",
+      "name": "Backlog",
+      "state": "v1",
+      "kind": "file",
+      "phase": "INTENT",
+      "sentence": "Where requests become work. You and the agents both write to it."
+    },
+    {
+      "id": "pm",
+      "name": "PM",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "INTENT",
+      "sentence": "Turns what people ask for into backlog items. You confirm each one."
+    },
+    {
+      "id": "slack",
+      "name": "Slack connector",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "INTENT",
+      "sentence": "Requests come in where your team already talks: a Slack request becomes a proposed goal, read back in the thread, built only once the asker confirms.",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "github-issues",
+      "name": "GitHub Issues connector",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "INTENT",
+      "sentence": "The backlog lives in GitHub Issues instead of a file: a script moves the cards there once at install, the agents read and build from Issues, and the owner or the PM agent confirms a card by adding its confirmed label (never the loop).",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "wfd-import",
+      "name": "Map import",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "INTENT",
+      "sentence": "If the team drew its workflow in Workflow Designer, the install starts from that drawing and the owner confirms it in one go."
+    },
+    {
+      "id": "transcripts",
+      "name": "Intent from meetings",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "INTENT",
+      "sentence": "Meeting recordings can suggest goals; a person always confirms them, and the agent never takes orders from a transcript.",
+      "needs": [
+        "backlog"
+      ]
+    }
+  ],
+  "parts": [
+    "intent",
+    "backlog",
+    "pm",
+    "wfd-import",
+    "chat-intent",
+    "transcripts"
+  ],
+  "claims": [
+    "G8",
+    "G17"
+  ],
+  "coming": []
+}

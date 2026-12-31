@@ -1,0 +1,10 @@
+{
+  "id": "single-file",
+  "input": "sim/run.sh single-file: the installer on an existing one-file app",
+  "expected": "every check in sim/fixtures/single-file/checks.json green (27/27)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-08: 26/27, red N4",
+  "replayCost": "$2.71",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

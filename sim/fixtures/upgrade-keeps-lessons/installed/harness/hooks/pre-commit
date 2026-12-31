@@ -1,0 +1,4 @@
+#!/bin/sh
+# Calls the gates; no logic of its own. Fails if any fails.
+# Switch on per clone: git config core.hooksPath harness/hooks   (needs node 18+)
+node harness/bin/check.mjs && node harness/bin/replay.mjs && node harness/bin/tripwire.mjs

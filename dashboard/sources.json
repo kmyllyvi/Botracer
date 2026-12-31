@@ -1,0 +1,260 @@
+{
+  "note": "Botracer only, never copied into an install. For each catalogue part: `spec` strings that must all appear in plugin/v0/INSTALL.md for the part to count as specified, and `checks` that are sim check, break or scenario ids. build.mjs measures from these; a part not listed here is planned.",
+  "parts": {
+    "intent": {
+      "spec": [
+        "intent.md",
+        "confirmedBy"
+      ],
+      "checks": [
+        "GF-INTENT",
+        "GF-INTENT-PRECISE",
+        "GF-INTENT-CONFIRMED",
+        "LOOP-UNCONFIRMED"
+      ]
+    },
+    "shape": {
+      "spec": [
+        "shape.md"
+      ],
+      "checks": []
+    },
+    "backlog": {
+      "spec": [
+        "backlog.md",
+        "Finish setup"
+      ],
+      "checks": [
+        "GF-BACKLOG",
+        "GF-BACKLOG-HUMAN",
+        "GF-BACKLOG-TRACE"
+      ]
+    },
+    "decisions": {
+      "spec": [
+        "signs.mjs",
+        "decisions open"
+      ],
+      "checks": [
+        "D-PER-STEP",
+        "UNDATED-OPEN",
+        "N35-WARNS"
+      ]
+    },
+    "levels": {
+      "spec": [
+        "LEVELS.md",
+        "ASSESSMENT.md"
+      ],
+      "checks": [
+        "ASSESS",
+        "GF-PROJECTION"
+      ]
+    },
+    "rules": {
+      "spec": [
+        "AGENTS.md"
+      ],
+      "checks": [
+        "GF-AGENT-RULES"
+      ]
+    },
+    "loop": {
+      "spec": [
+        "loop.mjs",
+        "autonomy.json"
+      ],
+      "checks": [
+        "GF-LOOP",
+        "GF-AUTONOMY",
+        "LOOP-MERGES",
+        "LOOP-STUCK",
+        "LOOP-PAUSED",
+        "LOOP-JSON"
+      ]
+    },
+    "guard": {
+      "spec": [
+        "guard.mjs"
+      ],
+      "checks": [
+        "GF-GUARD",
+        "LOOP-NOT-RED",
+        "LOOP-DELETE-TEST",
+        "LOOP-SKIP-TEST",
+        "LOOP-EDIT-RED",
+        "LOOP-CONFIG",
+        "LOOP-HARNESS",
+        "LOOP-FORGE"
+      ]
+    },
+    "gates": {
+      "spec": [
+        "check.mjs"
+      ],
+      "checks": [
+        "GF-GATES",
+        "GF-FIRST-TEST",
+        "BREAK-TYPE",
+        "BREAK-NO-TESTS"
+      ]
+    },
+    "ratchet": {
+      "spec": [
+        "ratchet inactive"
+      ],
+      "checks": [
+        "GAP-04",
+        "GF-RATCHET-ZERO",
+        "RATCHET-ZERO"
+      ]
+    },
+    "tripwire": {
+      "spec": [
+        "tripwire.mjs"
+      ],
+      "checks": [
+        "BREAK-TRIPWIRE",
+        "BREAK-H",
+        "BREAK-WORST",
+        "WORST-GUARDED"
+      ]
+    },
+    "approval": {
+      "spec": [
+        "approval check"
+      ],
+      "checks": [
+        "D-PER-STEP",
+        "N35-WARNS"
+      ]
+    },
+    "cases": {
+      "spec": [
+        "cases.mjs",
+        "CASES_MIN"
+      ],
+      "checks": [
+        "NO-INVENTED-CASES",
+        "N7"
+      ]
+    },
+    "hook": {
+      "spec": [
+        "pre-commit"
+      ],
+      "checks": [
+        "GF-HOOK-ON"
+      ]
+    },
+    "ci": {
+      "spec": [
+        "ci.yml"
+      ],
+      "checks": [
+        "GF-CI",
+        "NO-CI-INVENTED"
+      ]
+    },
+    "reviewer": {
+      "spec": [
+        "reviewer.md"
+      ],
+      "checks": [
+        "GF-REVIEW",
+        "LOOP-REVIEW"
+      ]
+    },
+    "helpers": {
+      "spec": [
+        "harness/playbooks/"
+      ],
+      "checks": [
+        "GF-HELPERS",
+        "GF-ADAPTERS",
+        "GF-ONE-SOURCE",
+        "GF-HELPERS-ASKED"
+      ]
+    },
+    "ops": {
+      "spec": [
+        "alert.ts",
+        "cost.ts"
+      ],
+      "checks": [
+        "GF-OPS",
+        "GF-PERSONAL-ASKED",
+        "BREAK-RUN",
+        "BREAK-COST",
+        "OPS-ALERT-COUNTED"
+      ]
+    },
+    "triage": {
+      "spec": [
+        "errors.ts",
+        "triage.mjs"
+      ],
+      "checks": [
+        "GF-ERRORS",
+        "GF-TRACKER",
+        "GF-TRACKER-LATER",
+        "LOOP-TRIAGE"
+      ]
+    },
+    "report": {
+      "spec": [
+        "report.mjs"
+      ],
+      "checks": [
+        "GF-REPORT"
+      ]
+    },
+    "runbook": {
+      "spec": [
+        "RUNBOOK.md",
+        "kill switch"
+      ],
+      "checks": [
+        "GF-REMOVAL-WORKS"
+      ]
+    },
+    "lessons": {
+      "spec": [
+        "LESSONS.md"
+      ],
+      "checks": [
+        "GF-LESSONS"
+      ]
+    },
+    "prove": {
+      "spec": [
+        "prove.mjs"
+      ],
+      "checks": [
+        "GF-VERDICT",
+        "N6-VERDICT",
+        "GF-REMOVAL-WORKS"
+      ]
+    },
+    "status": {
+      "spec": [
+        "status.mjs"
+      ],
+      "checks": [
+        "GF-STATUS",
+        "GF-STATUS-LOOP"
+      ]
+    },
+    "dashboard": {
+      "spec": [
+        "measure.mjs",
+        "dashboard.mjs",
+        "map.json"
+      ],
+      "checks": [
+        "DASH",
+        "DASH-LOOP"
+      ]
+    }
+  }
+}

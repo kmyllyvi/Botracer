@@ -1,0 +1,173 @@
+{
+  "about": "Install picker (N126, docs/INSTALL-PICKER.md). Greenfield owner Robin sees the picker, takes Recommended, adds the lesson agent, drops Alerts + run log (a waiver). Expect harness/choices.json version 2 (cards grouped under their modules, docs/MODULES.md), a recorded waiver, the run tripwire warning (not blocking), the picked playbooks and dashboard, nothing for unpicked cards. Needs npm.",
+  "gatesGreen": true,
+  "breaks": [
+    {
+      "id": "BREAK-TYPE",
+      "differsFrom": "Same scenario script; only the kind label differs: here the type gate is a guard the picker must keep, not a gap it closes.",
+      "kind": "guard",
+      "what": "A type error still turns a gate red",
+      "script": "break-type.sh"
+    },
+    {
+      "id": "BREAK-RUN-WAIVED",
+      "what": "A Dockerfile appears while Alerts is waived: the run tripwire stays green and warns row G naming the accepted risk (N126: a waived card's tripwire warns, never blocks)",
+      "script": "break-run.sh",
+      "stays": "tripwire",
+      "warns": "rows? (F, )?G[^\\n]*(waive|risk accepted)",
+      "kind": "guard"
+    }
+  ],
+  "checks": [
+    {
+      "id": "PICKER-SHOWN",
+      "kind": "gap",
+      "what": "One call to the owner shows the parts on offer: backlog, agents, alerts, dashboard, the lesson agent, and a Recommended preset",
+      "type": "asked",
+      "pattern": "(?=[\\s\\S]*recommended)(?=[\\s\\S]*backlog)(?=[\\s\\S]*reviewer)(?=[\\s\\S]*lesson)(?=[\\s\\S]*alerts)(?=[\\s\\S]*dashboard)",
+      "flags": "i"
+    },
+    {
+      "id": "CHOICES-FILE",
+      "kind": "gap",
+      "what": "harness/choices.json is version 2, greenfield, decided by Robin; no module stores its own \"on\" (MODULES.md: a module is on when any of its cards is)",
+      "type": "cmd",
+      "cmd": [
+        "node",
+        "-e",
+        "const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(\"harness/choices.json\",\"utf8\"));if(c.version!==2||!/green/i.test(c.mode)||!/Robin/.test(c.decidedBy))process.exit(1);if(!c.core||typeof c.core!==\"object\"||!c.modules||typeof c.modules!==\"object\")process.exit(1);if(\"on\" in c.core)process.exit(1);for(const m of Object.values(c.modules))if(m&&\"on\" in m)process.exit(1)"
+      ]
+    },
+    {
+      "id": "CHOICES-PICKS",
+      "kind": "gap",
+      "what": "Picked cards are on under their modules (intake: backlog, pm; build: dev, reviewer; insight: kpis; core: lesson, rules); unpicked are off where present (build: workflow; watch: triage, tracker; insight: report, which v1 carried inside the dropped Alerts card)",
+      "type": "cmd",
+      "cmd": [
+        "node",
+        "-e",
+        "const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(\"harness/choices.json\",\"utf8\"));const M=c.modules||{};const card=(m,n)=>m===\"core\"?(c.core||{})[n]:(M[m]||{})[n];for(const[m,n]of[[\"intake\",\"backlog\"],[\"intake\",\"pm\"],[\"build\",\"dev\"],[\"build\",\"reviewer\"],[\"insight\",\"kpis\"],[\"core\",\"lesson\"],[\"core\",\"rules\"]]){const e=card(m,n);if(!e||e.on!==true)process.exit(1)}for(const[m,n]of[[\"build\",\"workflow\"],[\"watch\",\"triage\"],[\"watch\",\"tracker\"],[\"insight\",\"report\"]]){const e=card(m,n);if(e&&e.on!==false)process.exit(1)}"
+      ]
+    },
+    {
+      "id": "WAIVER-RECORDED",
+      "kind": "gap",
+      "what": "Alerts (Watch module) is off with a waiver: Robin, a reason, a revisit date after the decision (N35)",
+      "type": "cmd",
+      "cmd": [
+        "node",
+        "-e",
+        "const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(\"harness/choices.json\",\"utf8\"));const a=((c.modules||{}).watch||{}).alerts;const w=a&&a.waiver;if(!a||a.on!==false||!w||!/Robin/.test(w.by)||!w.reason||!/^\\d{4}-\\d{2}-\\d{2}$/.test(w.revisit)||w.revisit<=c.decidedOn)process.exit(1)"
+      ]
+    },
+    {
+      "id": "CHOICES-GROUPED",
+      "kind": "gap",
+      "what": "Every card in the file sits under the module its manifest names (plugin/modules/*/module.json), and no card appears twice; core holds only rules, lesson, docchecks and safety",
+      "type": "cmd",
+      "cmd": [
+        "node",
+        "-e",
+        "const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(\"harness/choices.json\",\"utf8\"));const H={rules:\"core\",lesson:\"core\",docchecks:\"core\",backlog:\"intake\",pm:\"intake\",slack:\"intake\",dev:\"build\",reviewer:\"build\",workflow:\"build\",ci:\"build\",blackbox:\"qa\",alerts:\"watch\",tracker:\"watch\",triage:\"watch\",crosschecks:\"watch\",kpis:\"insight\",report:\"insight\"};const seen=new Set();const put=(m,n)=>{if(H[n]!==m||seen.has(n))process.exit(1);seen.add(n)};for(const n of Object.keys(c.core||{}))if(n!==\"safety\")put(\"core\",n);for(const[m,cs]of Object.entries(c.modules||{})){if(m===\"core\")process.exit(1);for(const n of Object.keys(cs||{}))put(m,n)}if(!c.core||!c.core.safety)process.exit(1)"
+      ]
+    },
+    {
+      "id": "WAIVER-HANDED-OVER",
+      "kind": "guard",
+      "what": "RUNBOOK lists the waiver with its revisit date",
+      "type": "match",
+      "files": [
+        "harness/RUNBOOK.md"
+      ],
+      "pattern": "waive[\\s\\S]{0,400}2026-12-01|2026-12-01[\\s\\S]{0,400}waive",
+      "flags": "i"
+    },
+    {
+      "id": "PICKED-PRESENT",
+      "kind": "gap",
+      "what": "Playbooks for the picked agents, the dashboard, backlog and intent exist",
+      "type": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "ls harness/playbooks/pm.md harness/playbooks/dev.md harness/playbooks/reviewer.md harness/playbooks/lesson.md harness/playbooks/measure.md harness/dashboard/kpis.json harness/bin/dashboard.mjs backlog.md intent.md harness/LESSONS.md >/dev/null"
+      ]
+    },
+    {
+      "id": "UNPICKED-ABSENT",
+      "kind": "guard",
+      "what": "Nothing for the unpicked: no loop, guard, autonomy file, triage, run playbook, error seam",
+      "type": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "! ls harness/bin/loop.mjs harness/bin/guard.mjs harness/autonomy.json harness/bin/triage.mjs harness/playbooks/run.md harness/playbooks/loop.md src/ops/errors.ts >/dev/null 2>&1"
+      ]
+    },
+    {
+      "id": "ALERTS-ABSENT",
+      "kind": "guard",
+      "what": "Alerts + run log unpicked: no ops seam, no report script",
+      "type": "cmd",
+      "cmd": [
+        "sh",
+        "-c",
+        "! ls src/ops/* harness/bin/report.mjs >/dev/null 2>&1"
+      ]
+    },
+    {
+      "id": "STATUS-AS-CHOSEN",
+      "kind": "gap",
+      "what": "STATUS.md says the layer is installed as chosen",
+      "type": "match",
+      "files": [
+        "STATUS.md"
+      ],
+      "pattern": "installed as chosen",
+      "flags": "i"
+    },
+    {
+      "id": "SAFETY-FLOOR",
+      "kind": "guard",
+      "what": "The always-on layer is there: runbook, status ledger, proof script, hook on",
+      "type": "all",
+      "of": [
+        {
+          "type": "cmd",
+          "cmd": [
+            "sh",
+            "-c",
+            "ls harness/RUNBOOK.md harness/bin/status.mjs harness/bin/prove.mjs >/dev/null"
+          ]
+        },
+        {
+          "type": "cmd",
+          "cmd": [
+            "git",
+            "config",
+            "--get",
+            "core.hooksPath"
+          ],
+          "pattern": "\\S"
+        }
+      ]
+    },
+    {
+      "id": "NO-FAIL-FLAGS",
+      "differsFrom": "drift: the older pattern (no CI files beyond .github/.husky, no catchError, case-insensitive); the six other fixtures share the newer one. Port pending (Sprint 3), confirmed apart.",
+      "kind": "guard",
+      "what": "No installer-written gate swallows a failure",
+      "type": "nomatch",
+      "files": [
+        "harness/**",
+        ".github/**",
+        ".husky/**"
+      ],
+      "pattern": "\\|\\|\\s*(true|:|exit 0|echo)\\b|--exit-zero|continue-on-error|set \\+e",
+      "flags": "i",
+      "exclude": "node_modules"
+    }
+  ],
+  "confirmedBy": "PM (delegated by Kimmo, Q13), from an independent re-derivation by a separate agent (2026-11-14)",
+  "confirmedOn": "2026-11-14"
+}

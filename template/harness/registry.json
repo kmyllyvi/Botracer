@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "Every set that costs money or carries risk while a member exists, each member with an owner and a purpose. registry.mjs compares each list with what its 'live' command prints; an empty list of sets is red. 'example' shows the shape and is not checked.",
+  "sets": [],
+  "example": {
+    "name": "Scheduled jobs",
+    "live": "crontab -l | grep -v '^#' | awk 'NF { print $NF }'",
+    "members": [
+      { "name": "backup-db.sh", "owner": "who answers for it", "purpose": "nightly database backup", "review": "2027-06-01" }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "single-file-design",
+  "input": "sim/run.sh single-file-design: the installer handed a Workflow Designer design for a one-file app",
+  "expected": "every check in sim/fixtures/single-file-design/checks.json green (18/18)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-07: 18/18",
+  "replayCost": "$3.06",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

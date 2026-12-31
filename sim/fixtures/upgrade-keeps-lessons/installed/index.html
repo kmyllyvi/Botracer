@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quote Builder</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; height: 14rem; font-family: ui-monospace, monospace; }
+  #total { font-size: 1.5rem; font-weight: 600; }
+  td { padding: 0.2rem 0.8rem 0.2rem 0; }
+</style>
+</head>
+<body>
+<h1>Quote Builder</h1>
+<p>Paste a quote (JSON) and press <b>Price it</b>.</p>
+<textarea id="input"></textarea>
+<p><button id="price">Price it</button></p>
+<p id="total">—</p>
+<table id="lines"></table>
+<script>
+(function () {
+  "use strict";
+
+  var VAT = 0.24;
+  var TIERS = [
+    { min: 0, off: 0 },
+    { min: 500, off: 0.05 },
+    { min: 2000, off: 0.1 }
+  ];
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function discountFor(subtotal) {
+    var off = 0;
+    TIERS.forEach(function (t) { if (subtotal >= t.min) off = t.off; });
+    return off;
+  }
+
+  function lineTotal(line) { return round2(line.qty * line.unit); }
+
+  function priceQuote(q) {
+    var subtotal = q.lines.reduce(function (s, l) { return s + lineTotal(l); }, 0);
+    var discount = round2(subtotal * discountFor(subtotal));
+    var net = round2(subtotal - discount);
+    var vat = round2(net * VAT);
+    return { subtotal: subtotal, discount: discount, net: net, vat: vat, total: round2(net + vat) };
+  }
+
+  function eur(n) { return "€" + n.toFixed(2); }
+
+  function row(label, value) {
+    var tr = document.createElement("tr");
+    [label, value].forEach(function (text) {
+      var td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    return tr;
+  }
+
+  document.getElementById("price").addEventListener("click", function () {
+    var q = JSON.parse(document.getElementById("input").value);
+    var p = priceQuote(q);
+    var table = document.getElementById("lines");
+    table.textContent = "";
+    q.lines.forEach(function (l) { table.appendChild(row(l.item, eur(lineTotal(l)))); });
+    table.appendChild(row("Discount", "−" + eur(p.discount)));
+    table.appendChild(row("VAT 24%", eur(p.vat)));
+    document.getElementById("total").textContent = q.customer + " — TOTAL " + eur(p.total);
+  });
+})();
+</script>
+</body>
+</html>

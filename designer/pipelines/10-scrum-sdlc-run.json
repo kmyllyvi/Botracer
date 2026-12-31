@@ -1,0 +1,441 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "Scrum SDLC — run (dark factory: people on intent, agents do the rest)",
+  "purpose": "How product intent becomes tested, released software, story by story, in a two-week sprint. The same process at every level; what changes is who does each step and how many people it takes.",
+  "process": "Scrum SDLC",
+  "level": "run",
+  "iteration": { "name": "sprint", "weeks": 2 },
+  "runs": 12,
+  "rate": 72,
+  "currency": "€",
+  "subscriptions": [
+    { "plan": "AI plan at ~$200/seat (Max-class, top tier), whole run team; $1 read as €1", "seatPrice": 200, "seats": 2 }
+  ],
+  "nodes": [
+    {
+      "id": "sprint-start",
+      "type": "trigger",
+      "title": "Sprint boundary / intent raised",
+      "config": {
+        "stage": "plan",
+        "fields": [
+          { "label": "Team", "value": "2 people: the PO, and one engineer who owns the factory and is on call for what the agents escalate (baseline and crawl: 8; walk: 5). Stakeholders talk to the PO outside this process. The money figures price step minutes only: the saving is real only if the other six people leave this process." },
+          { "label": "Cadence", "value": "2-week sprint, 12 stories (intents) per sprint. Each story deploys on its own when its checks pass: 12 deploys per sprint, where the baseline released every other sprint." },
+          { "label": "Rate", "value": "One blended loaded rate of €72/h — a known distortion (BL-007b). Unchanged." },
+          { "label": "Seats", "value": "Kimmo's rule (2026-10-19): run uses the ~$200 plan, read as €200 per seat per month ($1 read as €1, as at crawl and walk). 2 seats, one per person. Agents run on those seats except where a step honestly needs the API: a second vendor, high-volume unattended testing, and anything paged at night (each step says why)." },
+          { "label": "What run changes", "value": "Dark factory (Kimmo, 2026-10-19: a person is involved only on intent). People state and approve intent; agents write the spec, the tests and the code, review it, fix what review and CI find (AUTOFIX), test it, deploy it, watch it and fix incidents they caused (AUTOFIX). Only the daily stays of the ceremonies. Two issue-report branches stay because decision 41's run requires them; one of them, production escalations, goes to a person who is not on intent. A second non-intent human step, keeping the factory running, is off flow and is this design's most expensive step. Not conforming on one point: crawl's mustStayHuman release go/no-go is removed (decision 41 §3.4 invariant 4; design doc §0)." }
+        ]
+      }
+    },
+    {
+      "id": "spec-write",
+      "type": "agent",
+      "title": "Agent writes the spec from the PO's intent",
+      "config": {
+        "stage": "plan",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 0.5,
+        "fields": [
+          { "label": "What the agent does", "value": "From the PO's intent (what, for whom, why): drafts the story, acceptance criteria as concrete examples, edge cases, non-goals, open questions and a size; splits anything above two dev-days." },
+          { "label": "Reports, doesn't fix", "value": "Ambiguity goes into the draft as a question for the PO. It never picks scope." },
+          { "label": "Moves on unapproved", "value": "No. The PO approves every spec at intent-accept." }
+        ],
+        "reasoning": "ASSUMED: takes over 25 of the PO's 40 min per story and refinement's sizing, splitting and first questions (420 person-min per sprint, as walk). On the PO's seat: it runs while the PO writes the intent. ASSUMED: €0.50 per story on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "intent-accept",
+      "type": "gate",
+      "title": "PO approves the acceptance intent",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 45,
+        "mustStayHuman": true,
+        "fields": [
+          { "label": "Task description", "value": "Read the spec and its acceptance examples line by line, answer the agent's questions, cut or add examples, approve. This is the only human check of what the factory builds: what passes here is what the tests will hold the code to." },
+          { "label": "Typical role", "value": "Product Owner" },
+          { "label": "EXTRA minutes", "value": "30" }
+        ],
+        "reasoning": "Approval, mustStayHuman: in a dark factory the acceptance intent is the one thing a person decides. It is walk's story-approve, marked (decision 41 §3.4 invariant 4 allows adding a mark going up). manualMinutes 45 = 15 kept from the PO's 40-min story writing + 30 EXTRA. EXTRA: 30 min per story — ASSUMED: no person downstream reads these examples, so the PO reads them as a reviewer would, including what is missing. That puts the PO's time per story above the baseline's 40, on purpose."
+      }
+    },
+    {
+      "id": "test-write",
+      "type": "agent",
+      "title": "Agent writes the acceptance tests first",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "modelReasoning": "high",
+        "mode": "subscription",
+        "api": 2,
+        "fields": [
+          { "label": "What the agent does", "value": "Turns the approved acceptance examples into executable acceptance tests before any code is written, in a separate session from the coding agent." },
+          { "label": "Reports, doesn't fix", "value": "An example it can't turn into a test goes to the PO as an intent-query (not drawn separately; the same branch as rework's)." },
+          { "label": "Moves on unapproved", "value": "Yes. No person reads the tests." }
+        ],
+        "reasoning": "As walk, on a stronger model because no person reads the tests. ASSUMED: takes over 30 of QA's 90 min per story. CI fails any build that edits them. On the seats. ASSUMED: €2 per story on the API, for comparison (placeholder)."
+      }
+    },
+    {
+      "id": "ticket-board",
+      "type": "tool",
+      "title": "Ticket system: board and transitions",
+      "config": {
+        "stage": "build",
+        "toolKind": "linear",
+        "fields": [
+          { "label": "Connector / note", "value": "Linear: states, links, automatic transitions from branch, PR and deploy events. The PO's order is the plan." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "implement",
+      "type": "agent",
+      "title": "Coding agent implements the story end to end",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "modelReasoning": "high",
+        "mode": "subscription",
+        "api": 60,
+        "fields": [
+          { "label": "What the agent does", "value": "Works the story against the acceptance tests: plan, code, unit tests; runs CI and the acceptance tests until green or stuck; opens a PR." },
+          { "label": "Reports, doesn't fix", "value": "Iterating against tests it was given is building, not fixing. What review and CI find goes to rework, drawn as its own step." },
+          { "label": "Moves on unapproved", "value": "Yes. No person reads the code at any point." }
+        ],
+        "reasoning": "ASSUMED: takes over all 960 min per story, together with rework, plus planning's task breakdown (240 person-min per sprint). On the two ~$200 seats, by Kimmo's rule. ASSUMED: about 6 stories a week across 2 seats fits the top plan's usage limits, tightly; if it doesn't, this step and rework move to the API (+€900 per sprint, design doc §5.3). ASSUMED: €60 per story if on the API (placeholder: an autonomous Opus-class session of about two dev-days of scope, heavy context caching; plausible range €30–150)."
+      }
+    },
+    {
+      "id": "ci",
+      "type": "tool",
+      "title": "CI: build, unit and acceptance tests, lint, SAST",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Runs on every push. Required check. Fails the build if the acceptance tests were edited by the implementing branch." }
+        ],
+        "reasoning": "As the baseline, plus the acceptance tests and the edit guard."
+      }
+    },
+    {
+      "id": "ai-review",
+      "type": "agent",
+      "title": "Second-vendor agent reviews every PR",
+      "config": {
+        "stage": "test",
+        "model": "GPT — mainstream",
+        "modelReasoning": "high",
+        "mode": "api",
+        "api": 3,
+        "fields": [
+          { "label": "What the agent does", "value": "Reviews the diff, the tests and the spec: defects, missing tests, security-sensitive changes, whether the change does what the acceptance examples ask, and whether the tests were weakened. Blocking findings fail a required check." },
+          { "label": "Reports, doesn't fix", "value": "It comments and fails the check. Fixing is rework's job." },
+          { "label": "Moves on unapproved", "value": "Yes. A green review goes to the merge queue with no person." }
+        ],
+        "reasoning": "Replaces the baseline's peer review: takes over all 45 min per story. A different model vendor from the coding agent on purpose, to reduce shared blind spots; it is still not independent the way a person is. On the API because no Claude seat covers a second vendor. ASSUMED: €3 per PR (placeholder)."
+      }
+    },
+    {
+      "id": "rework",
+      "type": "agent",
+      "title": "Coding agent fixes review and CI findings (AUTOFIX)",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Opus-class",
+        "modelReasoning": "high",
+        "mode": "subscription",
+        "api": 15,
+        "fields": [
+          { "label": "What the agent does", "value": "Takes blocking review findings and CI failures back into the branch and pushes fixes, at most three rounds per story. Also takes failures that qa-test, regression and release-check send back (those edges aren't drawn; it is the same step). After the third failed round, or when a fix would change an acceptance example, it stops and reports to the PO (intent-query)." },
+          { "label": "AUTOFIX", "value": "Yes. Fixing what another agent found is a fix, so it is drawn here, not hidden inside the coding agent (decision 41 §3.3)." }
+        ],
+        "reasoning": "AUTOFIX: a dark factory can't wait for a person on every review finding. The guardrails are the three-round bound and the escalation to intent-query. ASSUMED: €15 per story on the API, for comparison (about 1.5 rounds at €10). On the seats, with implement. Together they take over the baseline's 960 min of implementation and rework per story."
+      }
+    },
+    {
+      "id": "merge-queue",
+      "type": "tool",
+      "title": "Merge queue: auto-merge when every required check is green",
+      "config": {
+        "stage": "test",
+        "toolKind": "github",
+        "fields": [
+          { "label": "Connector / note", "value": "Branch protection and merge queue: merges when CI, the acceptance tests and ai-review are green. Only an admin can merge around it, and that is logged." }
+        ],
+        "reasoning": "Added step, run move: replaces the human merge."
+      }
+    },
+    {
+      "id": "staging-deploy",
+      "type": "tool",
+      "title": "Auto-deploy to staging on merge",
+      "config": {
+        "stage": "test",
+        "toolKind": "ci",
+        "fields": [
+          { "label": "Connector / note", "value": "Merge to main builds an artifact and deploys it to staging with no human step." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "qa-test",
+      "type": "agent",
+      "title": "Agent tests the story on staging",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "api",
+        "api": 6,
+        "fields": [
+          { "label": "What the agent does", "value": "Runs the acceptance tests on staging and drives the story's flows and the neighbouring ones in a browser like an exploratory tester, with screenshots of every changed screen." },
+          { "label": "Reports, doesn't fix", "value": "A failure a fix can resolve goes back to rework. A failure that means the acceptance examples are wrong or contradict each other goes to the PO (intent-query)." },
+          { "label": "Moves on unapproved", "value": "Yes." }
+        ],
+        "reasoning": "Takes over the rest of QA's 90 min per story (test-write took 30, this takes 60, including the exploration a person used to do). Agent exploration is weaker than a person's: an accepted loss at run. On the API: browser-automation runs on every story, unattended, and kept off the two seats so they don't eat the usage limits the building agent needs. ASSUMED: €6 per story (placeholder)."
+      }
+    },
+    {
+      "id": "regression",
+      "type": "agent",
+      "title": "Agent runs regression before every deploy",
+      "config": {
+        "stage": "test",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "api",
+        "api": 8,
+        "fields": [
+          { "label": "What the agent does", "value": "Before every deploy: the automated regression suite plus an agent pass over the areas the change touches; nightly, the full checklist. Reports every failure with evidence." },
+          { "label": "Reports, doesn't fix", "value": "Never retries until green and never drops a failure. A failure holds the deploy at release-check and goes back to rework." }
+        ],
+        "reasoning": "Takes over the baseline's 240 person-min regression pass. Runs per deploy now, 12 per sprint (was 0.5), because each story ships on its own. On the API for the same reason as qa-test: unattended volume. ASSUMED: €8 per run (placeholder; a targeted pass, with the nightly full run inside this average)."
+      }
+    },
+    {
+      "id": "release-check",
+      "type": "agent",
+      "title": "Agent decides go/no-go for each deploy",
+      "config": {
+        "stage": "deploy",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "subscription",
+        "api": 1,
+        "fields": [
+          { "label": "What the agent does", "value": "Checks the candidate against its acceptance results, the regression report and the production guardrails (error budget, open incidents), then starts the progressive rollout or holds it. Writes an internal changelog for the PO; customer-facing release notes stay the PO's call." },
+          { "label": "Reports, doesn't fix", "value": "A hold goes back to rework with the reason. It never overrides a red check." },
+          { "label": "Moves on unapproved", "value": "Yes. No person sees a release before customers do." }
+        ],
+        "reasoning": "Replaces the release go/no-go that crawl marked mustStayHuman. Removing a marked step breaks decision 41 §3.4 invariant 4. This document does it because Kimmo asked for a run where people are only on intent, and says so (design doc §0, option A; option B keeps a weekly PO release, +€96 per sprint). Takes over the baseline's 90 person-min release decision. On the seats. ASSUMED: €1 per deploy on the API, for comparison."
+      }
+    },
+    {
+      "id": "prod-deploy",
+      "type": "tool",
+      "title": "Progressive rollout to production",
+      "config": {
+        "stage": "deploy",
+        "toolKind": "ci",
+        "riskMarks": ["customer-facing", "irreversible"],
+        "fields": [
+          { "label": "Connector / note", "value": "Canary to 5%, then 25%, then everyone, with automatic rollback on an SLO breach. Migrations run before the canary." }
+        ],
+        "reasoning": "Same step as the baseline's, risk marks unchanged: a forward-only migration can't be undone by a rollback (irreversible), and customers get the change with no person reading it first (customer-facing). Now 12 per sprint, one per story."
+      }
+    },
+    {
+      "id": "alerting",
+      "type": "tool",
+      "title": "Alerting and dashboards",
+      "config": {
+        "stage": "operate",
+        "toolKind": "sentry",
+        "perIteration": 1,
+        "fields": [
+          { "label": "Connector / note", "value": "Thresholds, error-rate and SLO alerts, paging to the support agent. Deterministic rules, no AI." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "support",
+      "type": "agent",
+      "title": "Agent triages the production incident",
+      "config": {
+        "stage": "operate",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "med",
+        "mode": "api",
+        "api": 3,
+        "perIteration": 6,
+        "riskMarks": ["personal-data"],
+        "fields": [
+          { "label": "What the agent does", "value": "On a page: reads logs and traces, correlates with recent deploys, reproduces, writes a summary with a likely cause, and routes it: to incident-fix if a recent change caused it, no personal data is exposed and no customer message is needed; otherwise to prod-escalation." },
+          { "label": "Reports, doesn't fix", "value": "No rollback or hotfix of its own. No customer message, ever." }
+        ],
+        "reasoning": "Takes over 25 of the baseline's 60 min per incident. ASSUMED: 6 incidents per sprint, as the baseline, although 12 deploys a sprint may raise that (design doc §5.3). On the API: paged at any hour, and it must not fail because a seat has hit its usage limit. ASSUMED: €3 per incident (placeholder). personal-data: it reads production logs."
+      }
+    },
+    {
+      "id": "incident-fix",
+      "type": "agent",
+      "title": "Agent fixes the incident (AUTOFIX)",
+      "config": {
+        "stage": "operate",
+        "model": "Claude — Opus-class",
+        "modelReasoning": "high",
+        "mode": "api",
+        "api": 8,
+        "perIteration": 4,
+        "riskMarks": ["irreversible"],
+        "fields": [
+          { "label": "What the agent does", "value": "Turns the feature flag off, rolls back the last deploy, or opens a hotfix story that goes through the whole pipeline. If the alert hasn't cleared within 30 minutes, it escalates." },
+          { "label": "AUTOFIX", "value": "Yes, drawn as its own step (decision 41 §3.3)." }
+        ],
+        "reasoning": "AUTOFIX: a dark factory can't page a person for every regression it caused itself. ASSUMED: 4 of 6 incidents per sprint qualify. Takes over the remaining 35 min of the baseline's per-incident time on those four (140 person-min). irreversible: a rollback after a forward-only migration can lose data written since; the mark is a fact about the step, not a reason to stop it. On the API, paged like support. ASSUMED: €8 per incident (placeholder)."
+      }
+    },
+    {
+      "id": "prod-escalation",
+      "type": "gate",
+      "title": "Factory owner handles what the agents couldn't",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 60,
+        "perIteration": 2,
+        "mustStayHuman": true,
+        "riskMarks": ["irreversible", "personal-data"],
+        "fields": [
+          { "label": "Task description", "value": "On call: takes incidents the agents escalated (personal data involved, a customer message needed, a fix that failed or would be irreversible); decides rollback, hotfix or backlog; talks to whoever is affected." },
+          { "label": "Typical role", "value": "Factory owner (engineer on call)" },
+          { "label": "EXTRA minutes", "value": "25" }
+        ],
+        "reasoning": "Issue report (decision 41 §3.1), mustStayHuman as run requires. Not intent: this person is here because a run must report issues to a named person, and because a personal-data breach or a customer message needs someone accountable. ASSUMED: 2 of 6 incidents per sprint. manualMinutes 60 = 35 kept (the baseline's decision time on these two) + 25 EXTRA. EXTRA: 25 min — ASSUMED: the person starts from an agent's summary and possibly a failed fix on a live system, and has to check what the agents already did."
+      }
+    },
+    {
+      "id": "intent-query",
+      "type": "gate",
+      "title": "PO answers when the factory can't meet an intent",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 20,
+        "perIteration": 3,
+        "mustStayHuman": true,
+        "fields": [
+          { "label": "Task description", "value": "Answer what the agents raised: acceptance examples that contradict each other, a story that still fails after three rework rounds, an edge case nobody specified. Amend the intent; it goes back through spec-write." },
+          { "label": "Typical role", "value": "Product Owner" },
+          { "label": "EXTRA minutes", "value": "5" }
+        ],
+        "reasoning": "Issue report, mustStayHuman. It is intent work, so it fits the dark-factory brief. ASSUMED: 3 per sprint. manualMinutes 20 = 15 kept (the clarifying questions the team used to raise at refinement: 45 of refinement's 630 person-min) + 5 EXTRA (reading the agents' account of what they tried)."
+      }
+    },
+    {
+      "id": "factory-digest",
+      "type": "agent",
+      "title": "Agent posts the daily factory digest",
+      "config": {
+        "stage": "build",
+        "model": "Claude — Sonnet-class",
+        "modelReasoning": "low",
+        "mode": "subscription",
+        "api": 0.3,
+        "perIteration": 10,
+        "offFlow": true,
+        "fields": [
+          { "label": "What the agent does", "value": "Each morning: what shipped, what's stuck and why, open intent-queries and escalations, rework rounds, escaped defects, incidents and their fixes, AI usage against the seats' limits. Links the recordings qa-test made." },
+          { "label": "Reports, doesn't fix", "value": "Reports. It proposes no changes to the agents or the backlog." },
+          { "label": "Moves on unapproved", "value": "Yes. The two people read it before the daily." }
+        ],
+        "reasoning": "Replaces the standup's status recital (8 min × 2 people × 10 days, 160 person-min), and the demo and retro data the removed sprint review and retro used to gather. No personal-data mark: there are no developers whose work it times, and it reports incident counts, not user records. On the seats. ASSUMED: €0.30 per digest on the API, for comparison."
+      }
+    },
+    {
+      "id": "daily",
+      "type": "gate",
+      "title": "Daily: PO and factory owner",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 15,
+        "people": 2,
+        "perIteration": 10,
+        "offFlow": true,
+        "mustStayHuman": true,
+        "fields": [
+          { "label": "Task description", "value": "Read the digest (about 3 min), then: what's stuck, which intents need the PO, which escalations need the factory owner, what to order next on the board." },
+          { "label": "Typical role", "value": "PO and factory owner" },
+          { "label": "Cadence note", "value": "Daily, 10 per sprint, 15 min per person, 2 people. The one ceremony that stays (Kimmo's rule)." },
+          { "label": "EXTRA minutes", "value": "3" }
+        ],
+        "reasoning": "Kept per Kimmo's rule. mustStayHuman, as run requires of every remaining human step. manualMinutes 15 = 12 kept + 3 EXTRA. Of the baseline's 1,200 standup person-min: 240 stay (12 × 2 × 10), factory-digest takes 160, and 800 are dropped with the six people who left. EXTRA: 3 min per person — reading the digest, which is longer than walk's because it also stands in for the sprint review and retro data."
+      }
+    },
+    {
+      "id": "factory-upkeep",
+      "type": "gate",
+      "title": "Factory owner keeps the agents working",
+      "config": {
+        "stage": "operate",
+        "manualMinutes": 960,
+        "perIteration": 1,
+        "offFlow": true,
+        "mustStayHuman": true,
+        "fields": [
+          { "label": "Task description", "value": "Tune agent instructions after escaped defects and failed rework; keep the acceptance and regression harnesses green and fast; review what the second-vendor reviewer missed; handle model upgrades; keep the seats inside their usage limits and the API spend in budget." },
+          { "label": "Typical role", "value": "Factory owner (engineer)" },
+          { "label": "Cadence note", "value": "Two days per sprint." },
+          { "label": "EXTRA minutes", "value": "960" }
+        ],
+        "reasoning": "Added step. Recurring work that exists only because the factory exists; without it the agents' output drifts sprint by sprint. Not intent, and Kimmo's brief has no place for it, but leaving it out would make run look €1,152 per sprint cheaper than it is. All 960 min are EXTRA (decision 41 §6.6.3, a wholly new off-flow step). mustStayHuman, as run requires. ASSUMED: two days per sprint; plausible range one to four (design doc §5.3). Building the factory in the first place is rollout cost and not here."
+      }
+    },
+    {
+      "id": "increment",
+      "type": "output",
+      "title": "Increment in production",
+      "config": {
+        "stage": "operate",
+        "fields": [
+          { "label": "Definition of done", "value": "Intent approved by the PO; merged by the queue after the agents' checks; tested on staging by an agent; rolled out progressively by an agent's go decision. No person reads the code or sees the release first." }
+        ]
+      }
+    }
+  ],
+  "conns": [
+    { "from": "sprint-start", "to": "spec-write" },
+    { "from": "spec-write", "to": "intent-accept" },
+    { "from": "intent-accept", "to": "test-write" },
+    { "from": "test-write", "to": "ticket-board" },
+    { "from": "ticket-board", "to": "implement" },
+    { "from": "implement", "to": "ci" },
+    { "from": "ci", "to": "ai-review" },
+    { "from": "ai-review", "to": "merge-queue" },
+    { "from": "ai-review", "to": "rework" },
+    { "from": "rework", "to": "ci" },
+    { "from": "rework", "to": "intent-query" },
+    { "from": "merge-queue", "to": "staging-deploy" },
+    { "from": "staging-deploy", "to": "qa-test" },
+    { "from": "qa-test", "to": "regression" },
+    { "from": "qa-test", "to": "intent-query" },
+    { "from": "intent-query", "to": "spec-write" },
+    { "from": "regression", "to": "release-check" },
+    { "from": "release-check", "to": "prod-deploy" },
+    { "from": "prod-deploy", "to": "increment" },
+    { "from": "prod-deploy", "to": "alerting" },
+    { "from": "alerting", "to": "support" },
+    { "from": "support", "to": "incident-fix" },
+    { "from": "support", "to": "prod-escalation" },
+    { "from": "incident-fix", "to": "increment" },
+    { "from": "incident-fix", "to": "prod-escalation" },
+    { "from": "prod-escalation", "to": "increment" },
+    { "from": "factory-digest", "to": "daily" }
+  ]
+}

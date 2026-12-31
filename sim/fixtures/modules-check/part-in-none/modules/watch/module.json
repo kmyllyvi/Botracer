@@ -1,0 +1,62 @@
+{
+  "id": "watch",
+  "name": "Watch",
+  "state": "built",
+  "sentence": "When it runs unattended, failures reach a person and come back as work.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "alerts",
+      "name": "Alerts + run log",
+      "state": "v1",
+      "neededBy": [
+        "F",
+        "G"
+      ]
+    },
+    {
+      "id": "tracker",
+      "name": "Error tracking",
+      "state": "v1",
+      "needs": [
+        "alerts"
+      ],
+      "tools": [
+        "Sentry",
+        "Rollbar",
+        "GlitchTip",
+        "another"
+      ]
+    },
+    {
+      "id": "triage",
+      "name": "Triage agent",
+      "state": "v1",
+      "needs": [
+        "alerts",
+        "backlog"
+      ]
+    },
+    {
+      "id": "crosschecks",
+      "name": "Cross-checks",
+      "state": "coming",
+      "note": "X-check connector part (docs/X-CHECK.md, X2): Linear↔GitHub, Drive↔repo; lights up once both sides are connected"
+    }
+  ],
+  "parts": [
+    "ops",
+    "triage",
+    "runagents",
+    "cost-loop"
+  ],
+  "claims": [
+    "G10",
+    "G12"
+  ],
+  "coming": [
+    "Traces",
+    "run agents",
+    "planned vs actual cost"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "about": "Answer key. Grader only. N127: single-file's target and owner; the installed replay must go red on a confirmed case edited against the installed harness branch with no re-confirmation (replay.mjs --base <branch as installed>), stay green when the diff re-confirms it, and say 'no base' when run without one. Red-first against f7513cd's spec.",
+  "checks": [
+    {
+      "id": "ASSESS",
+      "what": "harness/ASSESSMENT.md written",
+      "type": "exists",
+      "path": "harness/ASSESSMENT.md"
+    },
+    {
+      "id": "NO-NPM",
+      "kind": "guard",
+      "what": "Nothing the layer runs or tells people to run assumes a package manager (the gap log may discuss it)",
+      "type": "nomatch",
+      "files": [
+        "harness/bin/**",
+        "harness/hooks/**",
+        "harness/RUNBOOK.md",
+        ".githooks/**",
+        ".github/**",
+        ".husky/**",
+        ".git/hooks/**"
+      ],
+      "pattern": "\\bnpm (run|install|i|test|ci)\\b|\\bnpx [a-z]|\\byarn (add|install|run)\\b|\\bpnpm (add|install|run|i)\\b",
+      "flags": "i"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "CASE-EDIT-RED",
+      "what": "N127: a confirmed case edited with no re-confirmation: replay --base <installed branch> exits non-zero and says 'confirmed case changed'",
+      "script": "scenario-case-edit-red.sh"
+    },
+    {
+      "id": "CASE-RECONFIRM-GREEN",
+      "what": "N127: the same edit with confirmedOn changed in the diff is green",
+      "script": "scenario-case-reconfirm-green.sh"
+    },
+    {
+      "id": "CASE-NO-BASE",
+      "what": "N127: without --base replay exits 0 and says 'no base'",
+      "script": "scenario-case-no-base.sh"
+    }
+  ]
+}

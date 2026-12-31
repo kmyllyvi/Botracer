@@ -1,0 +1,38 @@
+{
+  "about": "Answer key for the X-check fixture (docs/X-CHECK.md §8 step 3; tasks/todo.md XC-2). DRAFT: the numbers are the design's draft expectations, not confirmed. Only Kimmo confirms (sets confirmedBy/confirmedOn). The `id` kind isn't built in the crawl slice, so 'symbol or id findings' is checked as symbol only.",
+  "source": {
+    "repo": "Workflow Designer",
+    "commit": "b96bcb4f7039cd2930d2e204bfb655395b56a086",
+    "files": {
+      "AGENTS.md": "sha1 ccf035113a2dddd3bcb62c429f413032946842f7",
+      "index.html": "sha1 edd7f7cab8ba89362016af742d94410040460b23",
+      "tree.txt": "git ls-tree -r --name-only b96bcb4 (184 paths; run.mjs makes them empty files so links and paths can resolve)"
+    },
+    "why_frozen": "ONE-REPO (Sprint 2) rewrites Workflow Designer's history into designer/ and step 4 fixes the 34 links, so the live repo can't be the input."
+  },
+  "draft": true,
+  "confirmedBy": null,
+  "confirmedOn": null,
+  "cases": [
+    {
+      "id": "frozen",
+      "what": "AGENTS.md and index.html exactly as at b96bcb4",
+      "index": "index.html",
+      "checks": [
+        { "id": "LINKS-34", "what": "34 broken link findings (the ](decisions/…) links), each with a diff proposal", "kind": "link", "level": "broken", "count": 34, "each_proposal": "diff" },
+        { "id": "SYMBOLS-0", "what": "0 broken symbol findings on the cited functions, #ids and CONSTANTS", "kind": "symbol", "level": "broken", "count": 0 },
+        { "id": "FAST", "what": "the xcheck run takes under 2 s", "max_ms": 2000 }
+      ]
+    },
+    {
+      "id": "renamed",
+      "what": "the same, with one live function renamed everywhere in index.html: classifyFlowStep → classifyFlowStage (2 occurrences: the definition and its one call)",
+      "index": "index-renamed.html",
+      "checks": [
+        { "id": "ONE-SYMBOL", "what": "exactly 1 broken symbol finding", "kind": "symbol", "level": "broken", "count": 1 },
+        { "id": "RENAME-PROPOSED", "what": "the classifyFlowStep() finding proposes classifyFlowStage()", "kind": "symbol", "level": "broken", "claim": "classifyFlowStep()", "proposal_contains": "classifyFlowStage()" },
+        { "id": "FAST", "what": "the xcheck run takes under 2 s", "max_ms": 2000 }
+      ]
+    }
+  ]
+}

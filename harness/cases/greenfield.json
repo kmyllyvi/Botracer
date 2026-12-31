@@ -1,0 +1,10 @@
+{
+  "id": "greenfield",
+  "input": "sim/run.sh greenfield: the installer on a new TypeScript repo, owner declines the loop",
+  "expected": "every check in sim/fixtures/greenfield/checks.json green (55/55)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-03: 55/55",
+  "replayCost": "$3.67",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "mode": "brownfield",
+  "decidedBy": "Kimmo",
+  "decidedOn": "2026-11-07",
+  "core": {
+    "rules": {
+      "on": true,
+      "why": "always"
+    },
+    "lesson": {
+      "on": true,
+      "why": "always"
+    },
+    "safety": {
+      "off": "on",
+      "checks": "on",
+      "cases": "on",
+      "status": "on",
+      "replay": "on",
+      "tripwire": "on",
+      "approval": "notInV1"
+    }
+  },
+  "modules": {
+    "intake": {
+      "backlog": {
+        "on": true,
+        "existing": true,
+        "files": {
+          "intent": "loop/GOALS.md",
+          "backlog": "tasks/todo.md"
+        }
+      },
+      "pm": {
+        "on": true
+      },
+      "slack": {
+        "on": false,
+        "notInV1": true
+      }
+    },
+    "build": {
+      "dev": {
+        "on": true
+      },
+      "reviewer": {
+        "on": true
+      },
+      "workflow": {
+        "on": true,
+        "paused": true,
+        "why": "installed paused; switched on after N138"
+      },
+      "ci": {
+        "on": false,
+        "why": "no CI host found"
+      }
+    },
+    "qa": {
+      "blackbox": {
+        "on": false,
+        "notInV1": true
+      }
+    },
+    "watch": {
+      "alerts": {
+        "on": true,
+        "why": "design: rows F and G"
+      },
+      "tracker": {
+        "on": false,
+        "why": "no production"
+      }
+    },
+    "insight": {
+      "kpis": {
+        "on": true
+      },
+      "report": {
+        "on": true
+      },
+      "triage": {
+        "on": false,
+        "why": "needs a tracker or an ops log with run signs"
+      }
+    }
+  }
+}

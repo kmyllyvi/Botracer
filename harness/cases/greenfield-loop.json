@@ -1,0 +1,10 @@
+{
+  "id": "greenfield-loop",
+  "input": "sim/run.sh greenfield-loop: the installer on a new repo where the owner takes the loop",
+  "expected": "every check in sim/fixtures/greenfield-loop/checks.json green (71/71)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-11: 68/71, red GF-AUTONOMY OPS-ALERT-COUNTED DASH",
+  "replayCost": "$4.25",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

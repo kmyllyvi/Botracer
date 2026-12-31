@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow Designer Plugin Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column, a wide diagram that scrolls inside its own box, tables beneath.
+   Fonts match the tool itself (Instrument Sans + IBM Plex Mono). */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #181c24;
+  --muted: #5a6272;
+  --line: #d6dae3;
+  --accent: #1b6b63;
+  --accent-soft: #dcefec;
+  --human: #a8620f;
+  --human-soft: #f7e9d3;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b;
+    --surface: #1a1e26;
+    --fg: #e7eaf0;
+    --muted: #9aa2b2;
+    --line: #2f3542;
+    --accent: #5cc4b8;
+    --accent-soft: #19332f;
+    --human: #e3a35a;
+    --human-soft: #3a2b16;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b;
+  --surface: #1a1e26;
+  --fg: #e7eaf0;
+  --muted: #9aa2b2;
+  --line: #2f3542;
+  --accent: #5cc4b8;
+  --accent-soft: #19332f;
+  --human: #e3a35a;
+  --human-soft: #3a2b16;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+main { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: 1rem; font-weight: 650; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.head { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-family: var(--font-mono); font-size: 0.75rem; padding: 3px 10px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+}
+.chip.warn { border-color: var(--human); color: var(--human); }
+
+.lede { font-size: 1.1rem; max-width: 64ch; }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 20px; min-width: 0;
+}
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: s; }
+.steps li {
+  counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; gap: 12px;
+  padding: 12px 0; border-top: 1px solid var(--line); min-width: 0;
+}
+.steps li:first-child { border-top: 0; padding-top: 0; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+  content: counter(s); font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);
+  background: var(--accent-soft); width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  display: grid; place-items: center; margin-top: 1px;
+}
+.steps strong { font-weight: 650; }
+
+.diagram { overflow-x: auto; padding: 8px; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.d-box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.d-box.own { stroke: var(--accent); }
+.d-box.person { fill: var(--human-soft); stroke: var(--human); }
+.d-inner { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.d-title { font: 650 14px var(--font-body); fill: var(--fg); }
+.d-sub { font: 400 11.5px var(--font-body); fill: var(--muted); }
+.d-mono { font: 400 11px var(--font-mono); fill: var(--fg); }
+.d-lbl { font: 400 11px var(--font-body); fill: var(--muted); }
+.d-line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.d-line.dash { stroke-dasharray: 5 4; }
+.d-arrow { fill: var(--muted); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td:first-child { white-space: nowrap; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid .panel { display: flex; flex-direction: column; gap: 8px; }
+.grid .panel p { font-size: 0.95rem; }
+
+.phases { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.phase { display: grid; grid-template-columns: 5.5rem 1fr; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--line); min-width: 0; }
+.phase:first-child { border-top: 0; }
+.phase .tag { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); padding-top: 2px; }
+.phase .tag.off { color: var(--muted); }
+.phase p { font-size: 0.95rem; }
+@media (max-width: 520px) { .phase { grid-template-columns: 1fr; gap: 4px; } }
+
+.decisions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.decisions li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--human); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.decisions li p { font-size: 0.95rem; }
+.rec { color: var(--accent); font-weight: 600; }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; max-width: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="head">
+  <span class="eyebrow">Workflow Designer · design note</span>
+  <h1>Workflow Designer as a chat app</h1>
+  <p class="lede">A builder describes a process in ChatGPT or Claude and gets three priced designs of it, crawl, walk and run, checked by the same engine the canvas uses, with a link to edit them.</p>
+  <div class="chips">
+    <span class="chip">Draft · 2026-10-17</span>
+    <span class="chip warn">Walk stage · not decided</span>
+    <span class="chip">Outside users</span>
+  </div>
+</header>
+
+<section aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <p>The chat host is where the builder talks. A small server holds the checking and pricing. The full Workflow Designer page is where they edit. Nothing is stored on our side.</p>
+  <div class="panel">
+    <ol class="steps">
+      <li><div><strong>Describe.</strong> The builder tells the chat about a process they run: who does what, how often, which tools.</div></li>
+      <li><div><strong>Draft.</strong> The model reads the format (<span class="mono">get_format</span>) and writes three pipeline documents with the same <span class="mono">process</span> value and different levels.</div></li>
+      <li><div><strong>Check and price.</strong> Each draft goes to <span class="mono">validate_pipeline</span> and <span class="mono">price_pipeline</span>. Warnings and odd numbers go back to the model, which fixes them before answering.</div></li>
+      <li><div><strong>Review in chat.</strong> The chat shows cost per month, human touchpoints and handoffs for each level, side by side, in a read-only table.</div></li>
+      <li><div><strong>Open in the designer.</strong> <span class="mono">open_in_designer</span> returns a link. The full page opens with all three documents already imported as one group.</div></li>
+      <li><div><strong>Edit, then ask again.</strong> The builder moves steps, marks risks, sets who stays human, and can copy the document back into the chat for another round.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="arch">
+  <h2 id="arch">Architecture</h2>
+  <p>One engine, used in three places. The chat tools and the canvas run identical code, so a price quoted in chat is the price the builder sees on the canvas.</p>
+  <div class="panel diagram">
+    <svg viewBox="0 0 860 400" role="img" aria-labelledby="dt dd">
+      <title id="dt">Architecture of the Workflow Designer chat app</title>
+      <desc id="dd">A chat host calls an MCP server. The server imports the engine package. The server returns a link that opens the hosted designer, which embeds the same engine. The builder talks to the chat and edits in the designer.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="d-arrow" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+
+      <!-- Chat host -->
+      <rect class="d-box" x="10" y="20" width="230" height="210" rx="10"/>
+      <text class="d-title" x="26" y="46">Chat host</text>
+      <text class="d-sub" x="26" y="64">ChatGPT app · Claude connector</text>
+      <rect class="d-inner" x="26" y="82" width="198" height="52" rx="6"/>
+      <text class="d-title" x="38" y="104" style="font-size:12.5px">Model</text>
+      <text class="d-sub" x="38" y="121">drafts crawl / walk / run</text>
+      <rect class="d-inner" x="26" y="146" width="198" height="62" rx="6"/>
+      <text class="d-title" x="38" y="168" style="font-size:12.5px">Inline widget</text>
+      <text class="d-sub" x="38" y="185">read-only compare table</text>
+      <text class="d-sub" x="38" y="200">where the host renders UI</text>
+
+      <!-- MCP server -->
+      <rect class="d-box own" x="340" y="20" width="250" height="210" rx="10"/>
+      <text class="d-title" x="356" y="46">MCP server</text>
+      <text class="d-sub" x="356" y="64">stateless · no accounts · no storage</text>
+      <text class="d-mono" x="356" y="94">get_format</text>
+      <text class="d-mono" x="356" y="114">validate_pipeline</text>
+      <text class="d-mono" x="356" y="134">price_pipeline</text>
+      <text class="d-mono" x="356" y="154">compare_variants</text>
+      <text class="d-mono" x="356" y="174">review_risks</text>
+      <text class="d-mono" x="356" y="194">open_in_designer</text>
+
+      <!-- Engine -->
+      <rect class="d-box own" x="690" y="20" width="160" height="210" rx="10"/>
+      <text class="d-title" x="706" y="46">Engine</text>
+      <text class="d-sub" x="706" y="64">one package, tested</text>
+      <text class="d-mono" x="706" y="94">validatePipeline</text>
+      <text class="d-mono" x="706" y="114">pipelineTotalsOf</text>
+      <text class="d-mono" x="706" y="134">analyzeProcessOf</text>
+      <text class="d-mono" x="706" y="154">riskItemsOf</text>
+      <text class="d-mono" x="706" y="174">referenceBaselineOf</text>
+
+      <!-- Builder -->
+      <rect class="d-box person" x="10" y="300" width="230" height="84" rx="10"/>
+      <text class="d-title" x="26" y="328">Builder</text>
+      <text class="d-sub" x="26" y="346">describes, reviews, decides</text>
+      <text class="d-sub" x="26" y="362">which steps stay human</text>
+
+      <!-- Designer -->
+      <rect class="d-box own" x="340" y="300" width="250" height="84" rx="10"/>
+      <text class="d-title" x="356" y="328">Workflow Designer, hosted</text>
+      <text class="d-sub" x="356" y="346">full edition: canvas, Compare,</text>
+      <text class="d-sub" x="356" y="362">Analysis, Import, Copy</text>
+
+      <!-- Lines -->
+      <line class="d-line" x1="240" y1="110" x2="338" y2="110" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="289" y="100" text-anchor="middle">tool calls</text>
+      <line class="d-line" x1="592" y1="110" x2="688" y2="110" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="640" y="100" text-anchor="middle">imports</text>
+
+      <path class="d-line dash" d="M770 230 L770 342 L592 342" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="760" y="296" text-anchor="end">built into the page</text>
+      <text class="d-lbl" x="760" y="310" text-anchor="end">at publish time</text>
+
+      <line class="d-line dash" x1="465" y1="230" x2="465" y2="298" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="475" y="258">link with the</text>
+      <text class="d-lbl" x="475" y="272">documents</text>
+
+      <line class="d-line" x1="125" y1="298" x2="125" y2="232" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="135" y="268">talks</text>
+      <line class="d-line" x1="242" y1="342" x2="338" y2="342" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="d-lbl" x="290" y="334" text-anchor="middle">edits</text>
+    </svg>
+  </div>
+</section>
+
+<section aria-labelledby="tools">
+  <h2 id="tools">The tools, and what already exists behind them</h2>
+  <p>Every tool wraps something the single file already does. Two need a small change: the analysis functions that build HTML today have to also return plain data.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Takes</th><th>Returns</th><th>Existing function</th></tr></thead>
+      <tbody>
+        <tr><td><code>get_format</code></td><td>nothing</td><td>The readme and legend a model needs to write a valid document</td><td><code>#readme</code>, <code>DOC_LEGEND</code></td></tr>
+        <tr><td><code>validate_pipeline</code></td><td>one document</td><td>Normalized document and a list of warnings or a rejection</td><td><code>validatePipeline</code></td></tr>
+        <tr><td><code>price_pipeline</code></td><td>one document</td><td>Cost per iteration and per month, per-step costs, seat breakeven</td><td><code>pipelineTotalsOf</code>, <code>subscriptionSummaryOf</code></td></tr>
+        <tr><td><code>compare_variants</code></td><td>up to four documents</td><td>Cost, delta against the baseline, touchpoints, handoffs, checkpoints</td><td><code>analyzeProcessOf</code>, <code>referenceBaselineOf</code></td></tr>
+        <tr><td><code>review_risks</code></td><td>one document</td><td>Risk items by level, flow findings, document gaps</td><td><code>riskItemsOf</code>, flow classification (needs a data return)</td></tr>
+        <tr><td><code>open_in_designer</code></td><td>documents</td><td>A link that opens them as one group</td><td>batch import (new: URL handoff)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="why">
+  <h2 id="why">Why builders would use it</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Priced, not just drawn</h3>
+      <p>Every step is an agent, a tool call or a named human, with subscription versus API cost. Crawl, walk and run come back as three monthly figures before anyone builds anything.</p>
+    </div>
+    <div class="panel">
+      <h3>Checked by code</h3>
+      <p>The model cannot slip in a number or a field the validator rejects. Warnings go back to it, so what reaches the builder has already been through the format and the cost engine.</p>
+    </div>
+    <div class="panel">
+      <h3>A document they keep</h3>
+      <p>The output is one JSON file. No account, no lock-in, diffable in git, readable by any model. They can take it to another chat or another tool.</p>
+    </div>
+    <div class="panel">
+      <h3>Humans are first-class</h3>
+      <p>Who stays human, what each step touches, and whether a person sits before the effect are part of the design, with oversight checks, not an afterthought.</p>
+    </div>
+    <div class="panel">
+      <h3>Already where they work</h3>
+      <p>It runs inside the chat they use. One MCP server serves ChatGPT, Claude and any other host that speaks MCP, so there is one thing to maintain.</p>
+    </div>
+    <div class="panel">
+      <h3>Cheap to try</h3>
+      <p>Stateless and no sign-in. A first answer takes a minute, and nothing about the builder's company is kept on our side.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="phases">
+  <h2 id="phases">Build order</h2>
+  <div class="phases">
+    <div class="phase"><span class="tag">Step 0</span><div><h3>Instructions only</h3><p>A Custom GPT or Claude Skill that carries the readme and brief. The builder pastes the result into the hosted full edition. No code, and it tests whether model-drafted variants are worth importing.</p></div></div>
+    <div class="phase"><span class="tag off">Step 1</span><div><h3>Extract the engine</h3><p>BL-017: validation, pricing and analysis as a tested package, embedded back into the page at publish time. This is the walk trigger from AGENTS.md.</p></div></div>
+    <div class="phase"><span class="tag off">Step 2</span><div><h3>Stateless MCP server</h3><p>The five tools above, no widget. Submit as a ChatGPT app and as a Claude connector.</p></div></div>
+    <div class="phase"><span class="tag off">Step 3</span><div><h3>Widget and handoff link</h3><p>A read-only compare table inside the chat and the link into the hosted designer.</p></div></div>
+    <div class="phase"><span class="tag off">Later</span><div><h3>Saved pipelines</h3><p>Files or accounts. Deliberately out of scope until someone asks.</p></div></div>
+  </div>
+</section>
+
+<section aria-labelledby="open">
+  <h2 id="open">Decisions this needs from Kimmo</h2>
+  <ul class="decisions">
+    <li>
+      <h3>1. Which hosted edition receives the import</h3>
+      <p>Decision 66 makes the online edition a teaser with Import locked. The handoff link needs an edition that accepts a document. <span class="rec">Suggested:</span> a full, import-capable edition at its own address, keeping the teaser as the public demo.</p>
+    </li>
+    <li>
+      <h3>2. How the documents travel in the link</h3>
+      <p>Either in the URL fragment, which never reaches a server but has a size limit and needs compression, or in a short-lived server store, which needs a backend. <span class="rec">Suggested:</span> the fragment, with Copy and paste as the fallback that always works.</p>
+    </li>
+    <li>
+      <h3>3. The format gets a second reader</h3>
+      <p>Decision 16 allowed additive fields without a version bump because there was one reader build. A server is a second reader, so schema versioning has to land before step 2.</p>
+    </li>
+    <li>
+      <h3>4. What the chat says about trust</h3>
+      <p>The chat host sees the description, and our server sees each document in a tool call. We would log nothing and say so. Prices come from the placeholder <code>MODELS</code> table and must be labelled illustrative in every answer.</p>
+    </li>
+    <li>
+      <h3>5. Timing against the crawl guardrail</h3>
+      <p>AGENTS.md says no MCP or backend during crawl. This plan only starts after a walk decision. Step 0 does not need one.</p>
+    </li>
+  </ul>
+</section>
+
+<footer>
+  Sources: AGENTS.md (walk trigger, document contract), decision 66 (editions), decision 16 §1.5 (single-reader exception), BL-016 and BL-017. ChatGPT app and MCP UI support are described from general knowledge and should be checked against the current host documentation before step 2.
+</footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,833 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mockup — 09 Collapsed node cards (pill/tag style)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* ============================================================
+     Tokens lifted verbatim from index.html's :root block (light
+     theme only — this mockup doesn't need to demo dark mode).
+     ============================================================ */
+  :root{
+    --bg:#F2F4F7;
+    --surface:#FFFFFF;
+    --surface-2:#E8EBF0;
+    --border:#D6DBE3;
+    --text:#1B1F27;
+    --text-dim:#5B6472;
+    --accent:#2F6A96;
+    --accent-ink:#FFFFFF;
+    --good:#2F7350;
+    --good-bg:#E4F2E9;
+    --bad:#B0463E;
+    --bad-bg:#F6E6E4;
+    --type-agent:#6B46C7;    --type-agent-bg:#EFEAFC;
+    --type-tool:#0B6E77;     --type-tool-bg:#E2F4F5;
+    --type-gate:#9C5209;     --type-gate-bg:#FCEEDD;
+    --type-output:#A23E78;   --type-output-bg:#FBEAF1;
+    --type-augmented:#8A4B93; --type-augmented-bg:#F2EAF5;
+    --type-trigger:#3A6E4F;  --type-trigger-bg:#E4F1E9;
+    --stage-plan:#3E5C9A;    --stage-plan-bg:#E7EBF6;
+    --stage-build:#748A2F;   --stage-build-bg:#EFF2E1;
+    --stage-test:#A98A1F;    --stage-test-bg:#F7F0DA;
+    --stage-deploy:#1E7FA8;  --stage-deploy-bg:#DFF0F6;
+    --stage-operate:#6A5B8C; --stage-operate-bg:#EDE9F5;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ font-size:17px; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    padding:28px 32px 80px;
+  }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---------- mockup chrome (not part of the app) ---------- */
+  .mockup-header{ max-width:1180px; margin:0 auto 28px; }
+  .mockup-header h1{ font-size:1.3rem; margin:0 0 6px; }
+  .mockup-header p{ font-size:.85rem; color:var(--text-dim); line-height:1.5; max-width:800px; margin:0 0 4px; }
+  .mockup-header .spec-link{ font-size:.78rem; color:var(--text-dim); }
+  .mockup-header .spec-link code{ background:var(--surface-2); padding:1px 5px; border-radius:4px; }
+
+  .section{ max-width:1180px; margin:0 auto 44px; }
+  .section-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  .section-head h2{ font-size:.98rem; margin:0; }
+  .section-tag{
+    font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    padding:2px 7px; border-radius:5px;
+  }
+  .section-tag.before{ background:var(--bad-bg); color:var(--bad); }
+  .section-tag.after{ background:var(--good-bg); color:var(--good); }
+  .section-tag.punchline{ background:var(--accent); color:var(--accent-ink); }
+  .section-tag.superseded{ background:var(--surface-2); color:var(--text-dim); }
+  .section-tag.needsdecision{ background:#FCEEDD; color:#9C5209; }
+  .section-note{ font-size:.78rem; color:var(--text-dim); line-height:1.55; margin:0 0 16px; max-width:840px; }
+  .section-note code{ background:var(--surface-2); padding:0 4px; border-radius:4px; }
+
+  .stage-row{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .stage-caption{ font-size:.68rem; color:var(--text-dim); text-align:center; margin-top:8px; max-width:236px; }
+
+  .canvas-swatch{
+    background:
+      linear-gradient(var(--border) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0/24px 24px,
+      var(--bg);
+    border:1px solid var(--border); border-radius:10px; padding:26px;
+  }
+
+  /* ============================================================
+     Decision table, rendered as a real table for quick scanning
+     ============================================================ */
+  table.decision-table{ border-collapse:collapse; width:100%; font-size:.76rem; margin-bottom:6px; }
+  table.decision-table th, table.decision-table td{
+    text-align:left; padding:7px 10px; border-bottom:1px solid var(--border); vertical-align:top;
+  }
+  table.decision-table th{ color:var(--text-dim); font-weight:600; font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.decision-table td.mono-cell{ font-family:"IBM Plex Mono", monospace; font-size:.7rem; }
+
+  /* ============================================================
+     Legacy card primitives (kept only for the superseded section
+     at the bottom, copied verbatim from index.html) — old
+     .node/.node-head/.node-body treatment.
+     ============================================================ */
+  .node{
+    position:relative; width:236px;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    box-shadow:var(--shadow); user-select:none;
+  }
+  .node-head{
+    position:relative; display:flex; align-items:center; gap:8px; padding:9px 8px 9px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  .node-icon{
+    position:relative; flex:0 0 22px; width:22px; height:22px; border-radius:6px;
+    background:var(--surface-2); color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .node-icon svg{ width:13px; height:13px; }
+  .type-agent{ color:var(--type-agent); }
+  .type-gate{ color:var(--type-gate); }
+  .type-augmented{ color:var(--type-augmented); }
+  .node-title-old{
+    flex:1; min-width:0; font-size:.82rem; font-weight:600; color:var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .node-del{
+    flex:0 0 auto; width:24px; height:24px; border-radius:5px; border:none;
+    background:transparent; color:var(--text-dim); cursor:pointer; font-size:1.5rem; line-height:1;
+  }
+  .node-del:hover{ background:var(--bad-bg); color:var(--bad); }
+  .node-note-btn{
+    position:relative; flex:0 0 auto; width:24px; height:24px; border-radius:5px; border:none;
+    padding:0; background:transparent; color:var(--text-dim); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .node-note-btn svg{ width:15px; height:15px; }
+  .node-note-btn:hover{ background:var(--surface-2); color:var(--accent); }
+  .node-stage-chip{
+    flex:0 0 auto; font-size:.6rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    padding:1px 5px; border-radius:5px;
+  }
+  .node-body{ padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .node-cost-chip{
+    display:inline-flex; align-items:center; gap:5px; align-self:flex-start;
+    font-size:.68rem; font-weight:600; padding:3px 7px; border-radius:6px;
+    background:var(--surface-2); color:var(--text-dim);
+  }
+  .node-cost-chip.chip-warn{ background:var(--type-gate-bg); color:var(--type-gate); }
+  .node-cost-chip.chip-augmented{ background:var(--type-augmented-bg); color:var(--type-augmented); }
+  .field-input, .field-select{
+    width:100%; border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    border-radius:6px; padding:6px 7px; font-size:.78rem; font-family:inherit;
+  }
+  .cost-input{ display:block; font-size:.7rem; color:var(--text-dim); font-weight:600; }
+  .cost-input > span{ display:block; margin-bottom:3px; }
+  .mode-toggle{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .mode-toggle button{
+    flex:1; border:none; background:var(--surface-2); color:var(--text-dim); padding:9px 4px;
+    font-size:.72rem; min-height:32px; font-family:inherit;
+    font-weight:600; text-transform:uppercase; letter-spacing:.04em; cursor:pointer;
+  }
+  .mode-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+  .node-tip{ font-size:.7rem; color:var(--text-dim); line-height:1.4; border-top:1px solid var(--border); padding-top:8px; }
+  .node-tip-small{ font-size:.68rem; color:var(--text-dim); line-height:1.4; }
+  .fields-section{ display:flex; flex-direction:column; gap:7px; }
+  .kv-field{ border:1px solid var(--border); border-radius:8px; padding:6px; background:var(--surface-2); }
+  .kv-row-top{ display:flex; align-items:center; gap:4px; margin-bottom:4px; }
+  .kv-label{
+    flex:1; min-width:0; border:none; background:transparent; color:var(--text-dim);
+    font-size:.63rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+    padding:2px 3px; border-radius:4px; font-family:inherit;
+  }
+  .kv-value{ background:var(--surface); }
+  .kv-del{
+    flex:0 0 auto; width:22px; height:22px; border:none; border-radius:4px;
+    background:transparent; color:var(--text-dim); cursor:pointer; font-size:.8rem; line-height:1;
+  }
+  .add-field-btn{
+    border:1px dashed var(--border); background:transparent; color:var(--text-dim);
+    border-radius:8px; padding:8px 10px; font-size:.74rem; font-weight:600; cursor:pointer;
+    min-height:32px; font-family:inherit;
+  }
+  .must-human-toggle{
+    width:100%; border:1px dashed var(--border); background:transparent; color:var(--text-dim);
+    border-radius:7px; padding:8px 10px; font-size:.74rem; font-weight:600; cursor:pointer;
+    font-family:inherit;
+  }
+  .must-human-toggle[aria-pressed="true"]{
+    border-style:solid; border-color:var(--type-gate); background:var(--type-gate-bg); color:var(--type-gate);
+  }
+  .must-human-toggle[aria-pressed="true"]::before{ content:"✓ "; }
+  .port{
+    position:absolute; top:19px; width:13px; height:13px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--text-dim);
+  }
+  .port-in{ left:-7px; } .port-out{ right:-7px; }
+  .head-actions{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:2px; background:var(--surface);
+    opacity:0; pointer-events:none; transition:opacity .12s ease;
+  }
+  .node-head:hover .head-actions, .node-head:focus-within .head-actions{ opacity:1; pointer-events:auto; }
+  .node-collapse-toggle{
+    flex:0 0 auto; width:24px; height:24px; border-radius:5px; border:none;
+    padding:0; background:transparent; color:var(--text-dim); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:.85rem;
+  }
+  .node-collapse-toggle:hover{ background:var(--surface-2); color:var(--accent); }
+
+  /* ============================================================
+     NEW — pill/tag collapsed card (this session's direction change).
+     Structure top to bottom: icon badge + bold title header → thin
+     divider → one-line description → wrapping tag-pill row.
+     ============================================================ */
+  .pcard{
+    width:236px; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    box-shadow:var(--shadow); user-select:none; overflow:hidden;
+  }
+  .pcard.node-priciest{ border-color:var(--accent); outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* --- collapsed view --- */
+  .pcard-collapsed-head{
+    display:flex; align-items:center; gap:10px; padding:12px 10px 11px; cursor:pointer;
+  }
+  .pcard-icon-badge{
+    flex:0 0 40px; width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+  }
+  .pcard-icon-badge svg{ width:20px; height:20px; }
+  .pcard-icon-badge.badge-agent{ background:var(--type-agent); }
+  .pcard-icon-badge.badge-gate{ background:var(--type-gate); }
+  .pcard-icon-badge.badge-augmented{ background:var(--type-augmented); }
+  .pcard-icon-badge.badge-tool{ background:var(--type-tool); }
+  .pcard-icon-badge.badge-trigger{ background:var(--type-trigger); }
+  .pcard-icon-badge.badge-output{ background:var(--type-output); }
+
+  .pcard-title{
+    flex:1; min-width:0; font-weight:700; font-size:.88rem; color:var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .pcard-chevron{
+    flex:0 0 auto; width:24px; height:24px; border:none; background:transparent;
+    color:var(--text-dim); cursor:pointer; font-size:.9rem; border-radius:5px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pcard-chevron:hover{ background:var(--surface-2); color:var(--accent); }
+
+  .pcard-divider{ border-top:1px solid var(--border); margin:0 12px; }
+
+  .pcard-desc{
+    padding:8px 12px 0; font-size:.74rem; color:var(--text-dim); line-height:1.4;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .pcard-desc:empty{ display:none; }
+
+  .pcard-tags{
+    display:flex; flex-wrap:wrap; gap:6px; padding:9px 12px 12px;
+  }
+  .pcard-tags:empty{ display:none; padding:0; }
+  .tag-pill{
+    display:inline-flex; align-items:center; font-size:.68rem; font-weight:600;
+    padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--text);
+    white-space:nowrap;
+  }
+  /* Deliberate deviation from the literal reference (spec §2-new "tag styling"): the stage pill
+     keeps its stage color instead of going fully neutral, because AGENTS.md calls the stage chip
+     the only at-a-glance signal for config.stage — flattening it to gray would cost real
+     information scent for one card style's internal consistency. All other tags (cost, mode,
+     must-stay-human) are neutral per the reference. */
+  .tag-pill.tag-stage{ font-weight:700; letter-spacing:.02em; }
+  .tag-pill.tag-human{ background:var(--type-gate-bg); color:var(--type-gate); font-weight:700; }
+
+  /* --- expanded view: reuses the old .node-head/.node-body treatment verbatim (§5 of the spec:
+     expanded content is unaffected by this direction change), just hosted inside a .pcard. --- */
+  .pcard-expanded{ display:none; }
+  .pcard.is-expanded .pcard-collapsed{ display:none; }
+  .pcard.is-expanded .pcard-expanded{ display:block; }
+
+  .callout-wrap{ position:relative; display:inline-block; }
+  .callout{ position:absolute; font-size:.68rem; line-height:1.35; color:var(--accent); font-weight:600; max-width:160px; }
+  .callout::before{ content:"→ "; }
+
+  /* ============================================================
+     LOCKED (2026-09-15b, header emphasis swapped per Kimmo's
+     decision on 2026-09-15) — fixed type-name eyebrow (small,
+     MUTED) + editable subtitle (BOLD, dominant) + 2-line
+     description. See spec §9 "Direction change (fixed type
+     header)" and §9.0's resolved answers. Namespaced with its own
+     classes (pcard-head-*, pcard-subtitle*, pcard-desc-2line) so
+     sections 4-6 above keep rendering the earlier (still-shipped)
+     one-row-header pill card unchanged, for side-by-side comparison.
+     ============================================================ */
+  .pcard-head-wrap{ position:relative; }
+  .pcard-head-row1{
+    display:flex; align-items:center; gap:10px; padding:12px 34px 2px 10px; cursor:pointer;
+  }
+  /* Eyebrow row: small + muted, on purpose — this is the fixed type name (AGENT TASK / HUMAN
+     ACTOR / …), not the card's identity. Kimmo's call (2026-09-15): the type label recedes,
+     the user's own title dominates (see .pcard-subtitle below). Uniformly muted text-dim now,
+     not colored per type — the icon badge already carries the per-type color. */
+  .pcard-eyebrow{
+    flex:1; min-width:0; font-size:.62rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--text-dim);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .pcard-head-row2{ padding:2px 34px 12px 60px; cursor:pointer; } /* 60 ≈ badge 40 + gap 10 + row1 left-pad 10 */
+  /* Subtitle row: this IS the card's title (n.title) — bold, full-size, primary text color.
+     Dominant line, per Kimmo's swap decision. */
+  .pcard-subtitle{
+    display:block; font-size:.92rem; font-weight:700; color:var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .pcard-subtitle-input{
+    display:block; width:100%; border:none; background:transparent; padding:2px 3px; margin:-2px 0 0 -3px;
+    font-family:inherit; font-size:.92rem; font-weight:700; color:var(--text); border-radius:4px;
+  }
+  .pcard-subtitle-input:hover, .pcard-subtitle-input:focus-visible{ background:var(--surface-2); }
+  .pcard-head-wrap .pcard-chevron{ position:absolute; top:9px; right:6px; }
+  .pcard-head-stage{
+    flex:0 0 auto; font-size:.6rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    padding:1px 5px; border-radius:5px;
+  }
+  .pcard-desc-2line{
+    padding:8px 12px 0; font-size:.74rem; color:var(--text-dim); line-height:1.4;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .pcard-desc-2line:empty{ display:none; }
+  /* Expanded head, new two-row shape — same row1/row2 idea, hosted in .node-head's border-bottom
+     shell instead of .pcard-head-wrap's borderless one. */
+  .node-head-2row{ display:block; padding:0; }
+  .node-head-2row .pcard-head-row1{ padding:9px 8px 2px 10px; cursor:default; }
+  .node-head-2row .pcard-head-row2{ padding:2px 8px 9px 60px; cursor:default; }
+  .node-head-2row .head-actions{ top:16px; transform:none; }
+  .node-head-2row .pcard-chevron{ position:absolute; top:9px; right:6px; }
+
+  footer.mock-foot{ max-width:1180px; margin:0 auto; font-size:.72rem; color:var(--text-dim); line-height:1.5; }
+</style>
+
+<div class="mockup-header">
+  <h1>Mockup — Collapsed node cards, pill/tag style</h1>
+  <p>
+    Updated per Kimmo's reference image: icon badge + bold title header, a thin divider, a
+    one-line description, then a wrapping row of tag pills (cost is just one pill among several,
+    not a uniquely-styled chip anymore). Styling is still pulled from <code>index.html</code>'s
+    CSS variables, fonts and type colors — the icon badges reuse the same per-type accent colors
+    as the existing <code>.node-icon</code>/<code>.node-cost-chip</code> treatment, just inverted
+    to solid fills.
+  </p>
+  <p class="spec-link">Full spec: <code>docs/design/ux/09-collapsed-node-cards.md</code> — see
+    "Direction change" section for what this supersedes, and §9 (now locked) for the fixed
+    type-eyebrow / bold-subtitle / 2-line description header, demoed in section 7 below.</p>
+</div>
+
+<!-- ============================================================
+     1. CURRENT STATE — unchanged from the previous mockup pass;
+     still the faithful "before" this whole spec responds to.
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>1. Current state — Human actor card, fully expanded (today)</h2>
+    <span class="section-tag before">Before</span>
+  </div>
+  <p class="section-note">
+    Unchanged from the prior mockup pass — still the faithful recreation of what
+    <code>nodeBodyHtml()</code> renders today: crammed header, cost chip buried in the body,
+    duplicate hint/footer text.
+  </p>
+  <div class="canvas-swatch" style="display:inline-block;">
+    <div class="node" style="width:236px;">
+      <div class="port port-in"></div><div class="port port-out"></div>
+      <div class="node-head">
+        <span class="node-icon type-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+        <span class="node-stage-chip" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+        <span class="node-title-old">Kimmo reviews &amp; approves the draft</span>
+        <button type="button" class="node-note-btn" aria-label="More info / reasoning"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.4"/><path d="M8 11V7.5M8 5.3v.05" stroke-linecap="round"/></svg></button>
+        <button class="node-del" aria-label="Delete node">×</button>
+      </div>
+      <div class="node-body">
+        <span class="node-cost-chip chip-warn mono">€3,000/mo</span>
+        <label class="cost-input"><span>Minutes by hand / run <span style="display:block;font-size:.62rem;font-weight:400;">The design pays this too — a human actor saves nothing.</span></span>
+          <input class="field-input mono" type="number" value="6"></label>
+        <button type="button" class="must-human-toggle" aria-pressed="true">Must stay human</button>
+        <div class="node-tip-small">Marks this step as kept human on purpose — the automation ladder won't suggest moving it, and its reasoning shows on the Analysis page.</div>
+        <div class="fields-section">
+          <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Task description" readonly><button class="kv-del">×</button></div>
+            <input class="field-input kv-value" value="Reads the AI draft, checks tone and facts, approves or sends back"></div>
+          <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Typical role" readonly><button class="kv-del">×</button></div>
+            <input class="field-input kv-value" value="Content lead"></div>
+          <button class="add-field-btn" type="button">+ Add field</button>
+        </div>
+        <div class="node-tip">How long this takes by hand. A human actor pays it in the design too, so this step saves nothing.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     2. DESCRIPTION-PER-TYPE DECISION TABLE
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>2. What the one-line description is, per node type</h2>
+  </div>
+  <p class="section-note">
+    No existing single-sentence description field exists — so this is derived from data already
+    on the node wherever possible, never a new field to fill in (per AGENTS.md's "no onboarding /
+    no new product furniture for its own sake"). Trigger and Output have nothing suitable to
+    derive from and go without a description line entirely (empty, not a placeholder — same rule
+    the stage chip already follows: absent, not a gray empty state).
+  </p>
+  <table class="decision-table">
+    <tr><th>Type</th><th>Description source</th><th>Example</th><th>New field needed?</th></tr>
+    <tr><td>Agent</td><td class="mono-cell">config.model</td><td>"Claude — Sonnet-class"</td><td><b>No</b> — already stored, already matches the reference image's own example text almost verbatim</td></tr>
+    <tr><td>Augmented</td><td class="mono-cell">config.model</td><td>"Claude — Sonnet-class"</td><td><b>No</b> — same field as agent</td></tr>
+    <tr><td>Human actor (gate)</td><td class="mono-cell">config.fields[0].value</td><td>"Reads the AI draft, checks tone and facts…"</td><td><b>No</b> — every gate seeds a "Task description" field first; read its value, truncate to one line</td></tr>
+    <tr><td>Tool</td><td class="mono-cell">config.fields[0].value</td><td>"Slack webhook, #content-review channel"</td><td><b>No</b> — every tool seeds a "Connector / note" field first, same convention as gate</td></tr>
+    <tr><td>Trigger</td><td>—</td><td><i>(none shown)</i></td><td>No — nothing to derive; omit the description line, don't fabricate one</td></tr>
+    <tr><td>Output</td><td>—</td><td><i>(none shown)</i></td><td>No — same as Trigger</td></tr>
+  </table>
+  <p class="section-note">
+    Fallback: if a gate/tool's first field has been renamed or removed by the user, fall back to
+    the same "omit the line" rule as Trigger/Output rather than showing a different field or a
+    placeholder string — the description is "best available first-class fact", not a guaranteed
+    slot.
+  </p>
+</div>
+
+<!-- ============================================================
+     3. TAG/PILL DECISION TABLE
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>3. What becomes a tag/pill vs. hidden until expanded</h2>
+  </div>
+  <p class="section-note">
+    Candidates were cost, stage, must-stay-human, and mode (Subscription/API). Mode is folded
+    into the cost pill's own text rather than duplicated (<code>nodeCostChipText()</code> already
+    encodes it — "On subscription" / "API €X/mo" / "€42 · 50% human + AI" — a separate "Mode: API"
+    pill would repeat the same fact the "one fact, one sentence" rule from §1 of the original spec
+    already argues against). Everything else the expanded card holds (minutes input, model
+    select, free-text fields) stays hidden until expanded, unchanged.
+  </p>
+  <table class="decision-table">
+    <tr><th>Type</th><th>Tags shown collapsed</th><th>Not shown collapsed</th></tr>
+    <tr><td>Agent</td><td>Stage (if set) · Cost (mode-aware text)</td><td>Model picker, minutes input, free-text fields</td></tr>
+    <tr><td>Augmented</td><td>Stage (if set) · Cost (mode-aware text) · Must-stay-human (if set)</td><td>Model picker, human-share %, minutes input, free-text fields</td></tr>
+    <tr><td>Human actor (gate)</td><td>Stage (if set) · Cost · Must-stay-human (if set)</td><td>Minutes input, free-text fields</td></tr>
+    <tr><td>Tool</td><td>Stage (if set) only</td><td>Minutes input, free-text fields — <b>and cost</b>, flagged below</td></tr>
+    <tr><td>Trigger / Output</td><td>Stage (if set) only — usually no tags at all</td><td>Free-text fields</td></tr>
+  </table>
+  <p class="section-note">
+    <b>Carried-over open note (unchanged from the original spec):</b> tools are priced
+    (<code>manualMinutes</code> feeds <code>nodeDesignCost()</code>) but <code>nodeBodyHtml()</code>
+    never renders a cost chip for <code>type==="tool"</code> today, so there's no existing cost
+    text to reuse as a pill. Flagged, not fixed here — same as before.
+  </p>
+</div>
+
+<!-- ============================================================
+     4. PROPOSED collapsed (pill style) + expanded, side by side
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>4. Proposed — Human actor node, pill-style collapsed vs. expanded</h2>
+    <span class="section-tag after">After</span>
+  </div>
+  <p class="section-note">
+    Click the chevron (top-right of the header), or anywhere on the collapsed header, to expand.
+    Collapsed: icon badge (solid gate-accent fill) + bold title, divider, one-line task
+    description, then a wrapping pill row — stage, cost, must-stay-human. Expanded: the same
+    content as the "after" card from the previous mockup pass — cost chip back at the top of the
+    body (see §5 "what's unaffected" in the spec for why it's not in the header here), trimmed
+    footer tip, no duplicate hint.
+  </p>
+  <div class="canvas-swatch stage-row">
+    <div>
+      <div class="pcard" id="pcard1">
+        <div class="pcard-collapsed">
+          <div class="pcard-collapsed-head" data-expand="pcard1">
+            <span class="pcard-icon-badge badge-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+            <span class="pcard-title" title="Kimmo reviews &amp; approves the draft">Kimmo reviews &amp; approves the draft</span>
+            <button type="button" class="pcard-chevron" data-toggle="pcard1" aria-label="Expand">▾</button>
+          </div>
+          <div class="pcard-divider"></div>
+          <div class="pcard-desc">Reads the AI draft, checks tone and facts, approves or sends back</div>
+          <div class="pcard-tags">
+            <span class="tag-pill tag-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            <span class="tag-pill mono">€3,000/mo</span>
+            <span class="tag-pill tag-human">✓ Must stay human</span>
+          </div>
+        </div>
+        <div class="pcard-expanded">
+          <div class="node-head">
+            <span class="node-icon type-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+            <span class="node-stage-chip" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            <span class="node-title-old">Kimmo reviews &amp; approves the draft</span>
+            <span class="head-actions">
+              <button type="button" class="node-note-btn" aria-label="More info / reasoning"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.4"/><path d="M8 11V7.5M8 5.3v.05" stroke-linecap="round"/></svg></button>
+              <button class="node-del" aria-label="Delete node">×</button>
+            </span>
+            <button type="button" class="pcard-chevron" data-toggle="pcard1" aria-label="Collapse">▴</button>
+          </div>
+          <div class="node-body">
+            <span class="node-cost-chip chip-warn mono">€3,000/mo</span>
+            <label class="cost-input"><span>Minutes by hand / run</span>
+              <input class="field-input mono" type="number" value="6"></label>
+            <button type="button" class="must-human-toggle" aria-pressed="true">Must stay human</button>
+            <div class="node-tip-small">Marks this step as kept human on purpose — the automation ladder won't suggest moving it, and its reasoning shows on the Analysis page.</div>
+            <div class="fields-section">
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Task description" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Reads the AI draft, checks tone and facts, approves or sends back"></div>
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Typical role" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Content lead"></div>
+              <button class="add-field-btn" type="button">+ Add field</button>
+            </div>
+            <div class="node-tip">By-hand time. A human actor pays it in the design too — this step never saves money, only the ladder (Analysis) can shorten it.</div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">Collapsed (default) — icon badge, title, divider, description, tag pills</div>
+    </div>
+
+    <div>
+      <div class="pcard is-expanded" id="pcard2">
+        <div class="pcard-collapsed">
+          <div class="pcard-collapsed-head" data-expand="pcard2">
+            <span class="pcard-icon-badge badge-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+            <span class="pcard-title" title="Kimmo reviews &amp; approves the draft">Kimmo reviews &amp; approves the draft</span>
+            <button type="button" class="pcard-chevron" data-toggle="pcard2" aria-label="Expand">▾</button>
+          </div>
+          <div class="pcard-divider"></div>
+          <div class="pcard-desc">Reads the AI draft, checks tone and facts, approves or sends back</div>
+          <div class="pcard-tags">
+            <span class="tag-pill tag-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            <span class="tag-pill mono">€3,000/mo</span>
+            <span class="tag-pill tag-human">✓ Must stay human</span>
+          </div>
+        </div>
+        <div class="pcard-expanded">
+          <div class="node-head">
+            <span class="node-icon type-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+            <span class="node-stage-chip" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            <span class="node-title-old">Kimmo reviews &amp; approves the draft</span>
+            <span class="head-actions">
+              <button type="button" class="node-note-btn" aria-label="More info / reasoning"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.4"/><path d="M8 11V7.5M8 5.3v.05" stroke-linecap="round"/></svg></button>
+              <button class="node-del" aria-label="Delete node">×</button>
+            </span>
+            <button type="button" class="pcard-chevron" data-toggle="pcard2" aria-label="Collapse">▴</button>
+          </div>
+          <div class="node-body">
+            <span class="node-cost-chip chip-warn mono">€3,000/mo</span>
+            <label class="cost-input"><span>Minutes by hand / run</span>
+              <input class="field-input mono" type="number" value="6"></label>
+            <button type="button" class="must-human-toggle" aria-pressed="true">Must stay human</button>
+            <div class="node-tip-small">Marks this step as kept human on purpose — the automation ladder won't suggest moving it, and its reasoning shows on the Analysis page.</div>
+            <div class="fields-section">
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Task description" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Reads the AI draft, checks tone and facts, approves or sends back"></div>
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Typical role" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Content lead"></div>
+              <button class="add-field-btn" type="button">+ Add field</button>
+            </div>
+            <div class="node-tip">By-hand time. A human actor pays it in the design too — this step never saves money, only the ladder (Analysis) can shorten it.</div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">Expanded — same content as before, hosted in the pill card shell</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     5. THE PUNCHLINE — pill cards across node types, collapsed
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>5. The payoff — a row of pill-style collapsed cards, mixed types</h2>
+    <span class="section-tag punchline">Punchline</span>
+  </div>
+  <p class="section-note">
+    Agent, Augmented, Tool, and Trigger, all collapsed. Each shows exactly what §2/§3 above decided
+    it should: a derived description line where one exists, and only the tags that apply — Trigger
+    has neither a description nor a tag here (no stage set in this example) and reads as a clean,
+    minimal card rather than an empty one.
+  </p>
+  <div class="canvas-swatch stage-row" style="gap:16px;">
+    <div class="pcard">
+      <div class="pcard-collapsed">
+        <div class="pcard-collapsed-head">
+          <span class="pcard-icon-badge badge-agent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"/><path d="M8 1.5V4M8 12v2.5M1.5 8H4M12 8h2.5M3 3l1.6 1.6M11.4 11.4L13 13M13 3l-1.6 1.6M4.6 11.4L3 13" stroke-linecap="round"/></svg></span>
+          <span class="pcard-title" title="Draft LinkedIn post from brief">Draft LinkedIn post from brief</span>
+          <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+        </div>
+        <div class="pcard-divider"></div>
+        <div class="pcard-desc">Claude — Sonnet-class</div>
+        <div class="pcard-tags">
+          <span class="tag-pill tag-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+          <span class="tag-pill mono">On subscription</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-collapsed">
+        <div class="pcard-collapsed-head">
+          <span class="pcard-icon-badge badge-augmented"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><path d="M1.6 13.6c.6-2.6 2.3-4 4.4-4 1.3 0 2.4.5 3.2 1.5"/><path d="M12.2 2.2v3.2M10.6 3.8h3.2M12.6 9.4v2.4M11.4 10.6h2.4"/></svg></span>
+          <span class="pcard-title" title="Edit &amp; fact-check with AI">Edit &amp; fact-check with AI</span>
+          <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+        </div>
+        <div class="pcard-divider"></div>
+        <div class="pcard-desc">Claude — Sonnet-class</div>
+        <div class="pcard-tags">
+          <span class="tag-pill tag-stage" style="color:var(--stage-test);background:var(--stage-test-bg)">Test</span>
+          <span class="tag-pill mono">€42 · 50% human + AI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-collapsed">
+        <div class="pcard-collapsed-head">
+          <span class="pcard-icon-badge badge-tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9.9 2.4l3.7 3.7-6.9 6.9-4-.7-.7-4 6.9-6.9z"/><path d="M9 3.3l3.7 3.7"/></svg></span>
+          <span class="pcard-title" title="Post to Slack #content-review">Post to Slack #content-review</span>
+          <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+        </div>
+        <div class="pcard-divider"></div>
+        <div class="pcard-desc">Slack webhook, #content-review channel</div>
+        <div class="pcard-tags">
+          <span class="tag-pill tag-stage" style="color:var(--stage-deploy);background:var(--stage-deploy-bg)">Deploy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-collapsed">
+        <div class="pcard-collapsed-head">
+          <span class="pcard-icon-badge badge-trigger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2v6l4 2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6"/></svg></span>
+          <span class="pcard-title" title="Weekly content brief lands">Weekly content brief lands</span>
+          <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     6. SUPERSEDED — the hover-reveal chevron exploration from the
+     previous mockup pass, kept for comparison only.
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>6. Superseded exploration — hover-reveal chevron collapsed style</h2>
+    <span class="section-tag superseded">Superseded</span>
+  </div>
+  <p class="section-note">
+    This was the first collapsed-card direction (header stays icon+title+stage+cost, note/delete
+    hover-reveal). Kimmo asked for the icon-badge/divider/description/tag-pill treatment above
+    instead — kept here only so the two can be compared side by side, not recommended for build.
+  </p>
+  <div class="canvas-swatch" style="display:inline-block;">
+    <div class="node" style="width:236px;">
+      <div class="port port-in"></div><div class="port port-out"></div>
+      <div class="node-head">
+        <span class="node-icon type-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+        <span class="node-title-old" style="font-weight:600;">Kimmo reviews &amp; approves the draft</span>
+        <span class="node-stage-chip" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+        <span class="node-cost-chip chip-warn mono">€3,000/mo</span>
+        <span class="tag-pill tag-human" style="margin-left:2px;">✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     7. LOCKED (2026-09-15b, header emphasis swapped 2026-09-15) —
+     fixed type-name eyebrow (small, MUTED) + editable subtitle
+     (BOLD, dominant) + 2-line derived description. Per spec §9,
+     both open questions resolved. Two node types shown (Human
+     actor + Agent), collapsed and expanded, plus one Trigger
+     example showing the empty-description/empty-tags state.
+     ============================================================ -->
+<div class="section">
+  <div class="section-head">
+    <h2>7. LOCKED — fixed type eyebrow (muted), bold editable subtitle, 2-line description</h2>
+    <span class="section-tag after">Locked — final</span>
+  </div>
+  <p class="section-note">
+    Row 1 of the header is <b>fixed, non-editable</b>: icon badge + the node's <i>type</i> name
+    (<code>TYPE_LABEL</code> — "Human actor", "Agent task", etc.) as a <b>small, muted</b>
+    uppercase eyebrow caption — not a title, and no longer colored per type (the icon badge
+    already carries that signal). The stage chip (when set) lives here too, next to the eyebrow,
+    freeing row 2 to be full-width. Row 2 is the <b>editable subtitle</b> — the exact same
+    <code>n.title</code> field as before (still exported, still what Analysis/findings/the note
+    sheet call this step by), rendered <b>bold and visually dominant</b>: this is Kimmo's own step
+    name, and it's the line that actually tells one card apart from another, so it outranks the
+    fixed type label. (Kimmo's decision, 2026-09-15: swapped from the earlier draft, which had
+    this backwards — bold type name, muted title.) The description below the divider is unchanged
+    in <i>source</i> — still derived from <code>config.model</code> / <code>config.fields[0].value</code>
+    via <code>nodeDescText()</code>, no new schema field, locked per spec §9.3 — but now wraps to
+    <b>up to two lines</b> instead of truncating at one, and still renders nothing at all when
+    there's no source to draw from (no placeholder, same <code>:empty</code> rule as everywhere
+    else in this spec). The tag-pill row below is unchanged from section 4 above
+    (stage/cost/must-stay-human, same styling).
+  </p>
+  <div class="canvas-swatch stage-row">
+    <div>
+      <div class="pcard" id="pcard7a">
+        <div class="pcard-collapsed">
+          <div class="pcard-head-wrap">
+            <div class="pcard-head-row1" data-expand="pcard7a">
+              <span class="pcard-icon-badge badge-gate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+              <span class="pcard-eyebrow">Human actor</span>
+              <span class="pcard-head-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            </div>
+            <div class="pcard-head-row2" data-expand="pcard7a">
+              <span class="pcard-subtitle" title="Kimmo reviews &amp; approves the draft">Kimmo reviews &amp; approves the draft</span>
+            </div>
+            <button type="button" class="pcard-chevron" data-toggle="pcard7a" aria-label="Expand">▾</button>
+          </div>
+          <div class="pcard-divider"></div>
+          <div class="pcard-desc-2line">Reads the AI draft end to end, checks tone, facts and any claims against the source brief, then approves it for posting or sends it back with notes for a rewrite.</div>
+          <div class="pcard-tags">
+            <span class="tag-pill mono">€3,000/mo</span>
+            <span class="tag-pill tag-human">✓ Must stay human</span>
+          </div>
+        </div>
+        <div class="pcard-expanded">
+          <div class="node-head node-head-2row">
+            <div class="pcard-head-row1">
+              <span class="pcard-icon-badge badge-gate" style="flex:0 0 22px;width:22px;height:22px;border-radius:6px;"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="width:12px;height:12px;"><circle cx="8" cy="5.2" r="2.4"/><path d="M2.8 14c.7-2.9 2.6-4.4 5.2-4.4s4.5 1.5 5.2 4.4" stroke-linecap="round"/></svg></span>
+              <span class="pcard-eyebrow">Human actor</span>
+              <span class="pcard-head-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+              <span class="head-actions">
+                <button type="button" class="node-note-btn" aria-label="More info / reasoning"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.4"/><path d="M8 11V7.5M8 5.3v.05" stroke-linecap="round"/></svg></button>
+                <button class="node-del" aria-label="Delete node">×</button>
+              </span>
+            </div>
+            <div class="pcard-head-row2">
+              <input class="pcard-subtitle-input" value="Kimmo reviews &amp; approves the draft" title="Kimmo reviews &amp; approves the draft">
+            </div>
+            <button type="button" class="pcard-chevron" data-toggle="pcard7a" aria-label="Collapse">▴</button>
+          </div>
+          <div class="node-body">
+            <span class="node-cost-chip chip-warn mono">€3,000/mo</span>
+            <label class="cost-input"><span>Minutes by hand / run</span>
+              <input class="field-input mono" type="number" value="6"></label>
+            <button type="button" class="must-human-toggle" aria-pressed="true">Must stay human</button>
+            <div class="node-tip-small">Marks this step as kept human on purpose — the automation ladder won't suggest moving it, and its reasoning shows on the Analysis page.</div>
+            <div class="fields-section">
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Task description" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Reads the AI draft end to end, checks tone, facts and any claims against the source brief, then approves it for posting or sends it back with notes for a rewrite."></div>
+              <div class="kv-field"><div class="kv-row-top"><input class="kv-label" value="Typical role" readonly><button class="kv-del">×</button></div>
+                <input class="field-input kv-value" value="Content lead"></div>
+              <button class="add-field-btn" type="button">+ Add field</button>
+            </div>
+            <div class="node-tip">By-hand time. A human actor pays it in the design too — this step never saves money, only the ladder (Analysis) can shorten it.</div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">Human actor — collapsed with a long description wrapping to its 2-line max, and expanded (bold subtitle is now a plain input on row 2)</div>
+    </div>
+
+    <div>
+      <div class="pcard" id="pcard7b">
+        <div class="pcard-collapsed">
+          <div class="pcard-head-wrap">
+            <div class="pcard-head-row1" data-expand="pcard7b">
+              <span class="pcard-icon-badge badge-agent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"/><path d="M8 1.5V4M8 12v2.5M1.5 8H4M12 8h2.5M3 3l1.6 1.6M11.4 11.4L13 13M13 3l-1.6 1.6M4.6 11.4L3 13" stroke-linecap="round"/></svg></span>
+              <span class="pcard-eyebrow">Agent task</span>
+            </div>
+            <div class="pcard-head-row2" data-expand="pcard7b">
+              <span class="pcard-subtitle" title="Draft LinkedIn post from brief">Draft LinkedIn post from brief</span>
+            </div>
+            <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+          </div>
+          <div class="pcard-divider"></div>
+          <div class="pcard-desc-2line">Claude — Sonnet-class</div>
+          <div class="pcard-tags">
+            <span class="tag-pill tag-stage" style="color:var(--stage-build);background:var(--stage-build-bg)">Build</span>
+            <span class="tag-pill mono">On subscription</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">Agent — collapsed, short one-line description (no wrap needed, still allowed up to 2). Compare: "Agent task" reads as a quiet caption; "Draft LinkedIn post from brief" is what stands out.</div>
+    </div>
+
+    <div>
+      <div class="pcard" id="pcard7c">
+        <div class="pcard-collapsed">
+          <div class="pcard-head-wrap">
+            <div class="pcard-head-row1" data-expand="pcard7c">
+              <span class="pcard-icon-badge badge-trigger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2v6l4 2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6"/></svg></span>
+              <span class="pcard-eyebrow">Trigger</span>
+            </div>
+            <div class="pcard-head-row2" data-expand="pcard7c">
+              <span class="pcard-subtitle" title="Weekly content brief lands">Weekly content brief lands</span>
+            </div>
+            <button type="button" class="pcard-chevron" aria-label="Expand">▾</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">Trigger — no description, no tags (both first-class empty states); divider itself is also omitted since there's nothing under it</div>
+    </div>
+  </div>
+</div>
+
+<footer class="mock-foot">
+  This file is a design mockup only (<code>docs/design/ux/09-collapsed-node-cards-mockup.html</code>)
+  — it does not touch <code>index.html</code> or wire into the real app. The expand/collapse click
+  handlers below exist only to make the pill card demonstrable here; the real implementation is
+  the same module-level, non-persisted collapsed/expanded map described in the spec.
+</footer>
+
+<script>
+  document.querySelectorAll(".pcard-chevron[data-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var card = document.getElementById(btn.getAttribute("data-toggle"));
+      card.classList.toggle("is-expanded");
+    });
+  });
+  document.querySelectorAll(".pcard-collapsed-head[data-expand]").forEach(function(head){
+    head.addEventListener("click", function(){
+      var card = document.getElementById(head.getAttribute("data-expand"));
+      card.classList.add("is-expanded");
+    });
+  });
+  // Section 7's two-row header (pcard-head-row1 / pcard-head-row2) uses the same data-expand
+  // convention as section 4's single-row pcard-collapsed-head, just on two elements instead of
+  // one, since the click target is now split across two rows.
+  document.querySelectorAll(".pcard-head-row1[data-expand], .pcard-head-row2[data-expand]").forEach(function(row){
+    row.addEventListener("click", function(){
+      var card = document.getElementById(row.getAttribute("data-expand"));
+      card.classList.add("is-expanded");
+    });
+  });
+  // Row 5's illustration cards aren't wired to a shell with an expanded twin — their chevrons
+  // are static in this mockup (no expanded markup was written for them, to keep the file short);
+  // rows 4, 6 and 7 carry the real interactive behavior.
+</script>

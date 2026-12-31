@@ -1,0 +1,36 @@
+{
+  "id": "insight",
+  "name": "Insight",
+  "state": "built",
+  "sentence": "Shows how the work is going: numbers, trends, what each sprint delivered.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "kpis",
+      "name": "KPI dashboard",
+      "state": "v1"
+    },
+    {
+      "id": "report",
+      "name": "Weekly report",
+      "state": "v1",
+      "note": "moved here from the Alerts card (M-A)"
+    }
+  ],
+  "parts": [
+    "dashboard",
+    "report",
+    "evidence",
+    "miss-rate"
+  ],
+  "claims": [],
+  "sections": [
+    "Step 2.5's KPI dashboard (no G-step of its own)"
+  ],
+  "coming": [
+    "Sprint and cycle metrics",
+    "sprint demo page",
+    "evidence report",
+    "miss rate per gate"
+  ]
+}

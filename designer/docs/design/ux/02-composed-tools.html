@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  Visual sketch only — not code to lift verbatim. Approximates the real index.html tokens
+  (surface/border/accent/text-dim/type-agent) closely enough to judge the composed card's
+  layout inside the real 220px .stage-column width. DATA should build against the actual
+  CSS variables in index.html, not this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Composed tool card — sketch</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --surface:#fff; --surface-2:#f0efe9; --border:#ddd9cf;
+    --text:#1c1b18; --text-dim:#8a8577; --accent:#7c5cff; --accent-ink:#fff;
+    --type-agent:#7c5cff; --type-agent-bg:#efe9ff;
+  }
+  body{ font-family:"Instrument Sans", system-ui, sans-serif; background:var(--bg); color:var(--text); padding:32px; }
+  h1{ font-size:1rem; margin:0 0 4px; }
+  p.note{ color:var(--text-dim); font-size:.8rem; max-width:520px; margin:0 0 24px; }
+  .row{ display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+
+  /* --- palette card (left) --- */
+  .palette{ width:220px; }
+  .block-card{
+    display:flex; gap:10px; align-items:flex-start; background:var(--surface);
+    border:1px solid var(--border); border-radius:10px; padding:10px;
+  }
+  .block-icon{
+    flex:0 0 28px; width:28px; height:28px; border-radius:7px;
+    background:var(--type-agent-bg); color:var(--type-agent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .block-icon svg{ width:16px; height:16px; }
+  .block-title{ font-size:.85rem; font-weight:600; }
+  .block-tip{ font-size:.74rem; color:var(--text-dim); line-height:1.35; margin-top:2px; }
+
+  /* --- stage column (right) --- */
+  .stage-column{
+    flex:0 0 220px; background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:10px;
+  }
+  .stage-column-head{
+    font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    padding:2px 2px 9px; margin-bottom:8px; border-bottom:2px solid var(--accent);
+  }
+  .tool-card{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:8px;
+    padding:6px 7px; margin-bottom:6px;
+  }
+  .tool-card-top{ display:flex; align-items:center; gap:7px; }
+  .tool-card-icon{
+    flex:0 0 20px; width:20px; height:20px; border-radius:6px; background:var(--surface);
+    color:var(--type-agent); display:flex; align-items:center; justify-content:center;
+  }
+  .tool-card-icon svg{ width:12px; height:12px; }
+  .tool-card-label{ flex:1; min-width:0; font-size:.78rem; font-weight:600; }
+  .tool-card-del{
+    flex:0 0 auto; width:16px; height:16px; border:none; border-radius:4px;
+    background:transparent; color:var(--text-dim); cursor:pointer; font-size:.75rem; line-height:1;
+  }
+  .tool-pick-row{
+    display:flex; align-items:center; gap:5px; margin-top:6px;
+  }
+  .tool-pick-row select{
+    flex:1; min-width:0; font-size:.72rem; font-family:inherit; color:var(--text);
+    background:var(--surface); border:1px solid var(--border); border-radius:5px;
+    padding:2px 3px;
+  }
+  .tool-pick-sep{ color:var(--text-dim); font-size:.72rem; flex:0 0 auto; }
+
+  .alt-label{ font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:18px 0 6px; }
+</style>
+</head>
+<body>
+  <h1>Composed "Self-hosted LLM" card — sketch</h1>
+  <p class="note">Left: the single palette entry (replaces the six-card slice). Right: the card
+  once dropped on a stage, showing the two-select layout inside the real 220px column width.
+  Visual reference only — tokens approximated, not lifted from index.html.</p>
+
+  <div class="row">
+    <div class="palette">
+      <div class="block-card">
+        <span class="block-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="2.5" width="10" height="4.2" rx="1.1"/>
+            <rect x="3" y="9.3" width="10" height="4.2" rx="1.1"/>
+            <path d="M8 6.7v2.6"/>
+          </svg>
+        </span>
+        <span>
+          <div class="block-title">Self-hosted LLM</div>
+          <div class="block-tip">An open-weight model, run on your own infrastructure. Pick the model and the runtime.</div>
+        </span>
+      </div>
+    </div>
+
+    <div class="stage-column">
+      <div class="stage-column-head">Build</div>
+
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-card-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="2.5" width="10" height="4.2" rx="1.1"/>
+              <rect x="3" y="9.3" width="10" height="4.2" rx="1.1"/>
+              <path d="M8 6.7v2.6"/>
+            </svg>
+          </span>
+          <span class="tool-card-label">Llama · Ollama</span>
+          <button class="tool-card-del" aria-label="Remove tool">×</button>
+        </div>
+        <div class="tool-pick-row">
+          <select>
+            <option selected>Llama</option>
+            <option>Qwen</option>
+            <option>DeepSeek</option>
+          </select>
+          <span class="tool-pick-sep">·</span>
+          <select>
+            <option selected>Ollama</option>
+            <option>vLLM</option>
+            <option>Goose</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- an ordinary atomic tool card for size comparison -->
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-card-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/></svg>
+          </span>
+          <span class="tool-card-label">CI runner</span>
+          <button class="tool-card-del" aria-label="Remove tool">×</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alt-label">If side-by-side reads cramped in the browser — stack instead:</div>
+  <div class="stage-column" style="width:220px;">
+    <div class="tool-card">
+      <div class="tool-card-top">
+        <span class="tool-card-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="2.5" width="10" height="4.2" rx="1.1"/>
+            <rect x="3" y="9.3" width="10" height="4.2" rx="1.1"/>
+            <path d="M8 6.7v2.6"/>
+          </svg>
+        </span>
+        <span class="tool-card-label">Qwen · vLLM</span>
+        <button class="tool-card-del" aria-label="Remove tool">×</button>
+      </div>
+      <div class="tool-pick-row" style="flex-direction:column; align-items:stretch;">
+        <select style="margin-bottom:4px;">
+          <option>Llama</option>
+          <option selected>Qwen</option>
+          <option>DeepSeek</option>
+        </select>
+        <select>
+          <option>Ollama</option>
+          <option selected>vLLM</option>
+          <option>Goose</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

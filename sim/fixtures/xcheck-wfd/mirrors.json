@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "about": "X-check mirror for Workflow Designer's AGENTS.md against its index.html, frozen at b96bcb4 (docs/X-CHECK.md §8 step 2). Paths are relative to the scratch repo run.mjs builds.",
+  "mirrors": [
+    {
+      "id": "wfd-agents-vs-code",
+      "doc": [
+        "AGENTS.md"
+      ],
+      "mirrors": "the single-file app and the repo tree",
+      "truth": "code",
+      "kinds": [
+        "path",
+        "link",
+        "symbol"
+      ],
+      "code": [
+        "index.html"
+      ],
+      "history_headings": [],
+      "ignore": [
+        {
+          "symbol": "ensureXDemo()",
+          "why": "pattern placeholder, not a function"
+        }
+      ],
+      "owner": "queue",
+      "builtins": {
+        "why": "browser platform APIs: the code calls them, the repo never defines them",
+        "names": [
+          "createWritable",
+          "showOpenFilePicker",
+          "showSaveFilePicker",
+          "getFile",
+          "structuredClone",
+          "requestAnimationFrame"
+        ]
+      }
+    }
+  ]
+}

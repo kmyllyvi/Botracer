@@ -1,0 +1,10 @@
+{
+  "id": "upgrade-keeps-lessons",
+  "input": "bash sim/fixtures/upgrade-keeps-lessons/check.sh: upgrade a practice install with a few weeks of the owner's state (no model call)",
+  "expected": "upgrade-keeps-lessons: green (exit 0): lessons, agents block, cases, choices, row D decisions, ops.json and product files unchanged; STATUS.md rows kept plus one upgrade row; installedWith.installer set; check and tripwire green after",
+  "why": "S2-7 / docs/UPDATE-CHANNEL.md: an upgrade that loses what the owner made is worse than no upgrade. Red today: no upgrade step.",
+  "lastSeen": "2026-11-15: red (1): UPGRADE-STEP, no upgrade.mjs in plugin/v0/bin",
+  "replayCost": "$0 (no model call)",
+  "confirmedBy": "PM (delegated by Kimmo), checked by a separate agent that wrote 17 stub upgrades of its own (2026-11-15)",
+  "confirmedOn": "2026-11-15"
+}

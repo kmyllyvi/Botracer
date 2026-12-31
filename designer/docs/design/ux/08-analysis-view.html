@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis view — mockup (ux/08)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---- tokens copied verbatim from index.html, both themes ---- */
+  :root{
+    --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472;
+    --accent:#2F6A96; --accent-ink:#FFFFFF;
+    --good:#2F7350; --good-bg:#E4F2E9;
+    --bad:#B0463E; --bad-bg:#F6E6E4;
+    --type-agent:#6B46C7;    --type-agent-bg:#EFEAFC;
+    --type-tool:#0B6E77;     --type-tool-bg:#E2F4F5;
+    --type-gate:#9C5209;     --type-gate-bg:#FCEEDD;
+    --type-output:#A23E78;   --type-output-bg:#FBEAF1;
+    --type-augmented:#8A4B93; --type-augmented-bg:#F2EAF5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5;
+      --accent:#6CA6D9; --accent-ink:#0C1119;
+      --good:#5FB98A; --good-bg:#1B2A22;
+      --bad:#D97A72; --bad-bg:#2E1E1D;
+      --type-agent:#A98FE0;    --type-agent-bg:#241C36;
+      --type-tool:#4FC2C9;     --type-tool-bg:#16292A;
+      --type-gate:#E0A059;     --type-gate-bg:#2E2113;
+      --type-output:#E58AB5;   --type-output-bg:#2E1C26;
+      --type-augmented:#C79BD6; --type-augmented-bg:#2A1E30;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ font-size:17px; }
+  body{
+    margin:0; background:var(--surface-2); color:var(--text);
+    font-family:"Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size:14px; line-height:1.45;
+  }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+  a{ color:var(--accent); }
+
+  /* ---- mockup chrome (not part of the spec — orients the reader) ---- */
+  .mockup-banner{
+    background:var(--type-gate-bg); color:var(--type-gate); font-size:.78rem; line-height:1.5;
+    padding:10px 20px; border-bottom:1px solid var(--border);
+  }
+  .mockup-switcher{ display:flex; gap:8px; padding:10px 20px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .mockup-switcher button{
+    font-family:inherit; font-size:.78rem; font-weight:600; padding:7px 14px; border-radius:7px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text-dim); cursor:pointer;
+  }
+  .mockup-switcher button.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+  /* ---- topbar, reproduced from index.html so the view reads in context ---- */
+  .topbar{
+    display:flex; align-items:center; gap:14px; padding:10px 16px;
+    border-bottom:1px solid var(--border); background:var(--surface); flex-wrap:wrap;
+  }
+  .brand-name{ font-weight:700; }
+  .brand-sub{ font-size:.62rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; display:block; }
+  .divider-v{ width:1px; align-self:stretch; background:var(--border); }
+  .view-toggle{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .view-toggle button{
+    border:none; background:var(--surface-2); color:var(--text-dim); padding:9px 18px; font-size:.82rem;
+    font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .view-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+  select.pipeline-select, select.level-select{
+    border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+    border-radius:6px; padding:8px 9px; font-size:.8rem; font-family:inherit;
+  }
+  .icon-btn{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim);
+    border-radius:6px; padding:9px 14px; font-size:.8rem; font-weight:600; font-family:inherit; cursor:pointer;
+  }
+  .topbar-spacer{ flex:1; }
+  .total-chip{ display:flex; flex-direction:column; align-items:flex-end; padding:4px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; }
+  .total-chip .label{ font-size:.62rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; }
+  .total-chip .value{ font-weight:700; }
+
+  /* ---- analysis view ---- */
+  .analysis-view{ max-width:920px; margin:0 auto; padding:20px 20px 60px; }
+
+  .analysis-header{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-bottom:16px;
+  }
+  .analysis-purpose .field-label{ font-size:.63rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); }
+  .analysis-purpose p{ margin:3px 0 0; font-size:.86rem; }
+  .analysis-level-pill{
+    display:inline-block; margin-top:8px; font-size:.68rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.05em; padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--text-dim);
+  }
+  .analysis-level-pill[data-level="crawl"]{ background:var(--accent); color:var(--accent-ink); }
+  .analysis-money{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:1.5rem; font-weight:600;
+    letter-spacing:-.01em; margin:12px 0 4px; }
+  .analysis-money .pct{ font-size:.85rem; font-weight:500; color:var(--good); }
+  .analysis-stats{ display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 10px; }
+  .analysis-stat{
+    display:flex; flex-direction:column; gap:2px; padding:8px 12px; background:var(--surface-2);
+    border:1px solid var(--border); border-radius:8px; min-width:150px; flex:1 1 150px;
+  }
+  .analysis-stat .k{ font-size:.64rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+  .analysis-stat .k .hint{ display:block; text-transform:none; letter-spacing:0; font-size:.64rem; margin-top:1px; }
+  .analysis-stat .v{ font-size:1rem; font-weight:600; margin-top:2px; }
+  .analysis-stat .v .sub{ font-size:.7rem; font-weight:500; color:var(--text-dim); }
+  .analysis-stat-kept{ background:var(--type-gate-bg); border-color:transparent; }
+  .analysis-stat-kept .k, .analysis-stat-kept .v{ color:var(--type-gate); }
+  .analysis-seats-line{ font-size:.8rem; color:var(--text-dim); margin-top:6px; }
+
+  .analysis-gap-banner{
+    background:var(--type-gate-bg); color:var(--type-gate); border-radius:10px;
+    padding:12px 14px; margin-bottom:16px; font-size:.82rem; line-height:1.5;
+  }
+  .analysis-gap-banner strong{ color:inherit; }
+  .analysis-gap-banner p{ margin:0 0 6px; }
+  .analysis-gap-banner p:last-child{ margin-bottom:0; }
+
+  .analysis-ledger{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .ledger-head h3{ margin:0 0 6px; font-size:.95rem; }
+  .ledger-legend{ display:flex; flex-wrap:wrap; gap:16px; margin:8px 0 6px; }
+  .legend-item{ display:flex; flex-direction:column; gap:1px; max-width:210px; }
+  .legend-item .legend-label{ display:flex; align-items:center; gap:5px; font-size:.7rem; font-weight:700; }
+  .legend-swatch{ width:11px; height:11px; border-radius:3px; flex:0 0 auto; background:var(--cat-color); }
+  .legend-item[data-category="bottleneck"]{ --cat-color: var(--bad); }
+  .legend-item[data-category="automate"]{ --cat-color: var(--accent); }
+  .legend-item[data-category="good"]{ --cat-color: var(--good); }
+  .legend-item[data-category="unmeasured"] .legend-swatch{
+    background-image:repeating-linear-gradient(45deg, var(--border) 0 2px, transparent 2px 4px);
+    border:1px solid var(--border);
+  }
+  .legend-def{ font-size:.66rem; color:var(--text-dim); line-height:1.35; }
+  .ledger-bias-note{
+    font-size:.72rem; color:var(--text-dim); margin:6px 0 14px; padding:8px 10px;
+    background:var(--surface-2); border-radius:7px;
+  }
+
+  .ledger-axis{ position:relative; height:16px; margin:4px 0 10px; font-size:.66rem; color:var(--text-dim); }
+  .ledger-axis span{ position:absolute; transform:translateX(-50%); }
+  .ledger-axis span:first-child{ transform:none; }
+  .ledger-axis span:last-child{ transform:translateX(-100%); }
+
+  .ledger-row{ padding:10px 4px; border-bottom:1px solid var(--border); border-radius:6px; }
+  .ledger-row.clickable{ cursor:pointer; }
+  .ledger-row.clickable:hover, .ledger-row.clickable:focus-visible{ background:var(--surface-2); }
+  .ledger-row[data-category="bottleneck"]{ --cat-color: var(--bad); }
+  .ledger-row[data-category="automate"]{ --cat-color: var(--accent); }
+  .ledger-row[data-category="good"]{ --cat-color: var(--good); }
+  .ledger-row[data-category="unmeasured"]{ --cat-color: var(--text-dim); }
+  .ledger-row-top{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .ledger-row-title{ font-size:.82rem; font-weight:600; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ledger-row-tie{ font-size:.66rem; color:var(--text-dim); margin-top:1px; width:100%; }
+  .ledger-cat-pill{
+    font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+    padding:2px 7px; border-radius:999px; color:var(--cat-color);
+    background:color-mix(in srgb, var(--cat-color) 15%, var(--surface-2));
+    white-space:nowrap;
+  }
+  .ledger-human-badge{
+    font-size:.62rem; font-weight:700; padding:2px 7px; border-radius:999px;
+    background:var(--type-gate-bg); color:var(--type-gate); white-space:nowrap;
+  }
+  .ledger-bars{ margin-top:5px; }
+  .ledger-bar-row{ display:flex; align-items:center; gap:8px; height:13px; margin-top:4px; }
+  .ledger-bar-row-ghost .ledger-bar-lbl, .ledger-bar-row-ghost .ledger-bar-amt{ color:var(--cat-color); }
+  .ledger-bar-lbl{ flex:0 0 52px; font-size:.62rem; color:var(--text-dim); }
+  .ledger-bar-track{ flex:1; height:100%; background:var(--surface-2); border-radius:3px; position:relative; }
+  .ledger-bar{ position:absolute; left:0; top:0; height:100%; border-radius:3px; min-width:3px; }
+  .ledger-bar.hollow{ background:transparent; border:1.5px solid var(--cat-color); box-sizing:border-box; }
+  .ledger-bar.solid{ background:var(--cat-color); }
+  .ledger-bar.ghost{ background:transparent; border:1.5px dashed var(--cat-color); box-sizing:border-box; opacity:.85; }
+  .ledger-bar.unmeasured{
+    position:absolute; inset:0; border-radius:3px; border:1px solid var(--border);
+    background:repeating-linear-gradient(45deg, var(--border) 0 4px, transparent 4px 8px);
+  }
+  .ledger-bar-amt{ flex:0 0 64px; text-align:right; font-size:.7rem; color:var(--text-dim); }
+  .ledger-bar-none{ flex:1; font-size:.68rem; color:var(--text-dim); font-style:italic; }
+
+  .ledger-row-seats{ border-top:2px solid var(--border); border-bottom:none; margin-top:8px; padding-top:14px; }
+  .ledger-row-seats .ledger-row-title .sub{ font-weight:400; color:var(--text-dim); font-size:.72rem; }
+  .ledger-bar.seats{ background:var(--accent); }
+  .ledger-seats-note{ font-size:.72rem; color:var(--text-dim); margin-top:6px; }
+
+  .analysis-findings{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .analysis-findings h3{ margin:0 0 10px; font-size:.95rem; }
+  .finding-card{ padding:8px 0; border-bottom:1px solid var(--border); }
+  .finding-card:last-child{ border-bottom:none; }
+  .finding-card.flag-strong{ border-left:3px solid var(--type-gate); padding-left:9px; }
+  .finding-text{ margin:0; font-size:.84rem; line-height:1.5; }
+  .finding-node-link{
+    font: inherit; font-weight:700; color:inherit; background:none; border:none; padding:0; cursor:pointer;
+    text-decoration:underline dotted; text-underline-offset:2px;
+  }
+  .finding-reasoning{ font-size:.76rem; color:var(--text-dim); font-style:italic; margin:3px 0 0 2px; }
+  .findings-collapsed{ margin-top:6px; }
+  .findings-collapsed summary{ cursor:pointer; font-size:.8rem; font-weight:600; color:var(--text-dim); padding:6px 0; }
+  .findings-collapsed .finding-card{ padding-left:6px; }
+
+  .analysis-footer{
+    margin-top:6px; padding:14px 18px; border-top:1px solid var(--border);
+    font-size:.74rem; color:var(--text-dim); line-height:1.55; background:var(--surface); border-radius:0 0 12px 12px;
+  }
+  .analysis-footer p{ margin:0 0 8px; }
+  .analysis-footer p:last-child{ margin-bottom:0; }
+  .analysis-footer strong{ color:var(--text); }
+
+  /* ---- §8.4 inset: the mustStayHuman toggle on a node card (illustrative, not a full node) ---- */
+  .card-inset{ display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+  .mini-node{
+    width:236px; border:1px solid var(--border); border-radius:12px; background:var(--surface); overflow:hidden;
+  }
+  .mini-node-head{ display:flex; align-items:center; gap:8px; padding:9px 10px; border-bottom:1px solid var(--border); }
+  .mini-node-icon{ width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; }
+  .mini-node-icon.gate{ background:var(--type-gate-bg); color:var(--type-gate); }
+  .mini-node-icon.augmented{ background:linear-gradient(135deg, var(--type-agent-bg), var(--type-gate-bg)); color:var(--type-augmented); }
+  .mini-node-title{ font-size:.8rem; font-weight:600; }
+  .mini-node-body{ padding:9px 10px; display:flex; flex-direction:column; gap:8px; }
+  .must-human-toggle{
+    width:100%; border:1px dashed var(--border); background:transparent; color:var(--text-dim);
+    border-radius:7px; padding:8px 10px; font-size:.74rem; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .must-human-toggle[aria-pressed="true"]{
+    border-style:solid; border-color:var(--type-gate); background:var(--type-gate-bg); color:var(--type-gate);
+  }
+  .must-human-toggle[aria-pressed="true"]::before{ content:"✓ "; }
+  .node-tip-small{ font-size:.68rem; color:var(--text-dim); line-height:1.4; }
+
+  .spec-note{ font-size:.76rem; color:var(--text-dim); background:var(--surface-2); border-radius:8px; padding:10px 12px; margin-top:10px; }
+
+  [data-pipeline]{ display:none; }
+  [data-pipeline].active{ display:block; }
+</style>
+</head>
+<body>
+
+  <div class="mockup-banner">
+    Static mockup for <strong>docs/design/ux/08-analysis-view.md</strong> — not live, no
+    JavaScript engine behind these numbers. Data is hand-copied from
+    <strong>pipeline-analysis.md §9</strong> (LinkedIn with the review step marked per hal's
+    seed recommendation; SDLC unmarked). Purpose text and the "crawl" level pill are illustrative.
+  </div>
+
+  <div class="mockup-switcher">
+    <button type="button" class="active" data-show="linkedin">LinkedIn post pipeline (marked step)</button>
+    <button type="button" data-show="sdlc">SDLC dev workflow (no baseline)</button>
+  </div>
+
+  <header class="topbar">
+    <div>
+      <span class="brand-name">Gate &amp; Ledger</span>
+      <span class="brand-sub">workflow designer</span>
+    </div>
+    <div class="divider-v"></div>
+    <div class="view-toggle">
+      <button type="button">Workflow</button>
+      <button type="button">Tools</button>
+      <button type="button" class="active">Analysis</button>
+    </div>
+    <div class="divider-v"></div>
+    <select class="pipeline-select" id="pipelinePicker">
+      <option value="linkedin">LinkedIn post pipeline</option>
+      <option value="sdlc">SDLC dev workflow</option>
+    </select>
+    <select class="level-select"><option>level —</option><option>crawl</option><option>walk</option><option>run</option></select>
+    <div class="icon-btn" style="opacity:.5">Copy</div>
+    <div class="icon-btn" style="opacity:.5">Export</div>
+    <div class="topbar-spacer"></div>
+    <div class="total-chip"><span class="label">Est. cost</span><span class="value mono" id="topTotal">€3,040/mo</span></div>
+  </header>
+
+  <!-- ============================= LINKEDIN ============================= -->
+  <div data-pipeline="linkedin" class="active">
+  <section class="analysis-view">
+
+    <section class="analysis-header">
+      <div class="analysis-purpose">
+        <span class="field-label">Purpose &amp; context</span>
+        <p>Turn my week's work into a LinkedIn post — draft it, check it against my writing
+        style, and I give it a final human edit before it goes out. A few posts a week.</p>
+      </div>
+      <span class="analysis-level-pill" data-level="crawl">crawl</span>
+
+      <div class="analysis-money mono">€13,000 → €3,020 → €9,980/mo <span class="pct">(77% saved)</span></div>
+
+      <div class="analysis-stats">
+        <div class="analysis-stat">
+          <span class="k">Human touchpoints</span>
+          <span class="v mono">1 <span class="sub">(was 2)</span></span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Active human min/run <span class="hint">hands-on effort, not elapsed time</span></span>
+          <span class="v mono">26 → 6</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Handoffs / run <span class="hint">work changes hands — a different person or system takes over</span></span>
+          <span class="v mono">1</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Pickups / run <span class="hint">the run stops until a person notices it</span></span>
+          <span class="v mono">1</span>
+        </div>
+        <div class="analysis-stat analysis-stat-kept">
+          <span class="k">Kept human by decision <span class="hint">marked steps, out of all human steps</span></span>
+          <span class="v mono">1 of 1 <span class="sub">€3,000/mo</span></span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Per-minute price <span class="hint">what one more by-hand minute costs, pipeline-wide</span></span>
+          <span class="v mono">€500/mo</span>
+        </div>
+      </div>
+
+      <div class="analysis-seats-line">The Claude Pro seat costs €5/mo more than the API at 500 runs/mo — breakeven at 667 runs/mo.</div>
+    </section>
+
+    <!-- No data-gap banner: baseline is nonzero and no human step is Unmeasured on this pipeline. -->
+
+    <section class="analysis-ledger">
+      <div class="ledger-head"><h3>Step ledger</h3></div>
+      <div class="ledger-legend">
+        <div class="legend-item" data-category="bottleneck">
+          <span class="legend-label"><span class="legend-swatch"></span>Bottleneck</span>
+          <span class="legend-def">Where this design's cost concentrates (25% or more). Not a throughput measure: the document has no wait or queue times.</span>
+        </div>
+        <div class="legend-item" data-category="automate">
+          <span class="legend-label"><span class="legend-swatch"></span>Could automate further</span>
+          <span class="legend-def">Moving one step up the automation ladder would cut the design by 10% or more, before model cost.</span>
+        </div>
+        <div class="legend-item" data-category="good">
+          <span class="legend-label"><span class="legend-swatch"></span>Good</span>
+          <span class="legend-def">The numbers suggest no change. Not a quality verdict: the document has no error or quality data.</span>
+        </div>
+        <div class="legend-item" data-category="unmeasured">
+          <span class="legend-label"><span class="legend-swatch"></span>Unmeasured</span>
+          <span class="legend-def">A number this step's analysis depends on is missing.</span>
+        </div>
+      </div>
+      <p class="ledger-bias-note">These rules can only suggest automating more. Steps you mark
+      must stay human are left alone, and the unchecked-path flag points at agents nobody
+      checks. Whether any other step needs more human involvement depends on risk, which this
+      document doesn't record.</p>
+
+      <div class="ledger-axis">
+        <span>€0</span><span style="left:25%">€2,500</span><span style="left:50%">€5,000</span>
+        <span style="left:75%">€7,500</span><span>€10,000</span>
+      </div>
+
+      <div class="ledger-rows">
+        <div class="ledger-row clickable" data-category="good" tabindex="0" role="button"
+          title="Draft LinkedIn post — Good&#10;By hand today: €10,000/mo · This design: €0/mo (0% of design)&#10;A new-mode agent step: fully covered by the seat, nothing left by hand.">
+          <div class="ledger-row-top">
+            <span class="ledger-row-title">Draft LinkedIn post</span>
+            <span class="ledger-cat-pill">Good</span>
+          </div>
+          <div class="ledger-bars">
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">By hand</span>
+              <div class="ledger-bar-track"><div class="ledger-bar hollow" style="width:100%"></div></div>
+              <span class="ledger-bar-amt mono">€10,000</span>
+            </div>
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">Design</span>
+              <div class="ledger-bar-track"><div class="ledger-bar solid" style="width:0.3%"></div></div>
+              <span class="ledger-bar-amt mono">€0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ledger-row clickable" data-category="bottleneck" tabindex="0" role="button"
+          title="Kimmo reviews & edits — Bottleneck (marked must stay human)&#10;By hand today: €3,000/mo · This design: €3,000/mo (99% of design)&#10;Marked must stay human — the lever is fewer minutes per run or fewer runs, not removing the person&#10;Reasoning: none recorded">
+          <div class="ledger-row-top">
+            <span class="ledger-row-title">Kimmo reviews &amp; edits</span>
+            <span class="ledger-human-badge">✓ Must stay human</span>
+            <span class="ledger-cat-pill">Bottleneck</span>
+          </div>
+          <div class="ledger-bars">
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">By hand</span>
+              <div class="ledger-bar-track"><div class="ledger-bar hollow" style="width:30%"></div></div>
+              <span class="ledger-bar-amt mono">€3,000</span>
+            </div>
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">Design</span>
+              <div class="ledger-bar-track"><div class="ledger-bar solid" style="width:30%"></div></div>
+              <span class="ledger-bar-amt mono">€3,000</span>
+            </div>
+            <!-- no ghost row: marked, per §3.3/§3.6 -->
+          </div>
+        </div>
+
+        <div class="ledger-row clickable" data-category="good" tabindex="0" role="button"
+          title="Check writing-style skill — Good&#10;By hand today: €0/mo · This design: €0/mo&#10;New step, nothing by hand to save.&#10;Flags: dead end · shares rank with 'Kimmo reviews & edits'">
+          <div class="ledger-row-top">
+            <span class="ledger-row-title">Check writing-style skill</span>
+            <span class="ledger-cat-pill">Good</span>
+          </div>
+          <div class="ledger-row-tie">parallel with Kimmo reviews &amp; edits</div>
+          <div class="ledger-bars">
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">By hand</span>
+              <div class="ledger-bar-track"><div class="ledger-bar solid" style="width:0.3%"></div></div>
+              <span class="ledger-bar-amt mono">€0</span>
+            </div>
+            <div class="ledger-bar-row">
+              <span class="ledger-bar-lbl">Design</span>
+              <div class="ledger-bar-track"><div class="ledger-bar solid" style="width:0.3%"></div></div>
+              <span class="ledger-bar-amt mono">€0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ledger-row ledger-row-seats">
+        <div class="ledger-row-top">
+          <span class="ledger-row-title">Seats <span class="sub">(pipeline-level, not a step)</span></span>
+        </div>
+        <div class="ledger-bars">
+          <div class="ledger-bar-row">
+            <span class="ledger-bar-lbl">By hand</span>
+            <span class="ledger-bar-none">— not billed by hand</span>
+          </div>
+          <div class="ledger-bar-row">
+            <span class="ledger-bar-lbl">Design</span>
+            <div class="ledger-bar-track"><div class="ledger-bar solid seats" style="width:0.2%"></div></div>
+            <span class="ledger-bar-amt mono">€20</span>
+          </div>
+        </div>
+        <div class="ledger-seats-note">1% of this design · costs €5/mo more than the API at 500 runs/mo — breakeven at 667 runs/mo.</div>
+      </div>
+    </section>
+
+    <section class="analysis-findings">
+      <h3>Findings</h3>
+
+      <div class="finding-card" data-kind="bottleneck">
+        <p class="finding-text"><button class="finding-node-link">Kimmo reviews &amp; edits</button>
+        carries 99% of this design (€3,000 of €3,020/mo): 6 min by hand every run. It's marked
+        must stay human, so the levers are fewer minutes per run or fewer runs, not removing the
+        person.</p>
+      </div>
+
+      <div class="finding-card flag-strong" data-kind="no-reasoning-marked">
+        <p class="finding-text"><button class="finding-node-link">Kimmo reviews &amp; edits</button>
+        is marked must stay human, but no reasoning says why.</p>
+      </div>
+
+      <div class="finding-card" data-kind="seats">
+        <p class="finding-text">The Claude Pro seat costs €5/mo more than running
+        <button class="finding-node-link">Draft LinkedIn post</button> on the API at 500 runs/mo.
+        It pays off from 667 runs/mo.</p>
+      </div>
+
+      <div class="finding-card" data-kind="kept-human">
+        <p class="finding-text">1 of 1 human steps is marked must stay human (€3,000/mo of human
+        time kept by decision).</p>
+      </div>
+
+      <div class="finding-card" data-kind="dead-end">
+        <p class="finding-text">Nothing downstream receives
+        <button class="finding-node-link">Check writing-style skill</button>'s result.</p>
+      </div>
+
+      <div class="finding-card" data-kind="process">
+        <p class="finding-text">The run stops for a person once (Kimmo) and changes hands once
+        in 3 steps.</p>
+      </div>
+
+      <details class="findings-collapsed">
+        <summary>2 Good steps</summary>
+        <div class="finding-card" data-kind="good">
+          <p class="finding-text"><button class="finding-node-link">Draft LinkedIn post</button>
+          saves €10,000/mo (20 min by hand per run).</p>
+        </div>
+        <div class="finding-card" data-kind="good">
+          <p class="finding-text"><button class="finding-node-link">Check writing-style skill</button>
+          is a new step: nothing by hand to save; costs €0/mo.</p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="analysis-footer">
+      <p><strong>Bottleneck</strong> — a step carries at least 25% of the design's monthly cost.
+      <strong>Could automate further</strong> — the next rung on the automation ladder would cut
+      the design by at least 10%, before model cost. <strong>Unmeasured</strong> — a number the
+      step's analysis depends on is missing. <strong>Good</strong> — none of the above.</p>
+      <p><strong>Handoff</strong> — work moves from one person or system to a different one.
+      <strong>Pickup</strong> — the run stops and waits at a human step. Neither is a measured
+      duration; both are counted as structure.</p>
+      <p><strong>Must stay human</strong> — a marker you set on a step, recording that a named
+      person belongs there by decision. It changes no cost. It never exempts the step from
+      Bottleneck or Unmeasured — only from a "could automate further" suggestion.</p>
+      <p>Why these rules can only ever suggest automating more — see the note above the step
+      ledger, next to the category legend.</p>
+    </footer>
+
+    <div class="spec-note">
+      <strong>ux/08 §8.4 — the mustStayHuman control, illustrative</strong>: the toggle this
+      ledger's "Kimmo reviews &amp; edits" row reflects lives on the node card in Workflow view,
+      not on this page. Shown here on a gate card and an augmented card side by side, since
+      neither seed pipeline has an augmented node to demonstrate it on directly.
+      <div class="card-inset">
+        <div class="mini-node">
+          <div class="mini-node-head">
+            <span class="mini-node-icon gate">H</span>
+            <span class="mini-node-title">Kimmo reviews &amp; edits</span>
+          </div>
+          <div class="mini-node-body">
+            <button type="button" class="must-human-toggle" aria-pressed="true">Must stay human</button>
+            <div class="node-tip-small">Marks this step as kept human on purpose — the
+            automation ladder won't suggest moving it, and its reasoning shows on the Analysis
+            page.</div>
+          </div>
+        </div>
+        <div class="mini-node">
+          <div class="mini-node-head">
+            <span class="mini-node-icon augmented">A</span>
+            <span class="mini-node-title">Clinician edits AI summary</span>
+          </div>
+          <div class="mini-node-body">
+            <button type="button" class="must-human-toggle" aria-pressed="false">Must stay human</button>
+            <div class="node-tip-small">Marks this step as kept human on purpose — the ladder
+            won't suggest lowering the human share or moving it to a full agent.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  </div>
+
+  <!-- ============================= SDLC ============================= -->
+  <div data-pipeline="sdlc">
+  <section class="analysis-view">
+
+    <section class="analysis-header">
+      <div class="analysis-purpose">
+        <span class="field-label">Purpose &amp; context</span>
+        <p>Ship a change from an approved backlog item to production, with a peer review and a
+        release approval on the way.</p>
+      </div>
+      <span class="analysis-level-pill" data-level="">—</span>
+
+      <div class="analysis-money mono">€0 → €68/mo — no by-hand baseline, so savings can't be computed.</div>
+
+      <div class="analysis-stats">
+        <div class="analysis-stat">
+          <span class="k">Human touchpoints</span>
+          <span class="v mono">3 <span class="sub">(was 0)</span></span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Active human min/run <span class="hint">hands-on effort, not elapsed time</span></span>
+          <span class="v mono">0 → 0 <span class="sub">(unmeasured)</span></span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Handoffs / run <span class="hint">work changes hands — a different person or system takes over</span></span>
+          <span class="v mono">6</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Pickups / run <span class="hint">the run stops until a person notices it</span></span>
+          <span class="v mono">3</span>
+        </div>
+        <div class="analysis-stat analysis-stat-kept">
+          <span class="k">Kept human by decision <span class="hint">marked steps, out of all human steps</span></span>
+          <span class="v mono">0 of 3</span>
+        </div>
+        <div class="analysis-stat">
+          <span class="k">Per-minute price <span class="hint">what one more by-hand minute costs, pipeline-wide</span></span>
+          <span class="v mono">€2,000/mo</span>
+        </div>
+      </div>
+
+      <div class="analysis-seats-line">Seats save €60/mo vs the API — breakeven at 1,000 runs/mo, you're at 2,000.</div>
+    </section>
+
+    <div class="analysis-gap-banner">
+      <p><strong>No by-hand baseline.</strong> No step has by-hand minutes, so there's no manual
+      baseline: savings, levers and "was N" can't be computed. The €68/mo design below prices no
+      human time.</p>
+    </div>
+
+    <section class="analysis-ledger">
+      <div class="ledger-head"><h3>Step ledger</h3></div>
+      <div class="ledger-legend">
+        <div class="legend-item" data-category="bottleneck">
+          <span class="legend-label"><span class="legend-swatch"></span>Bottleneck</span>
+          <span class="legend-def">Where this design's cost concentrates (25% or more). Not a throughput measure: the document has no wait or queue times.</span>
+        </div>
+        <div class="legend-item" data-category="automate">
+          <span class="legend-label"><span class="legend-swatch"></span>Could automate further</span>
+          <span class="legend-def">Moving one step up the automation ladder would cut the design by 10% or more, before model cost.</span>
+        </div>
+        <div class="legend-item" data-category="good">
+          <span class="legend-label"><span class="legend-swatch"></span>Good</span>
+          <span class="legend-def">The numbers suggest no change. Not a quality verdict: the document has no error or quality data.</span>
+        </div>
+        <div class="legend-item" data-category="unmeasured">
+          <span class="legend-label"><span class="legend-swatch"></span>Unmeasured</span>
+          <span class="legend-def">A number this step's analysis depends on is missing.</span>
+        </div>
+      </div>
+      <p class="ledger-bias-note">These rules can only suggest automating more. Steps you mark
+      must stay human are left alone, and the unchecked-path flag points at agents nobody
+      checks. Whether any other step needs more human involvement depends on risk, which this
+      document doesn't record.</p>
+
+      <div class="ledger-axis">
+        <span>€0</span><span style="left:25%">€15</span><span style="left:50%">€30</span>
+        <span style="left:75%">€45</span><span>€60</span>
+      </div>
+
+      <div class="ledger-rows" id="sdlcRows">
+        <!-- 9 unmeasured rows, generated below for brevity/consistency -->
+      </div>
+
+      <div class="ledger-row ledger-row-seats">
+        <div class="ledger-row-top">
+          <span class="ledger-row-title">Seats <span class="sub">(pipeline-level, not a step)</span></span>
+        </div>
+        <div class="ledger-bars">
+          <div class="ledger-bar-row">
+            <span class="ledger-bar-lbl">By hand</span>
+            <span class="ledger-bar-none">— not billed by hand</span>
+          </div>
+          <div class="ledger-bar-row">
+            <span class="ledger-bar-lbl">Design</span>
+            <div class="ledger-bar-track"><div class="ledger-bar solid seats" style="width:100%"></div></div>
+            <span class="ledger-bar-amt mono">€60</span>
+          </div>
+        </div>
+        <div class="ledger-seats-note">88% of a design that prices no time for 3 human steps ·
+        saves €60/mo vs the API — breakeven at 1,000 runs/mo, you're at 2,000.</div>
+      </div>
+    </section>
+
+    <section class="analysis-findings">
+      <h3>Findings</h3>
+
+      <div class="finding-card" data-kind="no-baseline">
+        <p class="finding-text">No step has by-hand minutes, so there's no manual baseline:
+        savings, levers and "was N" can't be computed. The €68/mo design prices no human time.</p>
+      </div>
+
+      <div class="finding-card" data-kind="unmeasured-group">
+        <p class="finding-text"><button class="finding-node-link">PO approves backlog entry</button>,
+        <button class="finding-node-link">Engineer reviews &amp; merges</button> and
+        <button class="finding-node-link">Release approval</button> are priced at €0: a person
+        acts at each one every run, but no minutes are entered. Each minute on any of them adds
+        €2,000/mo.</p>
+      </div>
+
+      <div class="finding-card" data-kind="seats">
+        <p class="finding-text">Seats are 88% of a design that prices no time for 3 human steps
+        (€60 of €68), which makes them a bottleneck in cost terms only. They save €60/mo against
+        the API; breakeven 1,000 runs/mo, you're at 2,000.</p>
+      </div>
+
+      <div class="finding-card" data-kind="process">
+        <p class="finding-text">The run stops for a person 3 times (Product Owner, Eng on
+        rotation, Release manager) and changes hands 6 times in 9 steps. None of the 3 human
+        steps is marked must stay human.</p>
+      </div>
+
+      <div class="finding-card" data-kind="structure">
+        <p class="finding-text">Nothing marks what this process hands off, or to whom. Nothing
+        downstream receives <button class="finding-node-link">Monitor &amp; triage prod signals</button>'s
+        result.</p>
+      </div>
+
+      <!-- No collapsed "Good" disclosure: every step here is Unmeasured. -->
+    </section>
+
+    <footer class="analysis-footer">
+      <p><strong>Bottleneck</strong> — a step carries at least 25% of the design's monthly cost.
+      <strong>Could automate further</strong> — the next rung on the automation ladder would cut
+      the design by at least 10%, before model cost. <strong>Unmeasured</strong> — a number the
+      step's analysis depends on is missing. <strong>Good</strong> — none of the above.</p>
+      <p><strong>Handoff</strong> — work moves from one person or system to a different one.
+      <strong>Pickup</strong> — the run stops and waits at a human step. Neither is a measured
+      duration; both are counted as structure.</p>
+      <p><strong>Must stay human</strong> — a marker you set on a step, recording that a named
+      person belongs there by decision. It changes no cost. It never exempts the step from
+      Bottleneck or Unmeasured — only from a "could automate further" suggestion.</p>
+      <p>Why these rules can only ever suggest automating more — see the note above the step
+      ledger, next to the category legend.</p>
+    </footer>
+
+  </section>
+  </div>
+
+<script>
+  // ---- mockup-only wiring: switch between the two example pipelines, and generate the
+  // nine repetitive SDLC Unmeasured rows from a small table instead of hand-writing each one.
+  (function(){
+    var switcher = document.querySelectorAll(".mockup-switcher button");
+    var picker = document.getElementById("pipelinePicker");
+    function show(id){
+      document.querySelectorAll("[data-pipeline]").forEach(function(el){
+        el.classList.toggle("active", el.dataset.pipeline === id);
+      });
+      switcher.forEach(function(b){ b.classList.toggle("active", b.dataset.show === id); });
+      picker.value = id;
+    }
+    switcher.forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.show); }); });
+    picker.addEventListener("change", function(){ show(picker.value); });
+
+    var sdlcSteps = [
+      { title:"Draft backlog item", flags:"" },
+      { title:"PO approves backlog entry", flags:"waits for a person" },
+      { title:"Implement change", flags:"" },
+      { title:"CI &amp; static verification", flags:"" },
+      { title:"Engineer reviews &amp; merges", flags:"waits for a person" },
+      { title:"Deploy to dev/staging", flags:"" },
+      { title:"Release approval", flags:"waits for a person" },
+      { title:"Deploy to prod", flags:"" },
+      { title:"Monitor &amp; triage prod signals", design:8, pct:13.3, flags:"dead end" }
+    ];
+    var rows = document.getElementById("sdlcRows");
+    rows.innerHTML = sdlcSteps.map(function(s){
+      var designPct = s.pct || 0.5;
+      var designAmt = s.design != null ? s.design : 0;
+      var flagsLine = s.flags ? ("Flags: " + s.flags) : "no flags";
+      return (
+        '<div class="ledger-row clickable" data-category="unmeasured" tabindex="0" role="button" ' +
+        'title="' + s.title.replace(/&amp;/g, "&") + ' — Unmeasured\n' +
+        'No by-hand minutes are entered anywhere in this pipeline.\n' +
+        'This design: €' + designAmt + '/mo\n' + flagsLine + '">' +
+          '<div class="ledger-row-top">' +
+            '<span class="ledger-row-title">' + s.title + '</span>' +
+            '<span class="ledger-cat-pill">Unmeasured</span>' +
+          '</div>' +
+          '<div class="ledger-bars">' +
+            '<div class="ledger-bar-row"><span class="ledger-bar-lbl">By hand</span>' +
+              '<div class="ledger-bar-track"><div class="ledger-bar unmeasured"></div></div>' +
+              '<span class="ledger-bar-amt">no data</span></div>' +
+            '<div class="ledger-bar-row"><span class="ledger-bar-lbl">Design</span>' +
+              '<div class="ledger-bar-track"><div class="ledger-bar solid" style="width:' + designPct + '%"></div></div>' +
+              '<span class="ledger-bar-amt mono">€' + designAmt + '</span></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  })();
+</script>
+
+</body>
+</html>

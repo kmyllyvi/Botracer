@@ -1,0 +1,92 @@
+{
+  "id": "qa",
+  "name": "QA",
+  "state": "built",
+  "sentence": "Tries to break the product from outside, without reading the code.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12); widened 2026-11-23 from the verification-fleet intake (docs/HARNESS-INTAKE.md #27, Q47)",
+  "cards": [
+    {
+      "id": "blackbox",
+      "name": "Black-box tester",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "BUILD → RUN",
+      "sentence": "Writes the acceptance checks from the goal before the build, then tries the product from outside. Never sees the code.",
+      "rule": "never sees the code",
+      "needs": [
+        "intent"
+      ]
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke gate",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "A short set of checks that must pass before a release. Everything else warns."
+    },
+    {
+      "id": "flows",
+      "name": "Scripted flows",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "Fixed click-through tests of the main screens, web and mobile."
+    },
+    {
+      "id": "explorer",
+      "name": "Nightly explorer",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "RUN",
+      "sentence": "Each night, checks that yesterday's fixes really hold, and files what doesn't.",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "testtriage",
+      "name": "Test-failure triage",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "RUN → INTENT",
+      "sentence": "Every red test becomes a bug item or a test fix.",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "watchdog",
+      "name": "Watchdog",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "Catches a helper that goes quiet or claims something false.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "toolids",
+      "name": "AI record access",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "When your product's AI can look up or change records, naming a record isn't permission to touch it. Every record id the AI can name is listed with why it is safe, and a new one, or one whose check is gone, stops the change."
+    }
+  ],
+  "parts": [
+    "blackbox",
+    "smoke",
+    "flows",
+    "explorer",
+    "testtriage",
+    "watchdog",
+    "coldreader",
+    "escaped"
+  ],
+  "claims": [
+    "G13"
+  ],
+  "coming": []
+}

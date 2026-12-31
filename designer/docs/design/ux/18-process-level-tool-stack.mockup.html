@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tools view mockup — ux/18 — Workflow Designer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  MOCKUP, not app code. docs/design/ux/18-process-level-tool-stack.mockup.html
+  Static preview of the process-level Tools view redesign (ux/18). Opens from file://, no build,
+  no dependency on index.html at runtime — CSS tokens/classes and the TOOL_ICONS SVGs below are
+  COPIED from index.html (checked 2026-09-25) so this looks like the real app, not a new skin.
+
+  Updated 2026-09-25 after Kimmo's mockup review:
+    1. One card per (tool, column) confirmed as shipped — no change needed, kept as-is.
+    2. ticket-board is now modeled as toolKind "linear" (data is retyping the seed + the three
+       pipelines JSONs to match) — this mockup's Build-column ticket-board card is now
+       "Linear" with the Linear icon, not a "custom" card labelled by the step's own title.
+    3. The "Group:" line is shortened to "Process: Scrum SDLC · 3 designs" — the level badges
+       and filter chips already say which levels exist, so naming and level-pilling all three
+       documents again on that line was redundant.
+    4. The third column is "Run" again, not "Ship" — reverting the first pass's rename. The
+       resulting collision with the level-filter chip's own "Run" label is left as-is; ux/18 §6
+       records this as a known, accepted overlap Kimmo will address later, not fixed here.
+
+  ============================================================================================
+  DERIVATION — every card, column and badge below, worked out by hand from the three real
+  documents in pipelines/ that share "process": "Scrum SDLC" — AS THEY WILL
+  READ once data's ticket-board -> toolKind "linear" retype lands (see note 2 above):
+    - 02-scrum-sdlc-baseline.json   level: baseline   5 tool nodes,  0 agent/augmented nodes
+    - 04-scrum-sdlc-crawl.json      level: crawl       5 tool nodes, 7 agent nodes
+    - 05-scrum-sdlc-walk.json       level: walk        5 tool nodes, 9 agent nodes
+  Total tool/agent nodes across the group: 5 + 12 + 14 = 31. Every one of the 31 is accounted
+  for in the CARDS table in the <script> below — nothing is invented, nothing is dropped.
+
+  Column fold (ux/18 §2): plan -> Intent · build+test -> Build · deploy+operate -> Run.
+  Product identity (ux/18 §5): tool nodes read config.toolKind directly; agent/augmented nodes
+  read config.model through MODEL_PRODUCT (Claude Sonnet-class AND Opus-class both -> "claude" —
+  this is the merge that makes the crawl/walk coding-agent steps show up as one Claude card).
+
+  Per-node derivation (id : type : stage -> column : toolKind or model -> product):
+    BASELINE (02) —
+      ticket-board   : tool  : build  -> Build : toolKind "linear"     -> linear  (was "custom")
+      ci             : tool  : test   -> Build : toolKind "ci"          -> ci
+      staging-deploy : tool  : test   -> Build : toolKind "ci"          -> ci   (merges with ci)
+      prod-deploy    : tool  : deploy -> Run   : toolKind "ci"          -> ci   (own card: Run column)
+      alerting       : tool  : operate-> Run   : toolKind "sentry"      -> sentry
+    CRAWL (04) —
+      story-write    : agent : plan   -> Intent: model "Claude — Sonnet-class" -> claude
+      ticket-board   : tool  : build  -> Build : toolKind "linear"     -> linear
+      implement      : agent : build  -> Build : model "Claude — Opus-class"   -> claude
+      pr-prereview   : agent : build  -> Build : model "Claude — Sonnet-class" -> claude
+      ci             : tool  : test   -> Build : toolKind "ci"          -> ci
+      staging-deploy : tool  : test   -> Build : toolKind "ci"          -> ci
+      qa-test        : agent : test   -> Build : model "Claude — Sonnet-class" -> claude
+      regression     : agent : test   -> Build : model "Claude — Sonnet-class" -> claude
+      release-brief  : agent : deploy -> Run   : model "Claude — Sonnet-class" -> claude
+      prod-deploy    : tool  : deploy -> Run   : toolKind "ci"          -> ci
+      alerting       : tool  : operate-> Run   : toolKind "sentry"      -> sentry
+      support        : agent : operate-> Run   : model "Claude — Sonnet-class" -> claude
+    WALK (05) —
+      story-write    : agent : plan   -> Intent: model "Claude — Sonnet-class" -> claude
+      ticket-board   : tool  : build  -> Build : toolKind "linear"     -> linear
+      standup-digest : agent : build  -> Build : model "Claude — Sonnet-class" -> claude
+      implement      : agent : build  -> Build : model "Claude — Opus-class"   -> claude
+      pr-prereview   : agent : build  -> Build : model "Claude — Sonnet-class" -> claude
+      ci             : tool  : test   -> Build : toolKind "ci"          -> ci
+      staging-deploy : tool  : test   -> Build : toolKind "ci"          -> ci
+      qa-test        : agent : test   -> Build : model "Claude — Sonnet-class" -> claude
+      regression     : agent : test   -> Build : model "Claude — Sonnet-class" -> claude
+      release-brief  : agent : deploy -> Run   : model "Claude — Sonnet-class" -> claude
+      prod-deploy    : tool  : deploy -> Run   : toolKind "ci"          -> ci
+      alerting       : tool  : operate-> Run   : toolKind "sentry"      -> sentry
+      support        : agent : operate-> Run   : model "Claude — Sonnet-class" -> claude
+      retro-data     : agent : operate-> Run   : model "Claude — Sonnet-class" -> claude
+
+  Resulting cards (identity @ column), with badges (distinct levels present):
+    INTENT: Claude                         — Crawl · Walk        (2 steps)
+    BUILD:  Linear                         — Baseline · Crawl · Walk (3 steps)
+            CI runner (ci)                 — Baseline · Crawl · Walk (6 steps)
+            Claude                         — Crawl · Walk        (9 steps)
+    RUN:    CI runner (ci)                 — Baseline · Crawl · Walk (3 steps)
+            Sentry                         — Baseline · Crawl · Walk (3 steps)
+            Claude                         — Crawl · Walk        (5 steps)
+  2 + 3 + 6 + 9 + 3 + 3 + 5 = 31. Matches the node count above exactly.
+
+  States NOT shown, because the real data doesn't produce them (ux/18 §7.3/§7.4 — "don't invent"):
+    - "Not yet placed in a stage" region: every node in all three documents carries a
+      config.stage, so this region is empty and is omitted rather than rendered empty.
+    - "N tool steps name no tool yet" line: every tool node carries a toolKind (including
+      ticket-board, now "linear") and every agent/augmented node's model maps cleanly through
+      MODEL_PRODUCT (no "Small/fast model" or self-hosted step appears anywhere in this group).
+      Count is 0, so the line is omitted.
+    - No pipeline in this group is at level "run" yet, so the [Run] filter chip, while present
+      and functional, empties the whole board when selected alone — see the note that appears
+      under the filter row in that state. This is also the collision named in ux/18 §6: the
+      chip and the "Run" column header use the same word for two different things, left as-is.
+  ============================================================================================
+-->
+<style>
+  /* ---- Tokens copied verbatim from index.html :root (checked 2026-09-25, light theme only —
+     this mockup does not implement the dark-theme variant, since the point is the layout). ---- */
+  :root{
+    --surface:#FFFFFF;
+    --surface-2:#E8EBF0;
+    --border:#D6DBE3;
+    --text:#1B1F27;
+    --text-dim:#5B6472;
+    --accent:#2F6A96;
+    --accent-ink:#FFFFFF;
+    --good:#2F7350;
+    --good-bg:#E4F2E9;
+    --bad:#B0463E;
+    --bad-bg:#F6E6E4;
+    --stage-plan:#3E5C9A;    --stage-plan-bg:#E7EBF6;
+    --stage-build:#748A2F;   --stage-build-bg:#EFF2E1;
+    --stage-test:#A98A1F;    --stage-test-bg:#F7F0DA;
+    --stage-deploy:#1E7FA8;  --stage-deploy-bg:#DFF0F6;
+    --stage-operate:#6A5B8C; --stage-operate-bg:#EDE9F5;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; color:var(--text); background:var(--surface-2);
+    font-family:"Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+
+  /* ---- Mockup-only banner. Not part of the design; just marks the page. ---- */
+  .mockup-banner{
+    background:#3E2C00; color:#F6D989; font-size:.78rem; padding:8px 16px; text-align:center;
+    font-weight:600; letter-spacing:.01em;
+  }
+  .mockup-banner a{ color:#F6D989; text-decoration:underline; }
+
+  /* ---- Topbar, copied from index.html's .topbar / .brand / .mode-toggle.view-toggle. ---- */
+  .topbar{
+    display:flex; align-items:center; gap:14px; padding:10px 20px;
+    background:var(--surface); border-bottom:1px solid var(--border);
+  }
+  .brand{ display:flex; flex-direction:column; line-height:1.1; margin-right:2px; }
+  .brand-name{ font-weight:700; font-size:1.05rem; letter-spacing:-0.01em; white-space:nowrap; }
+  .brand-sub{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; }
+  .divider-v{ width:1px; align-self:stretch; margin:4px 0; background:var(--border); }
+  .mode-toggle{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .mode-toggle button{
+    flex:1; border:none; background:var(--surface-2); color:var(--text-dim); padding:9px 18px;
+    font-size:.82rem; min-height:34px; cursor:pointer; font:inherit;
+  }
+  .mode-toggle button:not(.active):hover{ background:var(--border); color:var(--text); }
+  .mode-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+  .topbar-spacer{ flex:1; }
+  .topbar-process-note{ font-size:.76rem; color:var(--text-dim); }
+
+  /* ---- Board chrome, copied from index.html's .board-intro / .board-lanes / .board-lane /
+     .board-card family, widened from 5 columns to 3 and given a filter row. ---- */
+  .board-wrap{ max-width:1040px; margin:0 auto; padding:20px 24px 60px; }
+  .board-intro h2{ margin:0 0 4px; font-size:1.15rem; }
+  .board-intro-sub{ margin:0 0 4px; font-size:.8rem; color:var(--text-dim); }
+  .board-group-note{ font-size:.78rem; color:var(--text-dim); margin:0 0 16px; }
+  .board-group-note strong{ color:var(--text); }
+
+  .level-filter{ display:flex; gap:6px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+  .level-filter-label{ font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; color:var(--text-dim); margin-right:4px; }
+  .level-chip{
+    border:1px solid var(--border); background:var(--surface); color:var(--text-dim);
+    border-radius:999px; padding:5px 13px; font-size:.78rem; font-weight:600; cursor:pointer;
+    font:inherit;
+  }
+  .level-chip:hover{ border-color:var(--accent); color:var(--text); }
+  .level-chip.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+  .board-filter-empty-note{
+    font-size:.78rem; color:var(--text-dim); font-style:italic; margin:-4px 0 16px;
+  }
+
+  .board-unidentified-note-text{ font-size:.72rem; color:var(--text-dim); line-height:1.5; margin:0 0 14px; }
+
+  .board-lanes{ display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; align-items:start; }
+  .board-lane{ padding:0 4px 16px; }
+  .board-lane-head{
+    font-size:.72rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase;
+    padding:6px 2px 8px; border-bottom:2px solid var(--stage-color); margin-bottom:10px;
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  }
+  .board-lane-head .fold-note{ font-size:.62rem; text-transform:none; letter-spacing:0; font-weight:400; color:var(--text-dim); }
+  .board-lane[data-col="intent"]{ --stage-color:var(--stage-plan); }
+  .board-lane[data-col="build"]{ --stage-color:var(--stage-build); }
+  .board-lane[data-col="run"]{ --stage-color:var(--stage-deploy); }
+  .board-lane-empty{ font-size:.76rem; color:var(--text-dim); font-style:italic; padding:2px 2px 8px; }
+
+  .board-card{
+    border:1px solid var(--border); border-radius:8px; background:var(--surface); margin-bottom:10px;
+  }
+  .board-card-head{
+    width:100%; display:flex; align-items:center; gap:8px; padding:9px 10px;
+    background:none; border:none; cursor:pointer; text-align:left; font:inherit; color:var(--text);
+  }
+  .board-card-icon{ width:16px; height:16px; color:var(--text-dim); flex:none; }
+  .board-card-icon svg{ width:16px; height:16px; }
+  .board-card-copy{ display:flex; flex-direction:column; min-width:0; flex:1; }
+  .board-card-label{ font-weight:600; font-size:.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .board-card-badges{ margin-top:2px; }
+  .board-card-count{ font-size:.72rem; color:var(--text-dim); flex:none; }
+  .board-card-caret{ color:var(--text-dim); transition:transform .15s; flex:none; }
+  .board-card-head[aria-expanded="true"] .board-card-caret{ transform:rotate(180deg); }
+  .board-card-steps{ padding:0 10px 10px 34px; display:flex; flex-direction:column; gap:2px; }
+  .board-card-steps[hidden]{ display:none; }
+  .board-card-step{
+    display:block; width:100%; background:none; border:none; text-align:left; font-size:.76rem;
+    color:var(--text-dim); padding:4px 4px; cursor:not-allowed; border-radius:4px; font:inherit;
+  }
+  .board-card-step .pipe{ color:var(--text-dim); font-weight:600; }
+  .board-card-step .steptype{ font-size:.68rem; color:var(--text-dim); font-style:italic; }
+
+  /* .analysis-level-pill, copied verbatim from index.html. */
+  .analysis-level-pill{
+    display:inline-block; margin-top:0; font-size:.62rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.05em; padding:2px 7px; border-radius:999px; background:var(--surface-2); color:var(--text-dim);
+    margin-right:3px;
+  }
+  .analysis-level-pill[data-level="crawl"],
+  .analysis-level-pill[data-level="walk"],
+  .analysis-level-pill[data-level="run"]{ background:var(--accent); color:var(--accent-ink); }
+
+  .jump-disabled-note{
+    font-size:.72rem; color:var(--text-dim); font-style:italic; margin:4px 0 0 34px;
+  }
+
+  /* ---- "How this was built" footer, plain disclosure, not app chrome. ---- */
+  details.derivation{
+    margin-top:32px; border:1px solid var(--border); border-radius:10px; padding:14px 18px;
+    background:var(--surface);
+  }
+  details.derivation summary{ cursor:pointer; font-weight:600; font-size:.86rem; }
+  details.derivation table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:.78rem; }
+  details.derivation th, details.derivation td{
+    border-bottom:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:top;
+  }
+  details.derivation th{ color:var(--text-dim); font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; }
+  details.derivation .not-applicable{ color:var(--text-dim); font-style:italic; }
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">
+  MOCKUP — design preview for docs/design/ux/18-process-level-tool-stack.md, not the real app.
+  Cards, columns and badges are derived by hand from the real Scrum SDLC pipeline documents
+  (see the HTML comment at the top of this file, or "How this mockup was built" below). No cost
+  figures anywhere. Level filter chips are live; nothing else on this page writes or persists.
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">Gate &amp; Ledger</span>
+    <span class="brand-sub">workflow designer</span>
+  </div>
+  <div class="divider-v"></div>
+  <div class="mode-toggle view-toggle">
+    <button type="button">Workflow</button>
+    <button type="button" class="active">Tools</button>
+    <button type="button">Analysis</button>
+    <button type="button">Compare</button>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-process-note">Process: <strong>Scrum SDLC</strong> · 3 designs</div>
+</header>
+
+<main class="board-wrap">
+  <div class="board-intro">
+    <h2>Tool stack</h2>
+    <p class="board-intro-sub">What this <em>process</em> names as running it, across every design of it — generated from every document in the group, not a separate list to keep up to date.</p>
+    <p class="board-group-note">Process: <strong>Scrum SDLC</strong> · 3 designs</p>
+  </div>
+
+  <div class="level-filter" id="levelFilter">
+    <span class="level-filter-label">Level</span>
+    <button type="button" class="level-chip active" data-level="all">All</button>
+    <button type="button" class="level-chip" data-level="baseline">Baseline</button>
+    <button type="button" class="level-chip" data-level="crawl">Crawl</button>
+    <button type="button" class="level-chip" data-level="walk">Walk</button>
+    <button type="button" class="level-chip" data-level="run">Run</button>
+  </div>
+  <p class="board-filter-empty-note" id="filterEmptyNote" hidden></p>
+
+  <!-- No "N tool steps name no tool yet" line: count is 0 on this data (every step identified). -->
+
+  <div class="board-lanes" id="boardLanes">
+    <div class="board-lane" data-col="intent">
+      <div class="board-lane-head"><span>Intent</span><span class="fold-note">plan</span></div>
+      <div class="board-lane-cards" data-col="intent"></div>
+    </div>
+    <div class="board-lane" data-col="build">
+      <div class="board-lane-head"><span>Build</span><span class="fold-note">build + test</span></div>
+      <div class="board-lane-cards" data-col="build"></div>
+    </div>
+    <div class="board-lane" data-col="run">
+      <div class="board-lane-head"><span>Run</span><span class="fold-note">deploy + operate</span></div>
+      <div class="board-lane-cards" data-col="run"></div>
+    </div>
+  </div>
+
+  <!-- No "Not yet placed in a stage" region: every node in this group carries a config.stage. -->
+
+  <details class="derivation">
+    <summary>How this mockup was built (the same table as the HTML comment at the top of this file)</summary>
+    <p style="font-size:.78rem;color:var(--text-dim);margin-top:10px;">
+      Every card below is derived from three real documents: <code>02-scrum-sdlc-baseline.json</code>
+      (level baseline, 5 tool nodes, 0 agent/augmented nodes), <code>04-scrum-sdlc-crawl.json</code>
+      (level crawl, 5 tool nodes, 7 agent nodes) and <code>05-scrum-sdlc-walk.json</code> (level walk,
+      5 tool nodes, 9 agent nodes) — 31 tool/agent nodes total, all 31 accounted for below. Shown as
+      they will read once <code>data</code> retypes <code>ticket-board</code> to
+      <code>toolKind: "linear"</code> in all three documents (ux/18 §5.7).
+    </p>
+    <table>
+      <thead><tr><th>Card</th><th>Column</th><th>Levels (badge)</th><th>Steps</th></tr></thead>
+      <tbody>
+        <tr><td>Claude</td><td>Intent</td><td>Crawl · Walk</td><td>2 (story-write in crawl and walk)</td></tr>
+        <tr><td>Linear</td><td>Build</td><td>Baseline · Crawl · Walk</td><td>3 (ticket-board in all three)</td></tr>
+        <tr><td>CI runner</td><td>Build</td><td>Baseline · Crawl · Walk</td><td>6 (ci + staging-deploy, all three)</td></tr>
+        <tr><td>Claude</td><td>Build</td><td>Crawl · Walk</td><td>9 (implement, pr-prereview, qa-test, regression in both; standup-digest in walk only)</td></tr>
+        <tr><td>CI runner</td><td>Run</td><td>Baseline · Crawl · Walk</td><td>3 (prod-deploy, all three)</td></tr>
+        <tr><td>Sentry</td><td>Run</td><td>Baseline · Crawl · Walk</td><td>3 (alerting, all three)</td></tr>
+        <tr><td>Claude</td><td>Run</td><td>Crawl · Walk</td><td>5 (release-brief, support in both; retro-data in walk only)</td></tr>
+        <tr class="not-applicable"><td colspan="4">"Not yet placed in a stage" region — not shown: every node in this group has a config.stage.</td></tr>
+        <tr class="not-applicable"><td colspan="4">"N tool steps name no tool yet" line — not shown: every tool node has a toolKind (including ticket-board, now "linear") and every agent/augmented node's model maps through MODEL_PRODUCT (no "Small/fast model" or self-hosted step appears anywhere in this group).</td></tr>
+        <tr class="not-applicable"><td colspan="4">GPT / Gemini cards — not shown: no document in this group uses either MODELS entry. They would render as their own view-only cards (ux/18 §5.3) if a document did.</td></tr>
+        <tr class="not-applicable"><td colspan="4">"Ship" column — not used: ux/18 §6 records that this name was tried and reverted; the column is "Run," and its collision with the [Run] level chip is left open on purpose.</td></tr>
+      </tbody>
+    </table>
+  </details>
+</main>
+
+<script>
+  // ---- Level vocabulary, same order/words as index.html's LEVELS (1504). ----
+  var LEVELS = ["baseline","crawl","walk","run"];
+  var LEVEL_LABEL = { baseline:"Baseline", crawl:"Crawl", walk:"Walk", run:"Run" };
+
+  // ---- TOOL_ICONS, copied verbatim from index.html (1528–1541) — only the kinds this group
+  // actually uses. "claude" stands for the merged Claude product card (ux/18 §5.2). "linear" is
+  // the ticket-board card's icon after data's §5.7 retype (was "custom"). ----
+  var ICONS = {
+    claude: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3M4.1 4.1l2.1 2.1M9.8 9.8l2.1 2.1M11.9 4.1 9.8 6.2M6.2 9.8l-2.1 2.1"/></svg>',
+    ci:     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/></svg>',
+    sentry: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.5 13.4H1.5Z"/><path d="M8 6.3v3.2"/><circle cx="8" cy="11.5" r="0.65" fill="currentColor" stroke="none"/></svg>',
+    linear: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M7 3h6v6"/></svg>'
+  };
+
+  var PIPE_SHORT = {
+    "Scrum SDLC — baseline (no AI)": "baseline",
+    "Scrum SDLC — crawl (agents do the step, a person approves)": "crawl",
+    "Scrum SDLC — walk (approvals kept at the risk points)": "walk"
+  };
+
+  // ---- The 31 real tool/agent nodes across the group, derived by hand per the HTML comment
+  // at the top of this file, shown as they read once data's ticket-board retype (ux/18 §5.7)
+  // lands. Nothing here is invented data. ----
+  var CARDS = [
+    { col:"intent", id:"claude-intent", label:"Claude", icon:"claude", contributions:[
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent drafts the story and acceptance criteria", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",       title:"Agent drafts the story and acceptance criteria", type:"agent" }
+    ]},
+    { col:"build", id:"linear-build", label:"Linear", icon:"linear", contributions:[
+      { level:"baseline", pipeline:"Scrum SDLC — baseline (no AI)",                              title:"Ticket system: board and transitions", type:"tool" },
+      { level:"crawl",    pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Ticket system: board and transitions", type:"tool" },
+      { level:"walk",     pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Ticket system: board and transitions", type:"tool" }
+    ]},
+    { col:"build", id:"ci-build", label:"CI runner", icon:"ci", contributions:[
+      { level:"baseline", pipeline:"Scrum SDLC — baseline (no AI)",                              title:"CI: build, unit tests, lint, SAST", type:"tool" },
+      { level:"baseline", pipeline:"Scrum SDLC — baseline (no AI)",                              title:"Auto-deploy to staging on merge", type:"tool" },
+      { level:"crawl",    pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"CI: build, unit tests, lint, SAST", type:"tool" },
+      { level:"crawl",    pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Auto-deploy to staging on merge", type:"tool" },
+      { level:"walk",     pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"CI: build, unit tests, lint, SAST", type:"tool" },
+      { level:"walk",     pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Auto-deploy to staging on merge", type:"tool" }
+    ]},
+    { col:"build", id:"claude-build", label:"Claude", icon:"claude", contributions:[
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Coding agent implements the story", type:"agent" },
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent pre-reviews the pull request", type:"agent" },
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent runs the acceptance checks on staging", type:"agent" },
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent executes the scripted regression pass", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent posts the daily status digest", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Coding agent implements the story", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent pre-reviews the pull request", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent runs the acceptance checks on staging", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent executes the scripted regression pass", type:"agent" }
+    ]},
+    { col:"run", id:"ci-run", label:"CI runner", icon:"ci", contributions:[
+      { level:"baseline", pipeline:"Scrum SDLC — baseline (no AI)",                              title:"Promote build to production", type:"tool" },
+      { level:"crawl",    pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Promote build to production", type:"tool" },
+      { level:"walk",     pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Promote build to production", type:"tool" }
+    ]},
+    { col:"run", id:"sentry-run", label:"Sentry", icon:"sentry", contributions:[
+      { level:"baseline", pipeline:"Scrum SDLC — baseline (no AI)",                              title:"Alerting and dashboards", type:"tool" },
+      { level:"crawl",    pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Alerting and dashboards", type:"tool" },
+      { level:"walk",     pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Alerting and dashboards", type:"tool" }
+    ]},
+    { col:"run", id:"claude-run", label:"Claude", icon:"claude", contributions:[
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent compiles the release brief", type:"agent" },
+      { level:"crawl", pipeline:"Scrum SDLC — crawl (agents do the step, a person approves)", title:"Agent triages the production incident", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent compiles the release brief", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent triages the production incident", type:"agent" },
+      { level:"walk",  pipeline:"Scrum SDLC — walk (approvals kept at the risk points)",      title:"Agent compiles the retro data pack", type:"agent" }
+    ]}
+  ];
+
+  var selected = new Set(["all"]);
+
+  function activeLevels(){
+    return selected.has("all") ? LEVELS.slice() : LEVELS.filter(function(l){ return selected.has(l); });
+  }
+
+  function badgeHtml(levelsPresent){
+    // LEVELS order, ux/18 §3 — never the order the filter was clicked in.
+    return LEVELS.filter(function(l){ return levelsPresent.indexOf(l) !== -1; })
+      .map(function(l){ return '<span class="analysis-level-pill" data-level="'+l+'">'+LEVEL_LABEL[l]+'</span>'; })
+      .join("");
+  }
+
+  function cardHtml(card, visibleContributions){
+    var levelsPresent = [];
+    visibleContributions.forEach(function(c){ if (levelsPresent.indexOf(c.level) === -1) levelsPresent.push(c.level); });
+    var steps = visibleContributions.map(function(c){
+      var pipeShort = PIPE_SHORT[c.pipeline] || c.pipeline;
+      return '<button type="button" class="board-card-step" disabled title="Mockup: jumping to a node needs a live workspace — see ux/18 §8.3">' +
+        '<span class="pipe">' + pipeShort + '</span> · ' + c.title +
+        ' <span class="steptype">(' + c.type + ')</span>' +
+      '</button>';
+    }).join("");
+    return (
+      '<div class="board-card" data-key="'+card.id+'">' +
+        '<button type="button" class="board-card-head" data-role="toggle" aria-expanded="false">' +
+          '<span class="board-card-icon">'+ICONS[card.icon]+'</span>' +
+          '<span class="board-card-copy">' +
+            '<span class="board-card-label">'+card.label+'</span>' +
+            '<span class="board-card-badges">'+badgeHtml(levelsPresent)+'</span>' +
+          '</span>' +
+          '<span class="board-card-count">'+visibleContributions.length+' step'+(visibleContributions.length===1?'':'s')+'</span>' +
+          '<span class="board-card-caret" aria-hidden="true">&#8964;</span>' +
+        '</button>' +
+        '<div class="board-card-steps" hidden>'+steps+
+          '<span class="jump-disabled-note">Mockup — clicking a step would switch to its pipeline and jump to the node in the real app (ux/18 §8.3).</span>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function render(){
+    var levels = activeLevels();
+    var cols = { intent:[], build:[], run:[] };
+    var totalVisible = 0;
+    CARDS.forEach(function(card){
+      var vis = card.contributions.filter(function(c){ return levels.indexOf(c.level) !== -1; });
+      if (vis.length){ cols[card.col].push(cardHtml(card, vis)); totalVisible += vis.length; }
+    });
+    ["intent","build","run"].forEach(function(col){
+      var host = document.querySelector('.board-lane-cards[data-col="'+col+'"]');
+      host.innerHTML = cols[col].length ? cols[col].join("") : '<div class="board-lane-empty">No card at this level.</div>';
+    });
+    document.querySelectorAll('.board-card-head').forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        btn.parentElement.querySelector(".board-card-steps").hidden = open;
+      });
+    });
+    var note = document.getElementById("filterEmptyNote");
+    if (!selected.has("all") && totalVisible === 0){
+      note.hidden = false;
+      note.textContent = "No pipeline in this group is at the selected level(s) yet.";
+    } else {
+      note.hidden = true;
+    }
+  }
+
+  document.querySelectorAll(".level-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      var level = chip.dataset.level;
+      if (level === "all"){
+        selected = new Set(["all"]);
+      } else {
+        selected.delete("all");
+        if (selected.has(level)) selected.delete(level); else selected.add(level);
+        if (selected.size === 0) selected = new Set(["all"]);
+      }
+      document.querySelectorAll(".level-chip").forEach(function(c){
+        c.classList.toggle("active", selected.has(c.dataset.level));
+      });
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>

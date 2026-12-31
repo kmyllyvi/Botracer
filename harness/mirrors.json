@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "about": "X-check mirrors for Botracer itself (docs/X-CHECK.md §2). Crawl slice: path, link, symbol only.",
+  "mirrors": [
+    {
+      "id": "agents-vs-code",
+      "doc": [
+        "AGENTS.md",
+        "harness/RUNBOOK.md"
+      ],
+      "mirrors": "the repo tree and the harness scripts",
+      "truth": "code",
+      "kinds": [
+        "path",
+        "link",
+        "symbol"
+      ],
+      "code": [
+        "harness/bin/*.mjs"
+      ],
+      "history_headings": [
+        "Answered",
+        "Done",
+        "History"
+      ],
+      "ignore": [],
+      "owner": "queue"
+    }
+  ]
+}

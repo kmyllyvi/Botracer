@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer Wireframes</title>
+<!-- Botracer Installer, Mac app: clickable wireframes, launch to hand-over.
+     Flow: FLOW.md. Look: ../concept (Signage). One file, opens from file://, no build. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--bg:#FFFFFF;--ink:#111111;--ink-2:#555555;--ink-3:#8A8A85;--rule:#DDDDDD;--lane:#F2F2F0;--lane-line:#BDBDB8;
+--yellow:#FFC400;--hl:#FFF6CC;--agent:#2747D9;--human:#E8562A;--tool:#1E8E5A;
+--sans:"Inter Tight",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+html{background:#D9D9D5}
+body{font-family:var(--sans);color:var(--ink);line-height:1.4;padding:16px;min-width:1312px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.mono{font-family:var(--mono)}
+.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--agent)}
+.h1{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.h3{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.meta{font-size:12px;color:var(--ink-2)}
+.chip{font-family:var(--mono);font-size:11px;padding:2px 6px;background:var(--lane);white-space:nowrap}
+.mark{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--yellow);padding:2px 6px;white-space:nowrap}
+.btn{display:inline-block;white-space:nowrap;font:600 14px var(--sans);padding:9px 16px;border:2px solid var(--ink);background:#fff}
+.btn:hover{background:var(--lane)}
+.btn-main{background:var(--yellow);font-weight:800}
+.btn-main:hover{background:#FFD23F}
+.btn-sm{font-size:12px;padding:5px 10px}
+.link{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* reviewer strip (not part of the app) */
+.strip{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 auto 12px;width:1280px;font-size:12px}
+.strip b{margin-right:8px;font-size:12px}
+.strip button{font:500 11px var(--mono);padding:4px 7px;background:#fff;border:1px solid #BDBDB8}
+.strip button[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{width:1280px;margin:12px auto 0;font-size:12px;color:#444;display:flex;gap:16px}
+.note b{white-space:nowrap}
+
+/* the app window */
+.win{width:1280px;height:800px;margin:0 auto;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px #BDBDB8;position:relative}
+.chrome{height:28px;flex:none;background:#ECECEA;border-bottom:1px solid #D4D4D0;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:12px;color:#555}
+.chrome i{width:12px;height:12px;border-radius:50%;background:#C9C9C4;display:block}
+.chrome span{flex:1;text-align:center;font-weight:600;margin-right:52px}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.logo{width:28px;height:28px;background:var(--yellow);border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.logo:after{content:"";width:10px;height:10px;background:var(--ink)}
+.lock{display:flex;flex-direction:column;line-height:1}
+.lock b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.lock span{font-size:9px;font-weight:700;letter-spacing:.12em;margin-top:3px}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:2px solid var(--ink)}
+.ctx{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);margin-left:20px}
+.ktag{background:var(--ink);color:#fff;font:700 10px var(--mono);padding:3px 8px;letter-spacing:.06em}
+.ro{margin-left:auto;font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.stages{display:flex;height:40px;flex:none;border-bottom:1px solid var(--rule);font-size:13px}
+.stages div{display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--ink-3);white-space:nowrap}
+.stages .n{font-family:var(--mono);font-size:11px}
+.stages .done{color:var(--ink);font-weight:600}
+.stages .done .n{background:var(--ink);color:#fff;padding:0 4px}
+.stages .now{background:var(--yellow);color:var(--ink);font-weight:800}
+.stages .eng{margin-left:auto;color:var(--ink-2);font-weight:400}
+.body{display:flex;flex:1;min-height:0}
+.main{flex:1;padding:28px 36px;overflow:auto;min-width:0}
+.rail{width:340px;flex:none;border-left:2px solid var(--ink);display:flex;flex-direction:column;min-height:0}
+.rail-h{padding:16px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.chat{flex:1;overflow:auto;padding:4px 20px 12px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;font-size:13px}
+.who{width:22px;height:22px;flex:none;font:700 9px var(--mono);display:grid;place-items:center;color:#fff;background:var(--agent)}
+.who.me{background:var(--human)}
+.msg.me{font-weight:600}
+.askbox{display:flex;border:2px solid var(--ink);margin:0 20px 16px}
+.askbox input{flex:1;border:0;padding:10px 12px;font:13px var(--sans);outline:0}
+.askbox button{width:40px;background:var(--ink);color:#fff;font-weight:800;text-align:center}
+.foot{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 36px;border-top:2px solid var(--ink)}
+.foot .sp{flex:1}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:10px;margin-top:24px}
+
+/* questions as widgets */
+.q{padding:14px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:230px 1fr;gap:20px}
+.q:first-of-type{border-top:0}
+.q h4{font-size:14px;font-weight:700}
+.q p{font-size:12px;color:var(--ink-2);margin-top:3px}
+.q .src{font:11px var(--mono);color:var(--tool);margin-top:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;align-content:flex-start}
+.opt{border:2px solid var(--ink);padding:6px 12px;font-size:13px;font-weight:600;background:#fff}
+.opt:hover{background:var(--lane)}
+.opt.on{background:var(--ink);color:#fff}
+.opt.idk{border-style:dashed;border-color:var(--lane-line);color:var(--ink-2);font-weight:500}
+.opt.idk.on{background:var(--ink-2);color:#fff;border-style:solid;border-color:var(--ink-2)}
+.opt.soon{border-style:dashed;border-color:var(--lane-line);color:var(--ink-3);cursor:default}
+.explain{font-size:12px;color:var(--ink-2);margin-top:8px;width:100%;background:var(--lane);padding:8px 10px}
+.field{border:2px solid var(--ink);padding:8px 12px;font:500 13px var(--mono);display:flex;justify-content:space-between;gap:12px;background:#fff}
+.field input{border:0;outline:0;font:inherit;flex:1}
+.slider{width:100%}
+.slider input{width:100%;accent-color:var(--ink)}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;color:var(--ink-2);margin-top:2px}
+.ticks span:nth-child(n+3){color:var(--ink-3)}
+
+/* cards */
+.card{border:2px solid var(--ink);background:#fff;padding:12px 14px;position:relative}
+.card[data-role]{border-top-width:6px}
+.card[data-role=agent]{border-top-color:var(--agent)}
+.card[data-role=human]{border-top-color:var(--human)}
+.card[data-role=tool]{border-top-color:var(--tool)}
+.ok{color:var(--tool);font-size:12px;font-weight:600}
+.wait{border-color:var(--yellow);outline:2px solid var(--yellow)}
+.ghost{border:2px dashed var(--lane-line);color:var(--ink-3);background:#fff}
+.box{width:16px;height:16px;border:2px solid var(--ink);flex:none;display:grid;place-items:center;background:#fff}
+.box.on{background:var(--ink)}
+.box.on:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.box.some:after{content:"";width:8px;height:2px;background:var(--ink)}
+.box.dis{border-color:var(--lane-line)}
+
+/* board */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{border:2px solid var(--ink)}
+.tile.coming{border:2px dashed var(--lane-line)}
+.tile-h{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.tile-h .title{flex:1}
+.part{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--rule);font-size:13px}
+.part:last-child{border-bottom:0}
+.part .nm{flex:1;font-weight:600}
+.part.off .nm{color:var(--ink-2);font-weight:500}
+.part.soon .nm{color:var(--ink-3);font-weight:500}
+.part .k{font:600 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;width:72px}
+.k.agent{color:var(--agent)}.k.script,.k.connector,.k.monitoring{color:var(--tool)}.k.file{color:var(--ink)}
+.box.later{border-style:dashed}
+.box.later.on{border-style:solid}
+.part .laterb{font-size:11px;font-weight:600;border:1.5px dashed var(--ink);padding:2px 7px;background:#fff;white-space:nowrap}
+.part .laterb.on{border-style:solid;background:var(--ink);color:#fff}
+.part .askb{font-size:11px;font-weight:600;border:1.5px solid var(--ink);padding:2px 7px;background:#fff}
+.part .askb:hover{background:var(--yellow)}
+.part.sel{background:var(--hl)}
+.floor{background:var(--ink);color:#fff;padding:14px 16px;margin-top:12px}
+.floor .cap{color:var(--yellow)}
+.floor-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 16px;margin-top:8px;font-size:12px;color:#ddd}
+
+/* ledger / progress */
+.led{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.led td{padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.led td:first-child{padding-left:0;width:26px}
+.st{display:inline-block;font:600 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border:2px solid var(--ink);white-space:nowrap}
+.st.done{background:var(--tool);border-color:var(--tool);color:#fff}
+.st.doing{background:var(--yellow)}
+.st.todo{border:2px dashed var(--lane-line);color:var(--ink-3)}
+.st.warn{border-color:var(--human);color:var(--human)}
+.band{background:var(--ink);color:#fff;display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px}
+.band div{padding:14px 16px;border-right:1px solid #333}
+.band .num{font:600 34px var(--mono);letter-spacing:-.03em}
+.band .cap{color:#BDBDB8}
+
+/* overlay */
+.scrim{position:absolute;inset:28px 0 0 0;background:rgba(17,17,17,.45);display:none;align-items:center;justify-content:center;z-index:5}
+.scrim.on{display:flex}
+.modal{width:560px;background:#fff;border:2px solid var(--ink);border-top:8px solid var(--human);padding:24px 28px}
+</style>
+</head>
+<body>
+
+<div class="strip" id="strip"><b>Screens</b></div>
+
+<div class="win" id="win">
+<div class="chrome"><i></i><i></i><i></i><span id="wtitle">Botracer Installer</span></div>
+
+<!-- S0 ─────────────────────────────────────────── -->
+<section class="screen" id="s0" data-name="S0 First launch" data-note="Once per Mac. API key is the route that holds for an app handed to clients (Q48); the Claude Code login only on your own machine.">
+ <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0">
+  <div style="background:var(--ink);color:#fff;padding:56px;display:flex;flex-direction:column">
+   <div style="display:flex;gap:12px;align-items:center"><div class="logo" style="border-color:#fff"></div><div class="lock"><b>Botracer</b><span>INSTALLER</span></div></div>
+   <div style="margin-top:auto">
+    <div class="cap" style="color:var(--yellow)">What this app does</div>
+    <div style="font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.12;margin-top:12px">Puts checks, agents and a record of how the work goes into your repo, and shows you every part before it does.</div>
+    <div style="margin-top:20px;font-size:14px;color:#BDBDB8;max-width:460px">Nothing changes in your repo until you press Install. Afterwards it's plain files and scripts you can read, switch off or delete.</div>
+   </div>
+  </div>
+  <div style="padding:56px;display:flex;flex-direction:column">
+   <div class="eyebrow">First launch · once</div>
+   <div class="h1" style="margin-top:10px">Connect Claude</div>
+   <div style="font-size:14px;color:var(--ink-2);margin-top:10px;max-width:480px">The app reads your repo and answers your questions with Claude. Pick how it signs in. You can change it later in Settings.</div>
+   <div class="opts" data-single style="flex-direction:column;gap:10px;margin-top:24px">
+    <button class="opt on" style="width:100%;padding:16px 18px;font-weight:500"><div style="font-weight:700;font-size:15px">Anthropic API key</div><div style="font-size:12px;opacity:.75">For anyone. Billed to your Anthropic account, by use. Kept in this Mac's Keychain.</div></button>
+    <button class="opt" style="width:100%;padding:16px 18px;font-weight:500"><div style="font-weight:700;font-size:15px">This Mac's Claude Code login</div><div style="font-size:12px;opacity:.75">Only on your own machine. Found: <span class="mono">claude</span>, signed in.</div></button>
+   </div>
+   <div class="field" style="margin-top:14px"><input value="sk-ant-api03-••••••••••••••••••••" aria-label="API key"><span class="ok" style="font-family:var(--sans)">Key works</span></div>
+   <div style="margin-top:auto;display:flex;align-items:center;gap:16px">
+    <button class="btn btn-main" data-go="s1">Connect and continue</button>
+    <span class="meta">Claude sees the files it reads to answer you. Never your secrets or keys.</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- S1 ─────────────────────────────────────────── -->
+<section class="screen" id="s1" data-name="S1 Welcome" data-note="The first question is start fresh or existing folder. Recent projects reopen where their files say they are (FLOW rule).">
+ <div data-top="none"></div>
+ <div class="body"><div class="main" style="padding:48px 56px">
+  <div class="eyebrow">Welcome</div>
+  <div class="h1" style="margin-top:8px">Which project?</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px">
+   <button class="card" data-go="s2a" style="padding:24px;border-top:8px solid var(--ink)">
+    <div class="cap" style="color:var(--ink-2)">New</div>
+    <div class="h3" style="margin-top:6px">Start fresh</div>
+    <div style="font-size:14px;color:var(--ink-2);margin-top:8px">An empty folder. You say what's planned; it sets up the project with the checks already running.</div>
+    <div class="link" style="margin-top:18px">Pick where it goes →</div>
+   </button>
+   <button class="card" data-go="s2b" style="padding:24px;border-top:8px solid var(--ink)">
+    <div class="cap" style="color:var(--ink-2)">Existing</div>
+    <div class="h3" style="margin-top:6px">Existing folder</div>
+    <div style="font-size:14px;color:var(--ink-2);margin-top:8px">A repo with code in it. It reads it first, read-only, and shows you what it found.</div>
+    <div class="link" style="margin-top:18px">Choose a folder →</div>
+   </button>
+  </div>
+  <div class="sechead"><div class="title">Recent projects</div><div class="cap" style="color:var(--ink-2)">3 on this Mac</div></div>
+  <table class="led">
+   <tr><td><span class="box on"></span></td><td><b>shop-api</b><div class="meta mono">~/src/shop-api</div></td><td><span class="st done">Proven</span></td><td class="meta">Installed 12 Nov · 4 modules · 9 parts</td><td style="text-align:right"><button class="btn btn-sm" data-go="s9">Open</button></td></tr>
+   <tr><td><span class="box some"></span></td><td><b>field-notes</b><div class="meta mono">~/src/field-notes</div></td><td><span class="st doing">Picking</span></td><td class="meta">Stopped at Talk and tick · yesterday</td><td style="text-align:right"><button class="btn btn-sm" data-go="s5">Resume</button></td></tr>
+   <tr><td><span class="box"></span></td><td><b>billing-jobs</b><div class="meta mono">~/work/billing-jobs</div></td><td><span class="st todo">Read only</span></td><td class="meta">Read on 3 Nov, nothing picked</td><td style="text-align:right"><button class="btn btn-sm" data-go="s4">Resume</button></td></tr>
+  </table>
+ </div></div>
+</section>
+
+<!-- S2a ────────────────────────────────────────── -->
+<section class="screen" id="s2a" data-name="S2a New project" data-note="The only write before Install: on Create, an empty folder and git init. Nothing else.">
+ <div data-top="new" data-stage="0"></div>
+ <div class="body"><div class="main" style="padding:40px 56px;max-width:820px">
+  <div class="eyebrow">Start fresh</div>
+  <div class="h1" style="margin-top:8px">Where does it go?</div>
+  <div class="q" style="margin-top:20px;border-top:0"><div><h4>Parent folder</h4><p>Where your projects live.</p></div>
+   <div class="field"><input value="~/src"><button class="btn btn-sm">Choose…</button></div></div>
+  <div class="q"><div><h4>Project name</h4><p>Becomes the folder name.</p></div>
+   <div class="field"><input value="field-notes"></div></div>
+  <div class="q"><div><h4>What it creates</h4><p>Only this, when you press Create.</p></div>
+   <div style="font-size:13px"><div class="mono">~/src/field-notes/</div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="box on"></span>Start a git repo here (<span class="mono">git init</span>)</div><div class="meta" style="margin-top:6px">The project files come at Install, from what you pick.</div></div></div>
+ </div></div>
+ <div class="foot"><button class="link" data-go="s1">← Back</button><span class="sp"></span><button class="btn btn-main" data-go="s3a">Create folder and continue</button></div>
+</section>
+
+<!-- S2b ────────────────────────────────────────── -->
+<section class="screen" id="s2b" data-name="S2b Existing folder + checks" data-note="Folder check runs on pick. Not under git: offer git init. Harness already there: go to the project home, never a second install. Uncommitted work: warn, not block.">
+ <div data-top="existing" data-stage="0"></div>
+ <div class="body"><div class="main" style="padding:40px 56px;max-width:900px">
+  <div class="eyebrow">Existing folder</div>
+  <div class="h1" style="margin-top:8px">Which folder?</div>
+  <div class="field" style="margin-top:20px"><input value="~/src/shop-api"><button class="btn btn-sm">Choose…</button></div>
+  <div class="sechead"><div class="title">Folder check</div><div class="cap" style="color:var(--ink-2)">read-only · 1 s</div></div>
+  <table class="led">
+   <tr><td><span class="st done">ok</span></td><td><b>A git repo</b><div class="meta">Branch <span class="mono">main</span>, remote on GitHub.</div></td><td></td></tr>
+   <tr><td><span class="st warn">wait</span></td><td><b>3 files with uncommitted changes</b><div class="meta">The app never touches them, but it's easier to undo an install from a clean tree.</div></td><td style="text-align:right;white-space:nowrap"><button class="btn btn-sm">Show files</button> <button class="btn btn-sm">Continue anyway</button></td></tr>
+   <tr><td><span class="st done">ok</span></td><td><b>No Botracer harness yet</b><div class="meta">This will be a new install. <span style="color:var(--ink-3)">(If one were there: Open project home.)</span></div></td><td></td></tr>
+   <tr><td><span class="st done">ok</span></td><td><b>Code found</b><div class="meta mono">412 files · TypeScript · package.json · .github/workflows</div></td><td></td></tr>
+  </table>
+  <div class="card ghost" style="margin-top:20px;font-size:13px">Other state, drawn as text: <b style="color:var(--ink-2)">Not under git.</b> "This folder isn't a git repo. The install needs one to show you what changed." <span class="btn btn-sm" style="color:var(--ink-3);border-color:var(--lane-line)">Start git here</span> <span class="btn btn-sm" style="color:var(--ink-3);border-color:var(--lane-line)">Pick another</span></div>
+ </div></div>
+ <div class="foot"><button class="link" data-go="s1">← Back</button><span class="sp"></span><span class="meta">Next it reads the repo. It changes nothing.</span><button class="btn btn-main" data-go="s3b">Read this repo</button></div>
+</section>
+
+<!-- S3a ────────────────────────────────────────── -->
+<section class="screen" id="s3a" data-name="S3a What's planned (new)" data-note="Kimmo's selectors (2026-11-24). Every question is buttons, a slider or one line; 'I don't know' always works and its default goes in the runbook. The rail shows what each answer turns on.">
+ <div data-top="new" data-stage="1"></div>
+ <div class="body"><div class="main">
+  <div class="eyebrow">Step 2 of 6 · your project</div>
+  <div class="h1" style="margin-top:6px">A few things about the project</div>
+  <div class="meta" style="font-size:14px;margin-top:6px">Pick what fits today. Each one pre-ticks parts on the next screen, where you can still change everything.</div>
+  <div style="margin-top:14px">
+   <div class="q"><div><h4>How many people work on it?</h4><p>Sets who confirms and who hears about failures.</p></div>
+    <div class="opts" data-single data-key="team"><button class="opt on">1–2</button><button class="opt">3–5</button><button class="opt">6+</button><button class="opt idk">I don't know</button></div></div>
+   <div class="q"><div><h4>How much may agents do on their own?</h4><p>Starts low. You can raise it once it has earned it.</p></div>
+    <div class="slider"><input type="range" min="1" max="5" value="2" data-key="auto"><div class="ticks"><span>1 · you hand over each task</span><span><b style="color:var(--ink)">2 · agents build what you confirmed</b></span><span>3 · merge inside the checks <i>coming</i></span><span>4 · pick the next item <i>coming</i></span><span>5 · run the backlog <i>coming</i></span></div>
+    <div class="explain" id="autoExplain">You confirm what to build. Agents write the tests, build and check it. Levels 3–5 aren't built yet.</div></div></div>
+   <div class="q"><div><h4>A person reviews code before it merges?</h4><p>The Reviewer agent reads every change either way.</p></div>
+    <div class="opts" data-single data-key="review" data-explain><button class="opt on" data-x="Every change waits for a person's OK after the Reviewer agent. Safer and slower: with 1–2 people, that's you, every time.">Yes, a person approves</button><button class="opt" data-x="The Reviewer agent and the checks decide. You read what merged in the weekly report, and can turn this on later.">No, agent review is enough</button><button class="opt idk" data-x="Takes Yes for now, and it's listed under 'what I set by default'.">I don't know</button>
+    <div class="explain">Every change waits for a person's OK after the Reviewer agent. Safer and slower: with 1–2 people, that's you, every time.</div></div></div>
+   <div class="q"><div><h4>Where does your team talk?</h4><p>Alerts and questions reach you there.</p></div>
+    <div class="opts" data-single data-key="talk"><button class="opt on">Slack</button><button class="opt">Microsoft Teams</button><button class="opt">Discord</button><button class="opt">Email</button><button class="opt">Nowhere yet</button><button class="opt idk">I don't know</button></div></div>
+   <div class="q"><div><h4>Where does the backlog live?</h4><p>Where requests become work.</p></div>
+    <div class="opts" data-single data-key="backlog"><button class="opt">A connected tool<br><span style="font-weight:400;font-size:11px">Linear · GitHub Issues · Jira</span></button><button class="opt on">A file in the repo<br><span style="font-weight:400;font-size:11px;font-family:var(--mono)">backlog.md</span></button><button class="opt">Both, kept in sync</button></div></div>
+   <div class="q"><div><h4>What will you build it in?</h4><p>The starter project is TypeScript on Node for now.</p></div>
+    <div class="opts" data-single data-key="stack"><button class="opt on">TypeScript on Node</button><button class="opt">Something else<br><span style="font-weight:400;font-size:11px">docs and rules only</span></button><button class="opt idk">Not decided</button></div></div>
+   <div class="q"><div><h4>Every machine that commits has Node 22.18 or later?</h4><p>22.18 is the first that runs .ts files directly. "v22" isn't enough to say yes.</p></div>
+    <div class="opts" data-single><button class="opt on">Yes</button><button class="opt">No</button><button class="opt idk">I don't know</button></div></div>
+   <div class="q"><div><h4>Which coding agents will you use?</h4><p>Pick all that apply.</p></div>
+    <div class="opts" data-multi><button class="opt on">Claude Code</button><button class="opt">Codex</button><button class="opt">Cursor</button><button class="opt">Copilot</button><button class="opt">None yet</button></div></div>
+   <div class="q"><div><h4>Errors from the live product go to a tracker?</h4><p>They reach the run log either way.</p></div>
+    <div class="opts" data-single data-key="tracker"><button class="opt on">Sentry</button><button class="opt">Rollbar</button><button class="opt">GlitchTip</button><button class="opt">Another one</button><button class="opt">Not now</button></div></div>
+   <div class="q"><div><h4>What would be worst if it broke without anyone noticing?</h4><p>One line. The first checks go there.</p></div>
+    <div class="field" style="font-family:var(--sans)"><input value="A field note saved on the phone never reaches the server"></div></div>
+  </div>
+ </div>
+ <aside class="rail" style="background:var(--hl)">
+  <div class="rail-h"><div class="cap">What your answers turn on</div></div>
+  <div class="chat" id="sets" style="font-size:13px;gap:10px"></div>
+  <div style="padding:12px 20px 16px;font-size:12px;color:var(--ink-2);border-top:1px solid #EADFA8">"I don't know" is a fine answer. It takes the default and lists it so you can change it later.</div>
+ </aside></div>
+ <div class="foot"><button class="link" data-go="s2a">← Back</button><span class="sp"></span><span class="meta">Nothing is written yet.</span><button class="btn btn-main" data-go="s5">Suggest the parts</button></div>
+</section>
+
+<!-- S3b ────────────────────────────────────────── -->
+<section class="screen" id="s3b" data-name="S3b Reading the repo" data-note="Live: the line shows what it is reading now; cards fill in as they land. Read-only tools only; git status checked after.">
+ <div data-top="existing" data-stage="1"></div>
+ <div class="body"><div class="main" style="padding:40px 56px">
+  <div class="eyebrow">Step 2 of 6 · reading</div>
+  <div class="h1" style="margin-top:6px">Reading shop-api</div>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:16px">
+   <div style="flex:1;height:10px;border:2px solid var(--ink)"><div style="width:58%;height:100%;background:var(--yellow)"></div></div><span class="mono" style="font-size:12px">7 of 12 looks</span></div>
+  <div class="mono" style="font-size:12px;color:var(--ink-2);margin-top:8px">now: .github/workflows/deploy.yml</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px">
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Shape</div><div class="title">TypeScript API, Express</div><div class="meta mono">src/ · 412 files · npm</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Tests</div><div class="title">Vitest, 186 tests</div><div class="meta mono">npm test · runs in CI</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Coding tools</div><div class="title">Claude Code, Cursor</div><div class="meta mono">CLAUDE.md · .cursor/rules/</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Already enforced</div><div class="title">CI on pull requests</div><div class="meta mono">.github/workflows/ci.yml</div></div>
+   <div class="card ghost"><div class="cap">Production</div><div style="margin-top:6px">reading…</div></div>
+   <div class="card ghost"><div class="cap">Owner</div><div style="margin-top:6px">waiting</div></div>
+  </div>
+ </div></div>
+ <div class="foot"><button class="link" data-go="s2b">Stop</button><span class="sp"></span><button class="btn btn-main" data-go="s4">Show what I found</button></div>
+</section>
+
+<!-- S4 ─────────────────────────────────────────── -->
+<section class="screen" id="s4" data-name="S4 Get to know (existing)" data-note="Same selectors as S3a, pre-filled from what it read, each with its source. Confirm or correct; the owner card waits on a person.">
+ <div data-top="existing" data-stage="1"></div>
+ <div class="body"><div class="main">
+  <div class="eyebrow">Step 2 of 6 · get to know the project</div>
+  <div class="h1" style="margin-top:6px">Is this right?</div>
+  <div class="sechead" style="margin-top:16px"><div class="title">What I found</div><div class="cap" style="color:var(--ink-2)">5 of 6 confirmed</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Shape</div><div class="title">TypeScript API, Express</div><div class="meta mono">src/ · 412 files</div><div class="ok" style="margin-top:6px">Confirmed</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Tests</div><div class="title">Vitest, 186 tests</div><div class="meta mono">npm test</div><div class="ok" style="margin-top:6px">Confirmed</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Coding tools</div><div class="title">Claude Code, Cursor</div><div class="meta mono">CLAUDE.md · .cursor/rules/</div><div class="ok" style="margin-top:6px">Confirmed · I'll add one block</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Already enforced</div><div class="title">CI, 1 required review</div><div class="meta mono">branch protection on main</div><div class="ok" style="margin-top:6px">Confirmed</div></div>
+   <div class="card"><div class="cap" style="color:var(--ink-2)">Production</div><div class="title">Deployed to Fly.io</div><div class="meta mono">fly.toml · @sentry/node</div><div class="ok" style="margin-top:6px">Confirmed</div></div>
+   <div class="card wait"><div class="cap" style="color:var(--ink-2)">Owner</div><div class="title">Who confirms?</div><div class="meta mono">4 committers in 90 days</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm">Me</button><button class="btn btn-sm">Someone else…</button></div></div>
+  </div>
+  <div class="sechead"><div class="title">Your setup</div><div class="cap" style="color:var(--ink-2)">pre-filled from the repo · change any</div></div>
+  <div class="q"><div><h4>People on it</h4><div class="src">4 in git log, last 90 days</div></div><div class="opts" data-single><button class="opt">1–2</button><button class="opt on">3–5</button><button class="opt">6+</button></div></div>
+  <div class="q"><div><h4>Agents on their own</h4><div class="src">no agent loop found → 1</div></div><div class="opts" data-single><button class="opt on">1 · you hand over</button><button class="opt">2 · build what you confirmed</button><button class="opt soon">3–5 coming</button></div></div>
+  <div class="q"><div><h4>A person reviews before merge</h4><div class="src">branch protection: 1 review</div></div><div class="opts" data-single><button class="opt on">Yes</button><button class="opt">No</button></div></div>
+  <div class="q"><div><h4>Where the team talks</h4><div class="src">not in the repo</div></div><div class="opts" data-single><button class="opt">Slack</button><button class="opt">Teams</button><button class="opt">Discord</button><button class="opt">Email</button><button class="opt idk">I don't know</button></div></div>
+  <div class="q"><div><h4>Backlog</h4><div class="src">issues linked in 31 commits</div></div><div class="opts" data-single><button class="opt on">GitHub Issues</button><button class="opt">A file in the repo</button><button class="opt">Both</button></div></div>
+  <div class="q"><div><h4>Error tracker</h4><div class="src">@sentry/node in package.json</div></div><div class="opts" data-single><button class="opt on">Sentry</button><button class="opt">Another</button><button class="opt">Not now</button></div></div>
+  <div class="q"><div><h4>What I may change</h4><p>Before Install, nothing.</p></div><div class="opts" data-single><button class="opt on">A branch + pull request</button><button class="opt">Commits on main</button><button class="opt">Files only, I commit</button></div></div>
+  <div class="q"><div><h4>Worst silent break</h4></div><div class="field" style="font-family:var(--sans)"><input placeholder="e.g. an order is charged twice"></div></div>
+ </div>
+ <aside class="rail">
+  <div class="rail-h"><div class="cap">Ask about the project</div></div>
+  <div class="chat">
+   <div class="msg"><span class="who">AI</span><div>I read 7 places and found 6 things. One needs you: who confirms examples and gets the alerts. 4 people committed lately, so I can't tell from git.</div></div>
+   <div class="msg me"><span class="who me">YOU</span><div>Why does it matter who the owner is?</div></div>
+   <div class="msg"><span class="who">AI</span><div>Agents never confirm. Someone named has to say "this example is right" and hear when something unattended fails. It can be more than one person.</div></div>
+  </div>
+  <div class="askbox"><input placeholder="Ask, e.g. &quot;what did you read?&quot;"><button>→</button></div>
+ </aside></div>
+ <div class="foot"><button class="link" data-go="s3b">← Back</button><span class="sp"></span><span class="meta">Answer the owner card to go on.</span><button class="btn btn-main" data-go="s5">Suggest the parts</button></div>
+</section>
+
+<!-- S5 ─────────────────────────────────────────── -->
+<section class="screen" id="s5" data-name="S5 Talk and tick" data-note="MVP board: three quick picks (Basic, Essentials, All), parts as rows, an Ask button on every part that puts the question in the chat. Untick a needed part (Alerts) to see the waiver. A part that is not in the install yet but can be connected (Slack, Pulse checks) is offered as a backlog item: the install writes the steps for this repo, and the PM picks it up like any other item.">
+ <div data-top="existing" data-stage="2"></div>
+ <div class="body"><div class="main" style="padding:22px 28px">
+  <div style="display:flex;align-items:flex-end;gap:20px">
+   <div style="flex:1"><div class="eyebrow">Step 3 of 6 · pick</div><div class="h1" style="margin-top:6px;font-size:32px">What goes into your repo</div></div>
+   <div><div class="cap" style="color:var(--ink-2);text-align:right;margin-bottom:6px">Quick pick</div>
+    <div class="opts" id="presets" style="gap:0"><button class="opt" data-p="basic" style="border-right:0">Basic</button><button class="opt" data-p="essentials" style="border-right:0">Essentials</button><button class="opt" data-p="all">All</button></div><div class="meta" style="text-align:right;margin-top:6px">floor only · suggested for you · every built part</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px">
+   <div><b class="mono" id="count">—</b> <span class="meta" id="presetNote"></span></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="floor"><div style="display:flex;justify-content:space-between"><span class="cap">Core · always included</span><span style="font-size:12px;color:#BDBDB8">What's risky, who owns it, how to stop it, how it's going</span></div>
+   <div class="floor-parts"><span>Agent instructions</span><span>Lesson agent</span><span>Off switch + runbook</span><span>Commit checks</span><span>Examples + proof</span><span>Status ledger</span><span>Tripwires</span><span>Secrets scan</span></div></div>
+ </div>
+ <aside class="rail">
+  <div class="rail-h"><div class="cap">Ask about any part</div><span class="meta">Claude</span></div>
+  <div class="chat" id="chat5">
+   <div class="msg"><span class="who">AI</span><div>From your answers I picked <b>Essentials</b> plus the Weekly report, because alerts go to Slack. Click <b>Ask</b> on any part and I'll explain what it does in this repo.</div></div>
+  </div>
+  <div class="askbox"><input placeholder="Ask, e.g. &quot;what does QA add later?&quot;"><button>→</button></div>
+ </aside></div>
+ <div class="foot"><button class="link" data-go="s4">← Back</button><span class="sp"></span><span class="meta" id="footNote">Read-only until Install</span><button class="btn btn-main" data-go="s6" id="toConfirm">Review and confirm</button></div>
+</section>
+
+<!-- S6 ─────────────────────────────────────────── -->
+<section class="screen" id="s6" data-name="S6 Confirm" data-note="Five plain lines. Install stays off while any waiver lacks a reason and a date. Writes harness/choices.json, then the installer runs from it.">
+ <div data-top="existing" data-stage="3"></div>
+ <div class="body"><div class="main" style="padding:40px 56px;max-width:980px">
+  <div class="eyebrow">Step 4 of 6 · confirm</div>
+  <div class="h1" style="margin-top:6px">Before you install</div>
+  <div class="meta" style="font-size:14px;margin-top:6px">Saved as <span class="mono">harness/choices.json</span>. Close the app now and a terminal can still finish it.</div>
+  <table class="led" style="margin-top:22px;font-size:14px">
+   <tr><td style="width:170px" class="cap">Happens</td><td>The core and <b class="c-n">8</b> parts go into your repo on a new branch, <span class="mono">botracer/install</span>, as one pull request. Your backlog and CLAUDE.md get a block added, nothing replaced.<span class="c-later"></span></td></tr>
+   <tr><td class="cap">Could go wrong</td><td>A check is stricter than your team is used to and blocks a commit. Each one says why and how to switch it off.</td></tr>
+   <tr><td class="cap">Checks it</td><td>Commit checks, replay on every model change, and alerts to Slack, named to you.</td></tr>
+   <tr><td class="cap">Waivers</td><td id="waivLine">None.</td></tr>
+   <tr><td class="cap">Undo</td><td>Close the pull request. After merge: remove a module and the rest still runs.</td></tr>
+  </table>
+  <div class="card" style="margin-top:22px;border-top:6px solid var(--human);display:flex;gap:16px;align-items:center">
+   <span class="box on"></span><div style="flex:1"><b>I'm the owner, and I've read this.</b><div class="meta">Agents draft; a named person confirms.</div></div>
+  </div>
+ </div></div>
+ <div class="foot"><button class="link" data-go="s5">← Change picks</button><span class="sp"></span><button class="btn btn-main" data-go="s7" style="font-size:16px;padding:12px 28px">Install <span class="c-n">8</span> parts →</button></div>
+</section>
+
+<!-- S7 ─────────────────────────────────────────── -->
+<section class="screen" id="s7" data-name="S7 Installing" data-note="Runs the terminal installer as a child process; the app only shows it. A question pops up as a widget, never a paragraph.">
+ <div data-top="existing" data-stage="4"></div>
+ <div class="body"><div class="main" style="padding:36px 56px">
+  <div class="eyebrow">Step 5 of 6 · installing</div>
+  <div class="h1" style="margin-top:6px">Installing 8 parts</div>
+  <table class="led" style="margin-top:20px">
+   <tr><td><span class="st done">done</span></td><td><b>Core</b><div class="meta">Off switch, runbook, commit checks, tripwires, secrets scan. 4 checks green.</div></td><td class="meta mono" style="text-align:right">0:42</td></tr>
+   <tr><td><span class="st done">done</span></td><td><b>Intake</b> · Backlog, PM<div class="meta">Linked to GitHub Issues. 2 checks green. Backlog item written: <i>Connect Slack</i>, 6 steps.</div></td><td class="meta mono" style="text-align:right">0:18</td></tr>
+   <tr><td><span class="st doing">now</span></td><td><b>Build</b> · Developer, Reviewer<div class="meta">Writing the Reviewer's rules from your CLAUDE.md…</div></td><td class="meta mono" style="text-align:right">0:31</td></tr>
+   <tr><td><span class="st todo">next</span></td><td><b>Watch</b> · Alerts + run log, Error tracking</td><td></td></tr>
+   <tr><td><span class="st todo">next</span></td><td><b>Insight</b> · KPI dashboard, Weekly report</td><td></td></tr>
+  </table>
+  <div class="card" style="margin-top:22px;border-top:6px solid var(--human);max-width:620px">
+   <div class="cap" style="color:var(--human)">Question · yes or no</div>
+   <div class="title" style="margin-top:4px">Switch on the commit hook now?</div>
+   <div class="meta">It runs the checks before every commit on this Mac. Node 22.18 is here. Other clones get a setup line.</div>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm">Yes, switch it on</button><button class="btn btn-sm">Later</button><button class="btn btn-sm" style="border-style:dashed;border-color:var(--lane-line);color:var(--ink-2)">I don't know</button></div>
+  </div>
+ </div></div>
+ <div class="foot"><span class="meta">You can leave the app; it carries on and tells you when it needs you.</span><span class="sp"></span><button class="btn btn-main" data-go="s8">Prove it works</button></div>
+</section>
+
+<!-- S8 ─────────────────────────────────────────── -->
+<section class="screen" id="s8" data-name="S8 Prove" data-note="Deliberate breaks on a scratch branch: each check must go red on its break. Before vs after as a number band.">
+ <div data-top="existing" data-stage="5"></div>
+ <div class="body"><div class="main" style="padding:36px 56px">
+  <div class="eyebrow">Step 6 of 6 · prove</div>
+  <div class="h1" style="margin-top:6px">Does each check catch what it should?</div>
+  <div class="meta" style="font-size:14px;margin-top:6px">It breaks things on purpose, on a scratch branch, and puts them back.</div>
+  <table class="led" style="margin-top:18px">
+   <tr><td><span class="st done">caught</span></td><td><b>Broke a confirmed example</b><div class="meta">Changed the VAT rounding in one test case. Commit checks went red.</div></td></tr>
+   <tr><td><span class="st done">caught</span></td><td><b>Committed a fake API key</b><div class="meta">Secrets scan blocked the commit.</div></td></tr>
+   <tr><td><span class="st done">caught</span></td><td><b>Stopped an unattended run halfway</b><div class="meta">Alert reached you in Slack in 40 s.</div></td></tr>
+   <tr><td><span class="st doing">now</span></td><td><b>A model call with no budget limit</b><div class="meta">Tripwire should warn…</div></td></tr>
+  </table>
+  <div class="band"><div><div class="cap">Checks before</div><div class="num">1</div></div><div><div class="cap">Checks after</div><div class="num">11</div></div><div><div class="cap">Breaks caught</div><div class="num">3/4</div></div><div><div class="cap">Your minutes</div><div class="num">14</div></div></div>
+ </div></div>
+ <div class="foot"><span class="sp"></span><button class="btn btn-main" data-go="s8b">Finish</button></div>
+</section>
+
+<!-- S8b ────────────────────────────────────────── -->
+<section class="screen" id="s8b" data-name="S8b Hand over" data-note="One of three verdicts: proven, installed not yet proven, nothing to prove yet. The Finish setup items are a checklist the home screen keeps.">
+ <div data-top="existing" data-stage="6"></div>
+ <div class="body"><div class="main" style="padding:36px 56px">
+  <div style="display:flex;gap:24px;align-items:center">
+   <div style="background:var(--tool);color:#fff;padding:18px 24px"><div class="cap" style="color:#CFE9DC">Verdict</div><div style="font-size:34px;font-weight:800;letter-spacing:-.03em">Proven</div></div>
+   <div><div class="h3">Installed and proven on shop-api</div><div class="meta" style="font-size:14px">Pull request <span class="mono">#212</span> is open on GitHub. Merge it when you're ready.</div></div>
+  </div>
+  <div class="sechead"><div class="title">Finish setup</div><div class="cap" style="color:var(--ink-2)">yours · 3 left</div></div>
+  <table class="led">
+   <tr><td><span class="box"></span></td><td><b>Add the Sentry key</b><div class="meta">Settings → Secrets on Fly.io. The app never sees it.</div></td><td style="text-align:right"><button class="btn btn-sm">How</button></td></tr>
+   <tr><td><span class="box"></span></td><td><b>Invite the bot to #shop-alerts</b><div class="meta">Alerts go to stderr until then.</div></td><td style="text-align:right"><button class="btn btn-sm">How</button></td></tr>
+   <tr><td><span class="box"></span></td><td><b>Tell the other 3 committers to run setup</b><div class="meta mono">npm run harness:setup</div></td><td style="text-align:right"><button class="btn btn-sm">Copy message</button></td></tr>
+   <tr><td><span class="box on"></span></td><td><b>Merge the pull request</b><div class="meta">Done when you merge #212.</div></td><td></td></tr>
+  </table>
+ </div></div>
+ <div class="foot"><button class="btn">Open the dashboard</button><span class="sp"></span><button class="btn btn-main" data-go="s9">Done</button></div>
+</section>
+
+<!-- S9 ─────────────────────────────────────────── -->
+<section class="screen" id="s9" data-name="S9 Project home" data-note="An installed project always opens here, never a new install. Update arrives as a button; Change choices goes back to the board with today's ticks.">
+ <div data-top="home"></div>
+ <div class="body"><div class="main">
+  <div style="display:flex;align-items:flex-end;gap:20px">
+   <div style="flex:1"><div class="eyebrow">Project home</div><div class="h1" style="margin-top:6px">shop-api</div><div class="meta mono" style="margin-top:4px">~/src/shop-api · installed 12 Nov · harness v0.4</div></div>
+   <button class="btn" data-go="s5">Change choices</button><button class="btn btn-main">Update to v0.5</button>
+  </div>
+  <div class="band"><div><div class="cap">Verdict</div><div class="num" style="font-size:26px;font-family:var(--sans);font-weight:800">Proven</div></div><div><div class="cap">Checks green</div><div class="num">11/11</div></div><div><div class="cap">Lessons kept</div><div class="num">6</div></div><div><div class="cap">Alerts, 7 days</div><div class="num">2</div></div></div>
+  <div class="sechead"><div class="title">Modules</div><div class="cap" style="color:var(--ink-2)">4 · 9 parts</div></div>
+  <table class="led">
+   <tr><td><span class="st done">on</span></td><td><b>Intake</b> · Backlog, PM</td><td class="meta">14 items added this week</td></tr>
+   <tr><td><span class="st done">on</span></td><td><b>Build</b> · Developer, Reviewer, Dev session workflow</td><td class="meta">Workflow paused · <button class="link">switch on</button></td></tr>
+   <tr><td><span class="st warn">look</span></td><td><b>Watch</b> · Alerts + run log, Error tracking, Triage agent</td><td class="meta">Sentry key still missing</td></tr>
+   <tr><td><span class="st done">on</span></td><td><b>Insight</b> · KPI dashboard, Weekly report</td><td class="meta">Report sent Monday</td></tr>
+  </table>
+  <div class="sechead"><div class="title">What's new in v0.5</div><div class="cap" style="color:var(--ink-2)">your lessons and choices stay</div></div>
+  <div style="font-size:13px;margin-top:8px;color:var(--ink-2)">QA's Smoke gate is built. Pulse checks join Watch. Two commit checks got faster.</div>
+ </div>
+ <aside class="rail">
+  <div class="rail-h"><div class="cap">Ask about this project</div></div>
+  <div class="chat">
+   <div class="msg me"><span class="who me">YOU</span><div>What were the two alerts?</div></div>
+   <div class="msg"><span class="who">AI</span><div>Tuesday: the nightly import ran out of time. Thursday: a deploy failed its health check and rolled back. Both are in the run log, and the Triage agent made backlog items for them.</div></div>
+  </div>
+  <div class="askbox"><input placeholder="Ask about the harness"><button>→</button></div>
+ </aside></div>
+</section>
+
+<!-- SX ─────────────────────────────────────────── -->
+<section class="screen" id="sx" data-name="SX Stopped" data-note="The safety net for 'read-only until Install': git status is checked after every chat turn. Any change stops the app here.">
+ <div data-top="existing" data-stage="2"></div>
+ <div class="body"><div class="main" style="padding:48px 56px;max-width:900px">
+  <div style="display:flex;gap:14px;align-items:center">
+   <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 1 33 29H1Z" fill="#111"/><rect x="15.5" y="10" width="3" height="10" fill="#fff"/><rect x="15.5" y="22.5" width="3" height="3" fill="#fff"/></svg>
+   <div class="h1">Stopped: your repo changed</div></div>
+  <div style="font-size:15px;margin-top:14px;max-width:700px">Nothing should change before Install, but after the last chat answer one file is different. I stopped so you can see it.</div>
+  <div class="card" style="margin-top:20px;border-top:6px solid var(--human)">
+   <div class="cap" style="color:var(--ink-2)">Changed</div>
+   <div class="mono" style="font-size:13px;margin-top:6px">+ mcp-server.log <span style="color:var(--ink-2)">(new, 2 KB)</span></div>
+   <div class="meta" style="margin-top:8px">Likely: a tool server on this Mac started inside the repo and wrote its log. The chat itself can only read.</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-main" data-go="s5">Undo the change and go on</button><button class="btn" data-go="s5">Keep it, it's mine</button><button class="btn">Show the diff</button></div>
+ </div></div>
+</section>
+
+<!-- waiver overlay -->
+<div class="scrim" id="waiver"><div class="modal">
+ <div class="cap" style="color:var(--human)">Waiver · needed part</div>
+ <div class="h3" style="margin-top:6px">Leave out Alerts + run log?</div>
+ <div style="font-size:14px;color:var(--ink-2);margin-top:8px">Your deploys and nightly import run with nobody watching. Without this part, a failure there reaches nobody.</div>
+ <div class="q" style="grid-template-columns:120px 1fr;border-top:1px solid var(--rule);margin-top:14px"><div><h4>Why</h4></div><div class="field" style="font-family:var(--sans)"><input placeholder="e.g. Fly.io already pages us"></div></div>
+ <div class="q" style="grid-template-columns:120px 1fr"><div><h4>Look again on</h4></div><div class="opts" data-single><button class="opt">In 2 weeks</button><button class="opt on">In a month</button><button class="opt">Pick a date…</button></div></div>
+ <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end"><button class="btn" id="wCancel">Keep the part</button><button class="btn btn-main" id="wOk">Leave it out</button></div>
+</div></div>
+</div><!-- /win -->
+
+<div class="note" id="note"></div>
+
+<script>
+// ---------- header + stage bar per screen ----------
+const STAGES=["Project","Get to know","Pick","Confirm","Install","Prove and hand over"];
+const CTX={new:["~/src/field-notes","NEW PROJECT"],existing:["~/src/shop-api","EXISTING CODE"],home:["~/src/shop-api","INSTALLED"]};
+document.querySelectorAll("[data-top]").forEach(el=>{
+  const t=el.dataset.top, st=el.dataset.stage;
+  let h=`<div class="top"><div class="logo"></div><div class="lock"><b>Botracer</b><span>INSTALLER</span></div>`;
+  if(CTX[t]) h+=`<div class="ctx">Project <span class="mono" style="color:var(--ink)">${CTX[t][0]}</span><span class="ktag">${CTX[t][1]}</span></div>`;
+  h+= t==="home"||t==="none" ? `<div class="ro"><button class="link" data-go="s1">All projects</button></div></div>` : `<div class="ro"><svg width="11" height="12" viewBox="0 0 11 12"><rect x="1" y="5" width="9" height="7" fill="#555"/><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" stroke="#555" stroke-width="1.6" fill="none"/></svg>Read-only until you press Install</div></div>`;
+  if(st!==undefined){
+    const n=+st; h+=`<div class="stages">`;
+    STAGES.forEach((s,i)=>{ if(t==="new"&&i===1) s="What's planned";
+      const c=i<n?"done":i===n?"now":""; h+=`<div class="${c}"><span class="n">0${i+1}</span>${s}</div>`;});
+    h+=`<div class="eng">Engine <span class="chip">Claude · Agent SDK</span></div></div>`;
+  }
+  el.outerHTML=h;
+});
+
+// ---------- router ----------
+const screens=[...document.querySelectorAll(".screen")];
+const strip=document.getElementById("strip");
+screens.forEach(s=>{const b=document.createElement("button");b.textContent=s.dataset.name;b.dataset.go=s.id;strip.appendChild(b);});
+function go(id){
+  if(!document.getElementById(id)) id="s0";
+  screens.forEach(s=>s.classList.toggle("on",s.id===id));
+  strip.querySelectorAll("button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.go===id));
+  const s=document.getElementById(id);
+  document.getElementById("note").innerHTML=`<b>${s.dataset.name}</b><span>${s.dataset.note||""}</span>`;
+  if(location.hash.slice(1)!==id) history.replaceState(null,"","#"+id);
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]"); if(g){e.preventDefault();go(g.dataset.go);}});
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+
+// ---------- selectors ----------
+document.addEventListener("click",e=>{
+  const o=e.target.closest(".opt"); if(!o||o.classList.contains("soon")) return;
+  const g=o.closest(".opts"); if(!g||g.id==="presets") return;
+  if(g.hasAttribute("data-multi")) o.classList.toggle("on");
+  else { g.querySelectorAll(".opt").forEach(x=>x.classList.remove("on")); o.classList.add("on"); }
+  if(g.hasAttribute("data-explain")&&o.dataset.x) g.querySelector(".explain").textContent=o.dataset.x;
+  renderSets();
+});
+const AUTO={1:"You hand each task to an agent yourself. Nothing runs on its own.",2:"You confirm what to build. Agents write the tests, build and check it. Levels 3–5 aren't built yet.",3:"Coming: agents also merge inside the checks, with no one approving each change.",4:"Coming: agents also pick the next backlog item.",5:"Coming: agents run the backlog; you set goals and read the reports."};
+const range=document.querySelector('[data-key=auto]');
+range.addEventListener("input",()=>{ if(+range.value>2) range.value=2; document.getElementById("autoExplain").textContent=AUTO[range.value]; renderSets(); });
+function pick(key){const g=document.querySelector(`#s3a [data-key=${key}]`);const o=g&&g.querySelector(".opt.on");return o?o.textContent.trim():"";}
+function renderSets(){
+  const team=pick("team"),rev=pick("review"),talk=pick("talk"),bl=pick("backlog"),tr=pick("tracker"),lvl=+range.value;
+  const rows=[
+   ["Who confirms", team.startsWith("1")?"You. Add a second person any time.":team.startsWith("I")?"You, by default (listed).":"You plus one more person you name."],
+   ["Agent level "+lvl, lvl===1?"Dev session workflow off. You hand items over.":"Dev session workflow on, installs paused. Replay on model changes added."],
+   ["Code review", rev.startsWith("No")?"Reviewer agent + checks decide. Merges show in the weekly report.":"Reviewer agent first, then your OK before every merge."],
+   ["Alerts", talk.startsWith("Nowhere")||talk.startsWith("I")?"To the run log and the terminal until you pick a place.":"To "+talk+". Connecting it is a setup item for you."],
+   ["Backlog", bl.startsWith("A connected")?"Linear, GitHub Issues or Jira: you pick on the next screen.":bl.startsWith("Both")?"backlog.md, synced with your tool (sync is coming).":"backlog.md in the repo."],
+   ["Error tracking", tr.startsWith("Not")?"Off. A backlog item reminds you later.":tr+". The key is yours to add; the app never sees it."],
+  ];
+  document.getElementById("sets").innerHTML=rows.map(r=>`<div style="border-bottom:1px solid #EADFA8;padding-bottom:8px"><div class="cap" style="color:var(--ink-2)">${r[0]}</div><div>${r[1]}</div></div>`).join("");
+}
+renderSets();
+
+// ---------- board ----------
+const MODS=[
+ {id:"intake",name:"Intake",s:"Turns what people ask for into work that can be built.",parts:[
+  ["backlog","Backlog","file","Where requests become work. You and the agents both write to it."],
+  ["pm","PM","agent","Turns what people ask for into backlog items. You confirm each one."],
+  ["slack","Slack connector","connector","Requests come in where your team already talks.",2]]},
+ {id:"build",name:"Build",s:"Builds what was confirmed, test first; every change read by someone who didn't write it.",parts:[
+  ["dev","Developer","agent","Your coding agent at the keyboard, building what was confirmed, test first."],
+  ["reviewer","Reviewer","agent","Reads every change against the rules and reports. Never the author."],
+  ["workflow","Dev session workflow","script","Drives your coding agent through the backlog. Installs paused."],
+  ["ci","GitHub Actions","connector","The same checks, run on your CI host."]]},
+ {id:"watch",name:"Watch",s:"When it runs unattended, failures reach a person and come back as work.",needed:"alerts",parts:[
+  ["alerts","Alerts + run log","monitoring","When something unattended fails, a named person hears about it."],
+  ["tracker","Error tracking","connector","Errors from the live product, read back from Sentry."],
+  ["triage","Triage agent","agent","Turns errors into backlog items in Intake."],
+  ["pulse","Pulse checks","monitoring","Up or down, expiring keys, fresh backups.",2]]},
+ {id:"insight",name:"Insight",s:"Shows how the work is going: numbers, trends, what each sprint delivered.",parts:[
+  ["kpis","KPI dashboard","monitoring","A page that shows how the work is going."],
+  ["report","Weekly report","script","Once a week: what ran, what broke and what moved, in plain words."]]},
+ {id:"qa",name:"QA",coming:1,s:"Tries to break the product from outside, without reading the code.",parts:[
+  ["blackbox","Black-box tester","agent","Writes acceptance checks from the goal, then tries the product from outside.",1],
+  ["smoke","Smoke gate","script","A short set of checks that must pass before a release.",1],
+  ["explorer","Nightly explorer","agent","Each night, checks that yesterday's fixes really hold.",1]]},
+];
+const PRESET={basic:[],essentials:["backlog","pm","dev","reviewer","alerts","tracker","kpis"],all:MODS.flatMap(m=>m.parts.filter(p=>!p[4]).map(p=>p[0]))};
+let on=new Set([...PRESET.essentials,"report"]);
+const partById=Object.fromEntries(MODS.flatMap(m=>m.parts.map(p=>[p[0],{p,m}])));
+let waived=new Set();
+let later=new Set(["slack"]); // pre-added: you said the team talks in Slack
+function renderBoard(){
+  const t=document.getElementById("tiles"); let n=0,mods=0;
+  t.innerHTML=MODS.map(m=>{
+    const live=m.parts.filter(p=>!p[4]); const k=live.filter(p=>on.has(p[0])).length; n+=k; if(k) mods++;
+    const box=m.coming?"box dis":k===0?"box":k===live.length?"box on":"box some";
+    const need=m.needed&&!on.has(m.needed)&&!waived.has(m.needed)?'<span class="mark">needed</span>':m.needed&&waived.has(m.needed)?'<span class="mark" style="background:#fff;border:1.5px solid var(--human);color:var(--human)">waived</span>':m.needed?'<span class="mark">needed · runs unattended</span>':"";
+    return `<div class="tile${m.coming?" coming":""}"><div class="tile-h"><span class="${box}" data-mod="${m.id}"></span><div class="title"${m.coming?' style="color:var(--ink-3)"':""}>${m.name}${m.coming?' <span class="cap" style="color:var(--ink-3)">coming</span>':""}<div class="meta" style="font-weight:400">${m.s}</div></div>${need}<span class="mono meta">${k}/${live.length}</span></div>`+
+      m.parts.map(p=>p[4]===2?`<div class="part${later.has(p[0])?"":" soon"}" data-part="${p[0]}"><span class="box later${later.has(p[0])?" on":""}" data-later="${p[0]}"></span><span class="nm">${p[1]} <span class="meta">· ${later.has(p[0])?"connect after install, steps in a backlog item":"coming · or connect it later"}</span></span><button class="laterb${later.has(p[0])?" on":""}" data-later="${p[0]}">${later.has(p[0])?"In backlog":"+ Backlog item"}</button><button class="askb" data-ask="${p[0]}">Ask</button></div>`:`<div class="part${p[4]?" soon":on.has(p[0])?"":" off"}" data-part="${p[0]}"><span class="box${p[4]?" dis":on.has(p[0])?" on":""}" data-tick="${p[4]?"":p[0]}"></span><span class="nm">${p[1]}${p[4]?' <span class="meta">· coming</span>':""}</span><span class="k ${p[2]}">${p[2]}</span><button class="askb" data-ask="${p[0]}">Ask</button></div>`).join("")+`</div>`;
+  }).join("");
+  document.getElementById("count").textContent=`${mods} modules · ${n} parts`+(later.size?` · ${later.size} backlog item${later.size>1?"s":""}`:"");
+  const ln=[...later].map(id=>partById[id].p[1]); document.querySelectorAll(".c-later").forEach(e=>e.textContent=ln.length?` Plus ${ln.length} backlog item${ln.length>1?"s":""} with the steps to connect ${ln.join(" and ")} after install, written for your setup.`:"");
+  document.querySelectorAll(".c-n").forEach(e=>e.textContent=n);
+  const match=Object.entries(PRESET).find(([k,v])=>v.length===on.size&&v.every(x=>on.has(x)));
+  document.querySelectorAll("#presets .opt").forEach(b=>b.classList.toggle("on",!!match&&b.dataset.p===match[0]));
+  document.getElementById("presetNote").textContent=match?"":"picked · yours: Essentials + Weekly report";
+  const blocked=!on.has("alerts")&&!waived.has("alerts");
+  const tc=document.getElementById("toConfirm"); tc.disabled=blocked; tc.style.opacity=blocked?.4:1; tc.style.pointerEvents=blocked?"none":"";
+  document.getElementById("footNote").textContent=blocked?"Watch is needed: tick Alerts, or untick it with a reason and a date":"Read-only until Install";
+  document.getElementById("waivLine").textContent=waived.size?"Alerts + run log left out: \"Fly.io already pages us\", look again in a month.":"None.";
+}
+let pending=null;
+document.getElementById("tiles").addEventListener("click",e=>{
+  const ask=e.target.closest("[data-ask]");
+  if(ask){ const {p,m}=partById[ask.dataset.ask]; document.querySelectorAll(".part").forEach(x=>x.classList.toggle("sel",x.dataset.part===p[0]));
+    const c=document.getElementById("chat5");
+    c.insertAdjacentHTML("beforeend",`<div class="msg me"><span class="who me">YOU</span><div>Tell me about ${p[1]}.</div></div><div class="msg"><span class="who">AI</span><div><b>${p[1]}</b> (${m.name}, ${p[2]}). ${p[3]} ${p[4]===2?"It isn't in the install yet, but it can be connected afterwards: add it as a backlog item and I'll write the steps for this repo (accounts, keys you add yourself, the check that proves it works). The PM picks it up like any other item.":p[4]?"It isn't built yet, so it can't be ticked.":"In shop-api it would "+(p[0]==="alerts"?"watch the nightly import and the deploys, and message you in Slack.":p[0]==="reviewer"?"read each pull request against CLAUDE.md and the commit checks.":"start paused or quiet until you switch it on.")} <span style="color:var(--ink-2)">Want more detail? Ask me what it costs, what it writes, or how to switch it off.</span></div></div>`);
+    c.scrollTop=c.scrollHeight; return; }
+  const lt=e.target.closest("[data-later]"); if(lt){const id=lt.dataset.later; later.has(id)?later.delete(id):later.add(id); renderBoard(); return;}
+  const tk=e.target.closest("[data-tick]"); const md=e.target.closest("[data-mod]");
+  if(tk&&tk.dataset.tick){ const id=tk.dataset.tick;
+    if(on.has(id)){ if(id==="alerts"&&!waived.has(id)){pending=id;document.getElementById("waiver").classList.add("on");return;} on.delete(id);} else {on.add(id); waived.delete(id);}
+    renderBoard(); }
+  else if(md){ const m=MODS.find(x=>x.id===md.dataset.mod); if(m.coming) return; const live=m.parts.filter(p=>!p[4]).map(p=>p[0]);
+    const all=live.every(x=>on.has(x)); live.forEach(x=>all?(x==="alerts"?null:on.delete(x)):on.add(x)); renderBoard(); }
+});
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]"); if(!b) return; on=new Set(PRESET[b.dataset.p]); waived.clear(); renderBoard();});
+document.getElementById("wCancel").onclick=()=>{document.getElementById("waiver").classList.remove("on");};
+document.getElementById("wOk").onclick=()=>{on.delete(pending);waived.add(pending);document.getElementById("waiver").classList.remove("on");renderBoard();};
+renderBoard();
+
+go(location.hash.slice(1)||"s0");
+</script>
+</body>
+</html>

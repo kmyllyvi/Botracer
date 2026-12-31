@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Picker Wireframe</title>
+<!-- Botracer — N126 wireframe, v1 installer only. Low-fi on purpose: layout and behaviour, not styling.
+     Local-only design file (docs/INSTALL-PICKER.md is the spec). -->
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#222;--mute:#777;--line:#ccc;--soft:#ececea;--warn:#8a5a00;--warnbg:#fff4dc;--lock:#999}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--card:#242424;--ink:#e6e6e6;--mute:#9a9a9a;--line:#444;--soft:#2e2e2e;--warn:#f0c060;--warnbg:#3a3020;--lock:#777}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.note{border:1px dashed var(--line);padding:6px 10px;color:var(--mute);font-size:12px;margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);padding:12px}
+header h1{font-size:18px;margin:0}
+.sub{color:var(--mute);font-size:12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:5px 10px;cursor:pointer;font:inherit}
+.seg button[aria-pressed=true]{background:var(--soft);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);padding:1px 8px;font-size:12px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:1100px){.lanes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.lanes{grid-template-columns:1fr}}
+.lane{border-top:3px solid var(--ink);padding-top:6px}
+.lane h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.04em}
+.lane > .sub{margin-bottom:8px;min-height:32px}
+.card{border:1px solid var(--line);background:var(--card);padding:9px;margin-bottom:8px;position:relative}
+.card.off{background:transparent;border-style:dashed}
+.card.na{opacity:.5}
+.card.waived{border-color:var(--warn);background:var(--warnbg)}
+.top{display:flex;gap:8px;align-items:flex-start}
+.top input{margin-top:3px;width:16px;height:16px;flex:none}
+.name{font-weight:600}
+.kind{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.does{font-size:12px;margin:4px 0}
+.meta{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.meta span{border:1px solid var(--line);padding:0 5px}
+.flag{font-size:12px;margin-top:6px;color:var(--warn)}
+.flag.plain{color:var(--mute)}
+.badge{position:absolute;top:8px;right:9px;font-size:11px;color:var(--lock)}
+details{margin-top:4px}
+summary{font-size:11px;color:var(--mute);cursor:pointer}
+.files{font-family:ui-monospace,monospace;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.waiver{margin-top:8px;display:grid;gap:4px}
+.waiver label{font-size:11px;color:var(--warn)}
+.waiver input{width:100%;font:inherit;padding:3px 5px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.found{margin-top:14px;border:1px solid var(--line);border-top:3px solid var(--ink);background:var(--card);padding:10px}
+.found h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.04em}
+.found ul{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.found li{border:1px solid var(--line);padding:6px 8px;font-size:12px}
+.found li.on{background:var(--soft)}
+.found li b{display:block;font-size:13px}
+.found li .why{color:var(--mute);font-size:11px}
+aside{border:1px solid var(--line);background:var(--card);padding:12px;align-self:start;position:sticky;top:12px}
+aside .row{display:flex;justify-content:space-between;padding:2px 0}
+.msg{font-size:12px;margin:6px 0;padding:6px;border:1px solid var(--line);background:var(--soft)}
+.msg.warn{border-color:var(--warn);background:var(--warnbg)}
+button.go{width:100%;padding:8px;margin-top:8px;font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.go:disabled{opacity:.35;cursor:not-allowed}
+pre{background:var(--soft);padding:8px;font-size:11px;overflow:auto;max-height:300px;margin:8px 0 0;white-space:pre}
+.convo{border:1px solid var(--line);background:var(--card);padding:12px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="note">WIREFRAME · N126 · v1 installer only · example target is made up · spec: docs/INSTALL-PICKER.md</div>
+
+<header>
+  <div>
+    <h1>Pick what goes into your repo</h1>
+    <div class="sub">Agents, files and connections you'll actually use. The safety layer underneath comes with all of them.</div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div>
+    <div class="sub">Repo (found in Step 1)</div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="m-green" aria-pressed="true">New repo</button>
+      <button id="m-brown" aria-pressed="false">Existing code</button>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="seg" role="group" aria-label="View">
+    <button id="t-map" aria-pressed="true">Picker</button>
+    <button id="t-convo" aria-pressed="false">Conversation version</button>
+  </div>
+  <div class="seg" role="group" aria-label="Start from">
+    <button data-preset="safety">Safety layer only</button>
+    <button data-preset="rec" aria-pressed="true">Recommended</button>
+    <button data-preset="all">Everything in v1</button>
+  </div>
+</div>
+
+<div id="v-map" class="grid">
+  <main>
+    <div class="lanes" id="lanes"></div>
+    <section class="found">
+      <h2>Safety layer — always included</h2>
+      <div class="sub">Plain scripts and files under <code>harness/</code>. They keep working if you delete every agent above. What's switched on here follows from your design and your picks; you don't choose these one by one.</div>
+      <ul id="safety"></ul>
+    </section>
+  </main>
+  <aside>
+    <div class="row"><span>Agents</span><b id="n-agent">0</b></div>
+    <div class="row"><span>Files you work in</span><b id="n-file">0</b></div>
+    <div class="row"><span>Connections</span><b id="n-conn">0</b></div>
+    <div class="row"><span>Monitoring</span><b id="n-mon">0</b></div>
+    <div class="row"><span>Safety checks on</span><b id="n-safe">0</b></div>
+    <div id="msgs"></div>
+    <button class="go" id="go">Install these</button>
+    <div class="sub" style="margin-top:8px">Writes <code>harness/choices.json</code>:</div>
+    <pre id="json"></pre>
+  </aside>
+</div>
+
+<div id="v-convo" class="hidden">
+  <div class="sub" style="margin-bottom:6px">Same choices, as the installer asks them in the conversation (the default, and what the sim drives). One turn for all changes.</div>
+  <div class="convo" id="convo"></div>
+</div>
+</div>
+
+<script>
+// Example design: quote replies, one model step, unattended, money mark, 40 runs/month.
+const FACTS = ["1 step calls a model","runs unattended","marked: money","40 runs / month","coding tools: Claude Code, Cursor"];
+const FIRED = {A:true,C:true,D:true,G:true,H:true,I:true,F:false};
+
+const LANES = [
+ {id:"plan",  t:"Plan",    s:"Turning ideas into work an agent can build."},
+ {id:"build", t:"Build",   s:"Who writes the code, and how a session runs."},
+ {id:"run",   t:"Run",     s:"What happens when the live app breaks."},
+ {id:"learn", t:"Measure & learn", s:"How you see it's working, and how mistakes become rules."},
+];
+// kind: agent | file | conn | mon.  who: who does the work (N118).
+const C = [
+ {id:"backlog", lane:"plan", kind:"file", name:"Backlog", who:"you and the agents",
+  does:"What to build next, each item with a “done when” a test can check. Ideas you confirm go here.",
+  files:{green:"intent.md, backlog.md", brown:"intent.md, backlog.md, or adds to yours if you have them (e.g. tasks/todo.md)"}},
+ {id:"pm", lane:"plan", kind:"agent", name:"PM", who:"an AI agent, you confirm",
+  does:"Turns a rough idea into a backlog entry: the outcome, how you'll know it works, and what it touches. Asks you instead of guessing.",
+  needs:["backlog"], files:"harness/playbooks/pm.md"},
+ {id:"slack", lane:"plan", kind:"conn", name:"Slack connector", who:"a bot in your workspace",
+  does:"Ask for a change in a Slack thread; the PM reads it back to you there, and the item lands in the backlog.",
+  coming:"Not in v1. First built on the Trial-B bed."},
+
+ {id:"rules", lane:"build", kind:"file", name:"Agent instructions", who:"read by every coding agent", locked:true,
+  does:"The house rules any coding agent follows: run the checks, never skip them, never mark its own examples correct.",
+  files:{green:"AGENTS.md, CLAUDE.md pointer", brown:"one marked block in your AGENTS.md"}},
+ {id:"dev", lane:"build", kind:"agent", name:"Developer", who:"your coding agent (Claude Code, Cursor…)",
+  does:"Takes the top backlog item, writes a failing test first, makes it pass, and marks it done only when the checks agree. You run it at the keyboard.",
+  needs:["backlog"], files:"harness/playbooks/dev.md + tool adapters"},
+ {id:"reviewer", lane:"build", kind:"agent", name:"Reviewer", who:"an AI agent, never the one that wrote it",
+  does:"Reads a change against your rules and past lessons, runs the checks, reports. Never approves; you merge.",
+  files:"harness/playbooks/reviewer.md + tool adapters"},
+ {id:"workflow", lane:"build", kind:"file", name:"Dev session workflow", who:"a script driving your coding agent",
+  does:"Runs development sessions without you: picks confirmed items, has the Developer build them, runs every check itself, merges or parks with a reason. Caps per run, a pause switch, starts paused.",
+  needs:["backlog","dev","reviewer"], safety:["replay"], files:"harness/bin/loop.mjs, guard.mjs, harness/autonomy.json"},
+ {id:"ci", lane:"build", kind:"conn", name:"GitHub Actions", who:"your CI host",
+  does:"The same checks on every push, so a change made without the hook still meets them.",
+  host:true, files:".github/workflows/harness.yml"},
+
+ {id:"alerts", lane:"run", kind:"mon", name:"Alerts + run log", who:"a script; a named person gets the alert",
+  does:"Every failure reaches a person (chat or email), personal data is scrubbed from logs, a weekly report. Your first deploy is refused until an alert has actually arrived.",
+  rows:["G","F"], files:{green:"src/ops/, harness/ops.json, report.mjs", brown:"an alert route wired into your code"}},
+ {id:"tracker", lane:"run", kind:"conn", name:"Error tracking", who:"the tracker you pick: Sentry, Rollbar, GlitchTip or your own, your account",
+  does:"Errors from the live app collected in the tracker you choose too, with stack traces. Without it, errors still go to the run log.",
+  needs:["alerts"], files:"src/ops/errors.ts (the tool's DSN)"},
+ {id:"triage", lane:"run", kind:"agent", name:"Triage agent", who:"an AI agent",
+  does:"Reads alerts, the run log and your error tracker, groups errors, and files each new one as a bug in the backlog with steps to reproduce it. Doesn't fix anything itself.",
+  needs:["alerts","backlog"], files:"harness/bin/triage.mjs, harness/playbooks/run.md"},
+
+ {id:"kpis", lane:"learn", kind:"mon", name:"KPI dashboard", who:"a script; the measure agent refreshes it",
+  does:"On demand: 20 measures of how the setup is doing (checks passing, first-try builds, alert response, spend), worst first, plus a map of what's installed.",
+  files:"harness/dashboard/, harness/playbooks/measure.md"},
+ {id:"lesson", lane:"learn", kind:"agent", name:"Lesson agent", who:"an AI agent, from your correction",
+  does:"When you correct an agent, turns it into a written rule and, where it can, a check that stops the same mistake next time.",
+  files:"harness/playbooks/lesson.md, LESSONS.md"},
+ {id:"blackbox", lane:"learn", kind:"agent", name:"Black-box tester", who:"an AI agent that never sees the code",
+  does:"Tests the app only from outside, the way a user would, so nobody grades their own work.",
+  coming:"Not in v1."},
+];
+const KIND = {agent:"Agent", file:"File you work in", conn:"Connection", mon:"Monitoring"};
+
+// The safety layer: always shown, never a card. on = which ones apply.
+const SAFETY = [
+ {id:"off",      name:"Off switch + runbook", why:()=>"Always: how to pause, switch off and remove it, and who owns it.", on:()=>true},
+ {id:"checks",   name:"Commit checks", why:()=>mode==="green"?"Always: lint, types and tests on every commit.":"Always: today's problems frozen as known debt, only new ones block.", on:()=>true},
+ {id:"cases",    name:"Examples + proof", why:()=>"Always: 5–10 real examples you confirm, and a test that breaks copies to show the checks catch it.", on:()=>true},
+ {id:"status",   name:"Status ledger", why:()=>"Always: a measured row before install, after, and per change.", on:()=>true},
+ {id:"replay",   name:"Replay on model changes", rows:["C"], why:()=>"Your design calls a model: confirmed examples re-run on every model or prompt change.", on:()=>FIRED.C||need("replay")},
+ {id:"tripwire", name:"Tripwires", rows:["C","D","H"], mode:"green", why:()=>"Blocks a model call before there are examples, and a payment before an approval exists.", on:()=>mode==="green"},
+ {id:"approval", name:"Approval before money moves", rows:["D"], coming:true, why:()=>"Your design has an unattended money step. Not built in v1: you get a Decide item and a tripwire warning.", on:()=>false},
+];
+
+const byId = Object.fromEntries(C.map(c=>[c.id,c]));
+let mode = "green", hasHost = false;
+const S = {};
+const PRESETS = {safety:[], rec:["backlog","pm","dev","reviewer","alerts","kpis"], all:C.filter(c=>!c.coming).map(c=>c.id)};
+const designNeeds = c => (c.rows||[]).some(r=>FIRED[r]);
+const avail = c => !c.coming && (!c.mode || c.mode===mode) && (!c.host || hasHost);
+const need = sid => C.some(c=>S[c.id]&&S[c.id].on&&(c.safety||[]).includes(sid));
+const waived = c => designNeeds(c) && avail(c) && !S[c.id].on;
+
+function applyPreset(p){
+  for (const c of C) S[c.id] = {on: avail(c) && (c.locked || designNeeds(c) || PRESETS[p].includes(c.id)), waiver:{by:"",reason:"",revisit:""}};
+  for (const c of C) if (S[c.id].on) closeNeeds(c.id);
+  document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.preset===p));
+  flash(""); render();
+}
+function closeNeeds(id, added=[]){
+  for (const n of byId[id].needs||[]) if (avail(byId[n]) && !S[n].on){ S[n].on=true; S[n].addedBy=id; added.push(byId[n].name); closeNeeds(n, added); }
+  return added;
+}
+function dependents(id){ return C.filter(c=>(c.needs||[]).includes(id) && S[c.id].on); }
+
+function toggle(id, on){
+  const c = byId[id];
+  if (on){
+    const blocked = (c.needs||[]).map(n=>byId[n]).filter(n=>!avail(n));
+    if (blocked.length){ flash(`${c.name} needs ${blocked.map(b=>b.name).join(", ")}, which isn't available here.`); return render(); }
+    S[id].on = true; delete S[id].addedBy;
+    const added = closeNeeds(id);
+    flash(added.length ? `Also added, because ${c.name} needs them: ${added.join(", ")}.` : "");
+  } else {
+    const gone = [], walk = x => dependents(x).forEach(d=>{ if(!gone.includes(d)){gone.push(d); walk(d.id);} });
+    walk(id);
+    if (gone.length && !confirm(`Removing ${c.name} also removes: ${gone.map(d=>d.name).join(", ")}. Go ahead?`)) return render();
+    S[id].on = false; gone.forEach(d=>S[d.id].on=false); flash("");
+  }
+  render();
+}
+let flashMsg = ""; function flash(m){ flashMsg = m; }
+const filesOf = c => typeof c.files==="object" ? c.files[mode] : c.files;
+
+function card(c){
+  const s = S[c.id], el = document.createElement("div");
+  const isNa = !avail(c), isW = waived(c);
+  el.className = "card" + (s.on?"":" off") + (isNa?" na":"") + (isW?" waived":"");
+  let flag = "", plain = false;
+  if (c.coming){ flag = c.coming; plain = true; }
+  else if (c.host && !hasHost){ flag = "No CI host found in Step 1."; plain = true; }
+  else if (isNa){ flag = "New repos only in v1."; plain = true; }
+  else if (isW) flag = "Your design needs this (an unattended step). Leaving it out is recorded as your decision:";
+  else if (designNeeds(c)){ flag = "Your design needs this: a step runs unattended."; plain = true; }
+  else if (s.addedBy){ flag = `Added because ${byId[s.addedBy].name} needs it.`; plain = true; }
+  const deps = (c.needs||[]).map(n=>byId[n].name);
+  el.innerHTML = `
+    ${c.locked?'<span class="badge">always</span>':c.coming?'<span class="badge">coming</span>':""}
+    <div class="top">
+      <input type="checkbox" ${s.on?"checked":""} ${c.locked||isNa?"disabled":""} aria-label="${c.name}">
+      <div><div class="kind">${KIND[c.kind]}</div><div class="name">${c.name}</div></div>
+    </div>
+    <div class="does">${c.does}</div>
+    <div class="meta"><span>work done by: ${c.who}</span>${deps.length?`<span>needs: ${deps.join(", ")}</span>`:""}</div>
+    ${flag?`<div class="flag${plain?" plain":""}">${flag}</div>`:""}
+    ${isW?`<div class="waiver">
+      <label>Who decides</label><input data-k="by" value="${s.waiver.by}" placeholder="your name">
+      <label>Why</label><input data-k="reason" value="${s.waiver.reason}" placeholder="e.g. nothing deployed until v2">
+      <label>Look again on</label><input data-k="revisit" type="date" value="${s.waiver.revisit}">
+    </div>`:""}
+    ${filesOf(c)&&!c.coming?`<details><summary>what it puts in the repo</summary><div class="files">${filesOf(c)}</div></details>`:""}`;
+  el.querySelector("input[type=checkbox]").addEventListener("change", e=>toggle(c.id, e.target.checked));
+  el.querySelectorAll(".waiver input").forEach(i=>i.addEventListener("input", e=>{ s.waiver[e.target.dataset.k]=e.target.value; summary(); }));
+  return el;
+}
+
+function render(){
+  const root = document.getElementById("lanes"); root.innerHTML = "";
+  for (const L of LANES){
+    const col = document.createElement("div"); col.className = "lane";
+    col.innerHTML = `<h2>${L.t}</h2><div class="sub">${L.s}</div>`;
+    C.filter(c=>c.lane===L.id).forEach(c=>col.appendChild(card(c)));
+    root.appendChild(col);
+  }
+  document.getElementById("safety").innerHTML = SAFETY.map(x=>{
+    const on = x.on() && !(x.mode && x.mode!==mode);
+    const tag = x.coming ? " · coming" : (x.mode && x.mode!==mode) ? " · new repos only" : need(x.id) && !FIRED.C ? " · because of the dev session workflow" : "";
+    return `<li class="${on?"on":""}"><b>${on?"✓":"–"} ${x.name}${tag}</b><span class="why">${x.why()}</span></li>`;
+  }).join("");
+  summary(); convo();
+}
+
+function summary(){
+  const on = C.filter(c=>S[c.id].on);
+  for (const k of ["agent","file","conn","mon"]) document.getElementById("n-"+k).textContent = on.filter(c=>c.kind===k).length;
+  document.getElementById("n-safe").textContent = SAFETY.filter(x=>x.on() && !(x.mode && x.mode!==mode)).length;
+  const w = C.filter(waived), incomplete = w.filter(c=>!S[c.id].waiver.by||!S[c.id].waiver.reason||!S[c.id].waiver.revisit);
+  const msgs = [];
+  if (flashMsg) msgs.push(`<div class="msg">${flashMsg}</div>`);
+  if (incomplete.length) msgs.push(`<div class="msg warn">Leaving out something your design needs: add a name, a reason and a date first.</div>`);
+  if (FIRED.D) msgs.push(`<div class="msg warn">Your money step runs unattended and the approval check isn't in v1. You'll get a Decide item.</div>`);
+  if (S.workflow.on) msgs.push(`<div class="msg">The dev session workflow starts paused. You switch it on in harness/autonomy.json.</div>`);
+  document.getElementById("msgs").innerHTML = msgs.join("");
+  document.getElementById("go").disabled = incomplete.length>0;
+  const comp = {};
+  for (const c of C){
+    const s = S[c.id], e = {on:s.on};
+    if (c.coming) e.notInV1 = true; else if (!avail(c)) e.unavailable = c.host?"no CI host":"new repos only";
+    if (c.locked) e.why = "always"; else if (designNeeds(c)) e.why = "design: row " + c.rows.filter(r=>FIRED[r]).join(", ");
+    if (s.addedBy) e.addedFor = s.addedBy;
+    if (waived(c)) e.waiver = {...s.waiver};
+    comp[c.id] = e;
+  }
+  const safety = Object.fromEntries(SAFETY.map(x=>[x.id, x.coming?"notInV1":(x.mode&&x.mode!==mode)?"n/a":x.on()?"on":"off"]));
+  document.getElementById("json").textContent = JSON.stringify({version:1, mode:mode==="green"?"greenfield":"brownfield", decidedBy:"…", decidedOn:"2026-10-10", components:comp, safety}, null, 2);
+}
+
+function convo(){
+  const line = c => {
+    const s = S[c.id];
+    const box = c.coming ? "[ — ]" : !avail(c) ? "[n/a]" : s.on ? "[x]" : "[ ]";
+    let tail = "";
+    if (c.coming) tail = " — not in v1";
+    else if (!avail(c)) tail = c.host ? " — no CI host" : " — new repos only";
+    else if (c.locked) tail = " — always";
+    else if (waived(c)) tail = " — your design needs this; you've left it out";
+    else if (designNeeds(c)) tail = " — your design needs this";
+    return `  ${box} ${c.name}: ${c.does.split(". ")[0].replace(/\.$/,"")}.${tail}`;
+  };
+  const out = ["Here's what I can put in your repo. Nothing is written yet.", ""];
+  for (const L of LANES){ out.push(L.t + ":"); C.filter(c=>c.lane===L.id).forEach(c=>out.push(line(c))); out.push(""); }
+  out.push("Underneath all of it, always: an off switch and runbook, commit checks, 5–10 examples you");
+  out.push("confirm, and a status ledger" + (FIRED.C?", plus replay on model changes because a step calls a model":"") + ".");
+  out.push("", "Tell me in one message what to add or drop, or say \"as listed\".");
+  document.getElementById("convo").textContent = out.join("\n");
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById("m-green").setAttribute("aria-pressed", m==="green");
+  document.getElementById("m-brown").setAttribute("aria-pressed", m==="brown");
+  applyPreset(document.querySelector('[data-preset][aria-pressed=true]').dataset.preset);
+}
+function setView(v){
+  document.getElementById("t-map").setAttribute("aria-pressed", v==="map");
+  document.getElementById("t-convo").setAttribute("aria-pressed", v==="convo");
+  document.getElementById("v-map").classList.toggle("hidden", v!=="map");
+  document.getElementById("v-convo").classList.toggle("hidden", v!=="convo");
+}
+document.getElementById("m-green").onclick = ()=>setMode("green");
+document.getElementById("m-brown").onclick = ()=>setMode("brown");
+document.getElementById("t-map").onclick = ()=>setView("map");
+document.getElementById("t-convo").onclick = ()=>setView("convo");
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+document.getElementById("go").onclick = ()=>alert("Wireframe: the installer would now write harness/choices.json and install only these.");
+document.getElementById("facts").innerHTML = FACTS.map(f=>`<span class="chip">${f}</span>`).join("");
+applyPreset("rec");
+</script>
+</body>
+</html>

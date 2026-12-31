@@ -1,0 +1,115 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "Quoting — crawl (an agent drafts, Sam approves)",
+  "purpose": "Turn a customer's quote request into a priced quote in their inbox, checked by Sam before it goes out.",
+  "process": "Quoting",
+  "level": "crawl",
+  "runs": 40,
+  "rate": 45,
+  "currency": "€",
+  "subscriptions": [],
+  "nodes": [
+    {
+      "id": "request",
+      "type": "trigger",
+      "title": "Customer emails a quote request",
+      "config": {
+        "stage": "plan",
+        "fields": [
+          { "label": "Volume", "value": "About 40 quote requests a month, one quote each." }
+        ]
+      }
+    },
+    {
+      "id": "draft",
+      "type": "agent",
+      "title": "Agent drafts the quote JSON from the email",
+      "config": {
+        "stage": "plan",
+        "model": "Claude — Sonnet-class",
+        "mode": "api",
+        "api": 0.05,
+        "manualMinutes": 8,
+        "riskMarks": ["personal-data"],
+        "fields": [
+          { "label": "What the agent does", "value": "Reads the customer's email and writes the quote JSON Quote Builder takes: customer, lines, quantities, unit prices from the price list." }
+        ],
+        "reasoning": "Retyped from Sam typing the JSON by hand (10 min). ASSUMED: 8 of the 10 minutes are typing and move here; 2 move to draft-ok. ASSUMED: €0.05 per draft (placeholder, not live pricing)."
+      }
+    },
+    {
+      "id": "draft-ok",
+      "type": "gate",
+      "title": "Sam checks the draft against the email",
+      "config": {
+        "stage": "plan",
+        "manualMinutes": 3,
+        "fields": [
+          { "label": "Task description", "value": "Compare the draft with the email: items, quantities, customer. Fix or reject." },
+          { "label": "EXTRA minutes", "value": "1" }
+        ],
+        "reasoning": "Approval for draft (crawl). 2 min moved from typing + EXTRA: 1 min, ASSUMED: checking a draft he didn't write takes a little longer."
+      }
+    },
+    {
+      "id": "price",
+      "type": "tool",
+      "title": "Quote Builder prices it",
+      "config": {
+        "stage": "build",
+        "manualMinutes": 1,
+        "riskMarks": ["money"],
+        "fields": [
+          { "label": "Connector / note", "value": "index.html: discount tiers, VAT 24%, total. Unchanged." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "review",
+      "type": "gate",
+      "title": "Sam reviews the priced quote",
+      "config": {
+        "stage": "test",
+        "manualMinutes": 2,
+        "fields": [
+          { "label": "Task description", "value": "Read the total and the lines before the quote is sent. Nothing goes out unread." }
+        ],
+        "reasoning": "Unchanged from the baseline: Sam already looks at every quote before emailing it."
+      }
+    },
+    {
+      "id": "send",
+      "type": "tool",
+      "title": "Quote emailed to the customer",
+      "config": {
+        "stage": "deploy",
+        "manualMinutes": 2,
+        "riskMarks": ["customer-facing", "irreversible"],
+        "fields": [
+          { "label": "Connector / note", "value": "Sam's mail client. A sent quote can't be taken back." }
+        ],
+        "reasoning": "Unchanged from the baseline."
+      }
+    },
+    {
+      "id": "inbox",
+      "type": "output",
+      "title": "Quote in the customer's inbox",
+      "config": {
+        "stage": "operate",
+        "fields": [
+          { "label": "Definition of done", "value": "The customer has a correct, priced quote." }
+        ]
+      }
+    }
+  ],
+  "conns": [
+    { "from": "request", "to": "draft" },
+    { "from": "draft", "to": "draft-ok" },
+    { "from": "draft-ok", "to": "price" },
+    { "from": "price", "to": "review" },
+    { "from": "review", "to": "send" },
+    { "from": "send", "to": "inbox" }
+  ]
+}

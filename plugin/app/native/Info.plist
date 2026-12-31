@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.botracer.installer.mic</string>
+  <key>CFBundleName</key>
+  <string>Botracer mic</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Botracer listens while you hold the chat's mic on, and turns your words into text on this Mac.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Botracer turns your speech into text on this Mac, so you can speak into the chat. No audio leaves the Mac.</string>
+</dict>
+</plist>

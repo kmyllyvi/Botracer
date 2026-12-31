@@ -1,0 +1,166 @@
+{
+  "note": "Botracer's install: the v1 catalogue, each KPI on or off for this install. Targets are Kimmo's to tune, here and nowhere else. A new KPI is a catalogue change (gap log).",
+  "kpis": [
+    {
+      "id": "gates-green",
+      "group": "discipline",
+      "question": "Do the gates pass?",
+      "target": "all",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "hook-on",
+      "group": "discipline",
+      "question": "Is the hook on?",
+      "target": "on",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "lessons-gated",
+      "group": "discipline",
+      "question": "Do lessons become gates?",
+      "target": ">= 80%",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "worst-guarded",
+      "group": "discipline",
+      "question": "Is each step's worst break tested?",
+      "target": "all",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "backlog-moving",
+      "group": "delivery",
+      "question": "Is the backlog moving?",
+      "target": "rising",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "intent-built",
+      "group": "delivery",
+      "question": "Is the intent getting built?",
+      "target": "rising",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "loop-first-try",
+      "group": "delivery",
+      "question": "Does the loop get items right first time?",
+      "target": ">= 70%",
+      "provisional": true,
+      "on": true
+    },
+    {
+      "id": "loop-parked",
+      "group": "delivery",
+      "question": "How often does the loop give up?",
+      "target": "<= 30%",
+      "provisional": true,
+      "on": true
+    },
+    {
+      "id": "loop-minutes",
+      "group": "delivery",
+      "question": "How long does an item take?",
+      "target": "<= 15 min",
+      "provisional": true,
+      "on": true
+    },
+    {
+      "id": "review-findings",
+      "group": "quality",
+      "question": "Does the review keep finding things?",
+      "target": "falling",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "open-errors",
+      "group": "quality",
+      "question": "Are errors getting fixed?",
+      "target": "0",
+      "provisional": false,
+      "on": false,
+      "why": "no production: nothing runs that can raise errors (no run sign)"
+    },
+    {
+      "id": "cases-cover",
+      "group": "quality",
+      "question": "Are model steps covered by cases?",
+      "target": ">= 100%",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "alert-route",
+      "group": "run",
+      "question": "Would a failure reach a person?",
+      "target": "on",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "alerts-delivered",
+      "group": "run",
+      "question": "Did alerts reach a person?",
+      "target": "all",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "cost-known",
+      "group": "run",
+      "question": "Do we know what a run costs?",
+      "target": "all",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "loop-spend",
+      "group": "run",
+      "question": "What does an item cost?",
+      "target": "",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "decisions-open",
+      "group": "attention",
+      "question": "Are decisions waiting on the owner?",
+      "target": "0",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "setup-open",
+      "group": "attention",
+      "question": "Is setup finished?",
+      "target": "0",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "drafts-waiting",
+      "group": "attention",
+      "question": "Are case drafts waiting for a person?",
+      "target": "0",
+      "provisional": false,
+      "on": true
+    },
+    {
+      "id": "status-fresh",
+      "group": "attention",
+      "question": "Is the status being recorded?",
+      "target": "<= 8 days",
+      "provisional": true,
+      "on": true
+    }
+  ]
+}

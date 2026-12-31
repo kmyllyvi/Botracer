@@ -1,0 +1,5 @@
+# Extra rules for this fixture, added to sim/allowlist by run.sh.
+# Greenfield needs a skeleton, so the npm registry is reachable here only.
+Bash(npm:*)
+Bash(npx:*)
+Bash(./node_modules/.bin/*)

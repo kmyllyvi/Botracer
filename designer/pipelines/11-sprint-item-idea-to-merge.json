@@ -1,0 +1,51 @@
+{
+  "format": "gate-and-ledger/v3",
+  "name": "One sprint item — idea to merge (level 2, person reviews)",
+  "purpose": "How one idea becomes merged code in this repo today: the PM agent shapes it, the owner confirms, the dev session workflow builds it test first inside the checks, the Reviewer reads it, and a person says yes before merge.",
+  "process": "Sprint item",
+  "level": "walk",
+  "iteration": { "name": "sprint", "weeks": 2 },
+  "runs": 6,
+  "rate": 72,
+  "currency": "€",
+  "subscriptions": [],
+  "nodes": [
+    { "id": "idea", "type": "trigger", "title": "Idea or request arrives",
+      "config": { "stage": "plan", "fields": [
+        { "label": "Where from", "value": "The owner, Slack, or a lesson. Team of 1-2." },
+        { "label": "Figures", "value": "ASSUMED: 6 items per sprint, €72/h. Placeholders for the owner to correct." } ] } },
+    { "id": "pm-draft", "type": "agent", "title": "PM agent drafts the backlog item",
+      "config": { "stage": "plan", "model": "Claude — Sonnet-class", "mode": "subscription",
+        "fields": [ { "label": "What the agent does", "value": "Writes the item into backlog.md with a done-when; asks rather than guesses." } ],
+        "reasoning": "ASSUMED cost: covered by the owner's Claude plan." } },
+    { "id": "confirm", "type": "gate", "title": "Owner confirms the item",
+      "config": { "stage": "plan", "manualMinutes": 10, "fields": [
+        { "label": "Task description", "value": "Read the draft, fix the done-when, mark it ready." },
+        { "label": "Waits here", "value": "Likely bottleneck: items sit until the owner has a moment." } ] } },
+    { "id": "build", "type": "agent", "title": "Dev session workflow builds it, test first",
+      "config": { "stage": "build", "model": "Claude — Sonnet-class", "mode": "subscription",
+        "fields": [ { "label": "What the agent does", "value": "Failing tests first, then code. Caps: 3 tries, 30 minutes." } ],
+        "reasoning": "ASSUMED: covered by the owner's plan." } },
+    { "id": "checks", "type": "tool", "title": "Guard, commit checks and tripwires",
+      "config": { "stage": "verify", "fields": [
+        { "label": "What it does", "value": "Blocks deleted tests, protected files, new packages, secrets. Red sends it back to build or parks it." } ] } },
+    { "id": "review-agent", "type": "agent", "title": "Reviewer agent reads the diff",
+      "config": { "stage": "verify", "model": "Claude — Sonnet-class", "mode": "subscription",
+        "fields": [ { "label": "Reports, doesn't fix", "value": "Never the author. Findings go to a Harden backlog item." } ] } },
+    { "id": "human-review", "type": "gate", "title": "Person approves the pull request",
+      "config": { "stage": "verify", "manualMinutes": 20, "fields": [
+        { "label": "Task description", "value": "Read the change and the Reviewer's notes; merge or send back." },
+        { "label": "Waits here", "value": "Second likely bottleneck: with 1-2 people, PRs queue for the same person who confirms items." } ] } },
+    { "id": "merged", "type": "output", "title": "Merged to develop; status ledger recorded",
+      "config": { "stage": "run", "fields": [ { "label": "Then", "value": "Lesson agent picks up any correction." } ] } }
+  ],
+  "conns": [
+    { "from": "idea", "to": "pm-draft" },
+    { "from": "pm-draft", "to": "confirm" },
+    { "from": "confirm", "to": "build" },
+    { "from": "build", "to": "checks" },
+    { "from": "checks", "to": "review-agent" },
+    { "from": "review-agent", "to": "human-review" },
+    { "from": "human-review", "to": "merged" }
+  ]
+}

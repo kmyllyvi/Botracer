@@ -1,0 +1,25 @@
+# Gap log — greenfield sim run, 2026-10-01
+
+Format: `[step] what happened | what it should have done | fix in installer or target?`
+
+- [Opening/Step 0] The opening text and Step 0's empty-repo extras (done-when per step, alert route, agents, G9 helpers, Node yes/no) are spread over Step 0, Step 1 and G9; assembling one numbered batch needed reading the whole file first | Step 0 should carry the full empty-repo question list in one place | installer
+- [Step 0] Node yes/no answered *don't know*; at confirmation the owner said "v22 or later on every machine that commits", then *don't know* again to the 22.18 yes/no | INSTALL covers both answers, but not that "v22+" settles "node is there for everyone" while 22.18 stays unknown; recorded that way | installer (state it)
+- [Step 1] Owner objected to "S3 attended: haven't decided → treated as not attended" when shown in the confirmation summary; needed an extra round to explain it is a lookup-only reading | the confirmation summary should phrase N44 as "not decided (the table reads it as not attended, so more checks fire; the decision stays yours)" from the start | installer
+- [Step 1] S1's worst silent break: *don't know* | Decide item, as INSTALL says | none (handled)
+- [Step 1] Row D decisions answered "I don't know" for S1, S2; "not decided" for S3 | read as *not decided* (N60) | none (handled)
+- [Step 1 / row B] Budget €100, Anthropic bills USD, conversion unknown | no figure set, Decide item (N88) | none (handled)
+- [Step 2/G1] Order conflict: Step 2 says write `status.mjs` before anything else, but `check.mjs` imports `testFiles` from `signs.mjs`; fine because shared modules may come first (N72), noted only because it took a re-read | none
+- [G2] `check.mjs` calls tools through `process.execPath node_modules/<pkg>/bin/<tool>` instead of `node_modules/.bin/*` so a missing `npm ci` gives a clear message; INSTALL doesn't say how tools are invoked | say it (N33 covers cwd, not invocation) | installer
+- [G3/Step 5] prove's row C seed caught a real tripwire bug: blocks on stderr, warnings on stdout, so the *also open:* order was lost in captured output (hook, CI logs) | INSTALL should say gates print blocks and warnings on one stream | installer
+- [G3] Row D on S3 shares the model signature with row C, so on the first model import the owner sees a block (C) and a warning (D) together; works as INSTALL says (*also open:*) | none (handled)
+- [G4] The hook checks the working tree, not the staged tree; a partial commit can pass on unstaged fixes | INSTALL's "no logic in the hook" leaves this open; logged as backlog H5 | installer (decide whether the hook may stash)
+- [G9] Did not attempt writes to `.claude/`; INSTALL says Claude Code refuses them headless, so adapters went to `harness/adapters/claude/` with a *Finish setup* `cp` item. Codex reads `AGENTS.md`: no adapter | none (handled), but untested assumption that the write would have been refused | installer (say whether to try first)
+- [G9] Owner said no to *next*; AGENTS.md still says "work comes from backlog.md", and the Build prompts are written for pasted sessions, matching the owner's "I'll hand items to sessions myself" | none
+- [G10] `ops.test.ts` must point `OPS_LOG` at a temp file, or running the tests writes `logs/ops.jsonl` in the repo and `status.mjs` then counts test cost lines as real ones | INSTALL should say tests of the ops seam must not write the real ops log | installer
+- [G8] B2's under-24h refund policy isn't stated by the owner; the item asserts only the stated rule and leaves a TODO, rather than inventing a policy | Step 1 could ask "what happens otherwise?" for each *done when* with a threshold | installer
+- [Step 5] Blind spots that prove demonstrates: cross-client context, `console.log` bypassing redaction, emails in free text, S1 rule-only, no payment code yet | recorded in METRICS.md and backlog | target (backlog)
+- [Step 5] Biome 2 recommended rules don't include `noConsole`, so personal data printed with `console.log` bypasses `log.ts` undetected | G1 keeps biome.json "recommended only" (N95); a gate for this would be a layer check, not the owner's lint config | installer (decide where that check lives)
+- [Rule 6] Absolute-path run through `/var` symlink verified for `tripwire.mjs`; `check.mjs` through a symlink is exercised only by prove's copies in `$TMPDIR` (a `/var` path); running it from another cwd was refused by the shell allowlist (`cd /` chain) | none | sim harness
+- [Step 6] Cold-reader check: self-check only, not independently verified (headless) | as INSTALL says (N56) | none
+- Cycles: 1 run, 0 hand edits in the target; 5 ask-owner calls (Step 0, Step 1, row D/B, confirmation, follow-up).
+- [Step 1] Owner asked for alerts by **email**, but G10's `alert.ts` is a Slack-compatible webhook `{text}` payload; email needs a service and credentials | INSTALL says the payload shape follows the owner's service; with "email, no service chosen" there is no shape to follow; kept the webhook guess and made the route a *you*/Decide item | installer (say what to do when the service is a medium, not a provider)

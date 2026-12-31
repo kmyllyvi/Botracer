@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost-first redesign — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f5f2; --surface:#ffffff; --surface-2:#f0f0ec; --border:#e2e2dc;
+    --ink:#1c1c1a; --ink-2:#6b6b64; --ink-3:#9a9a90;
+    --accent:#2f6bff; --accent-bg:#eaf0ff;
+    --good:#0f8a5f; --good-bg:#e6f6ee; --warn:#b5761a; --warn-bg:#fbf1df;
+    --type-trigger:#3b82f6; --type-agent:#7c3aed; --type-tool:#0d9488;
+    --type-human:#d97706; --type-output:#db2777;
+    --aug-grad:linear-gradient(135deg,#7c3aed 0%,#d97706 100%);
+    --aug-bg:#f3edf9;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --sans:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+  .mono{font-family:var(--mono)}
+
+  .topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .brand{font-weight:700;letter-spacing:-.02em}
+  .brand small{display:block;font-size:9px;letter-spacing:.14em;color:var(--ink-3);font-weight:600}
+  .tabs{display:flex;background:var(--surface-2);border-radius:8px;padding:2px}
+  .tabs button{border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:6px;color:var(--ink-2);cursor:pointer}
+  .tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .spacer{flex:1}
+  .pill{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:500;color:var(--ink-2)}
+
+  /* verdict bar — the hero */
+  .verdict{display:flex;align-items:stretch;gap:16px;padding:14px 16px;background:linear-gradient(180deg,#fff,#fbfbf9);border-bottom:1px solid var(--border)}
+  .ai-actions{display:flex;flex-direction:column;gap:8px;justify-content:center;padding-right:16px;border-right:1px solid var(--border)}
+  .btn-ai{display:flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-ai.primary{background:var(--accent);color:#fff}
+  .btn-ai.ghost{background:var(--accent-bg);color:var(--accent)}
+  .money{display:flex;align-items:center;gap:24px;flex:1}
+  .money .lbl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:2px}
+  .money .amt{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.01em}
+  .money .amt.strike{color:var(--ink-3);text-decoration:line-through;font-weight:400}
+  .money .amt.save{color:var(--good)}
+  .arrow{color:var(--ink-3);font-size:20px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+  .chip.good{background:var(--good-bg);color:var(--good)}
+  .chip.warn{background:var(--warn-bg);color:var(--warn)}
+  .verdict-right{display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:flex-end}
+
+  .app{display:grid;grid-template-columns:196px 1fr 344px;height:calc(100vh - 128px);min-height:520px}
+  .palette{border-right:1px solid var(--border);padding:12px;overflow:auto}
+  .palette h3{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:2px 0 10px}
+  .block-card{display:flex;gap:9px;align-items:flex-start;padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--surface);margin-bottom:8px;cursor:grab}
+  .block-card.aug{border-color:#e4d5f0;background:linear-gradient(180deg,#fff,var(--aug-bg))}
+  .dot{width:24px;height:24px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;position:relative}
+  .dot sup{font-size:8px;position:absolute;top:2px;right:3px}
+  .block-card b{font-size:12.5px;font-weight:600}
+  .block-card b .tag{font-size:9px;font-weight:700;letter-spacing:.04em;color:#8a5cc4;background:var(--aug-bg);padding:1px 5px;border-radius:5px;margin-left:5px;vertical-align:1px}
+  .block-card span{display:block;font-size:11px;color:var(--ink-2);line-height:1.3}
+
+  .canvas{position:relative;overflow:auto;background:radial-gradient(circle at 1px 1px,#e5e5df 1px,transparent 0) 0 0/22px 22px}
+  .node{position:absolute;width:190px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .node .hd{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border)}
+  .node .hd b{font-size:12.5px;font-weight:600;flex:1}
+  .node .bd{padding:9px 10px;font-size:11.5px;color:var(--ink-2)}
+  .costchip{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:6px;background:var(--surface-2)}
+  .costchip.human{background:var(--warn-bg);color:var(--warn)}
+  .costchip.aug{background:var(--aug-bg);color:#7c3aed}
+  .node.t-trigger .dot{background:var(--type-trigger)} .node.t-agent .dot{background:var(--type-agent)}
+  .node.t-human .dot{background:var(--type-human)} .node.t-output .dot{background:var(--type-output)}
+  .node.t-tool .dot{background:var(--type-tool)} .node.t-aug .dot{background:var(--aug-grad)}
+  .node.t-aug{border-color:#e4d5f0}
+  .node.t-aug .hd{background:linear-gradient(180deg,var(--aug-bg),#fff)}
+  svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  svg.wires path{stroke:#c9c9c1;stroke-width:2;fill:none}
+
+  .ledger{border-left:1px solid var(--border);background:var(--surface);overflow:auto;padding:14px}
+  .ledger h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+  .ledger .sub{font-size:12px;color:var(--ink-2);margin-bottom:12px}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border)}
+  .row .name{display:flex;align-items:center;gap:8px}
+  .swatch{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+  .swatch.aug{background:var(--aug-grad)}
+  .row .val{font-family:var(--mono);font-weight:600}
+  .row.total{border-bottom:0;border-top:2px solid var(--ink);margin-top:4px;padding-top:9px}
+  .row.total .val{font-size:16px}
+  .grp-lbl{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 2px}
+  .formula{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);padding:2px 0 3px 17px}
+  .formula.split{color:#8a5cc4}
+  .callout{margin-top:14px;background:var(--aug-bg);border:1px solid #e4d5f0;border-radius:10px;padding:11px 12px}
+  .callout .who{display:flex;align-items:center;gap:7px;font-weight:700;color:#7c3aed;font-size:12px;margin-bottom:5px}
+  .callout p{margin:0;font-size:12.5px;color:#4a3560}
+  .callout .mini{display:flex;gap:8px;margin-top:9px}
+  .callout .mini button{flex:1;border:1px solid #e0cff0;background:#fff;color:#7c3aed;border-radius:7px;padding:6px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+  .flag{font-size:10px;color:var(--ink-3);margin-top:10px;font-style:italic}
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Gate &amp; Ledger<small>WORKFLOW DESIGNER</small></div>
+    <div class="tabs"><button class="on">Workflow</button><button>Tools</button></div>
+    <div class="spacer"></div>
+    <div class="pill mono">Support ticket triage</div>
+    <div class="pill">Runs / mo · <b class="mono" style="color:var(--ink)">400</b></div>
+    <div class="pill">walk ▾</div>
+  </div>
+
+  <div class="verdict">
+    <div class="ai-actions">
+      <button class="btn-ai primary">✦ Design with AI</button>
+      <button class="btn-ai ghost">⤬ Challenge this design</button>
+    </div>
+    <div class="money">
+      <div><div class="lbl">Manual today</div><div class="amt strike">$3,800<span style="font-size:12px">/mo</span></div></div>
+      <div class="arrow">→</div>
+      <div><div class="lbl">This design</div><div class="amt">$1,870<span style="font-size:12px">/mo</span></div></div>
+      <div class="arrow">→</div>
+      <div><div class="lbl">You save</div><div class="amt save">$1,930<span style="font-size:12px">/mo</span></div></div>
+    </div>
+    <div class="verdict-right">
+      <span class="chip good">51% cheaper than by hand</span>
+      <span class="chip warn">2 human touchpoints (was 3)</span>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="palette">
+      <h3>Blocks — drag on</h3>
+      <div class="block-card"><span class="dot" style="background:var(--type-trigger)">⚡</span><div><b>Trigger</b><span>what starts a run</span></div></div>
+      <div class="block-card"><span class="dot" style="background:var(--type-agent)">✦</span><div><b>Agent task</b><span>AI does it, autonomously</span></div></div>
+      <div class="block-card aug"><span class="dot" style="background:var(--aug-grad)">☻<sup>✦</sup></span><div><b>Augmented<span class="tag">NEW</span></b><span>a person + AI, together</span></div></div>
+      <div class="block-card"><span class="dot" style="background:var(--type-tool)">⚙</span><div><b>Tool call</b><span>deterministic, no model</span></div></div>
+      <div class="block-card"><span class="dot" style="background:var(--type-human)">☻</span><div><b>Human actor</b><span>a person, alone — costs time</span></div></div>
+      <div class="block-card"><span class="dot" style="background:var(--type-output)">▣</span><div><b>Output</b><span>where it hands off</span></div></div>
+    </aside>
+
+    <div class="canvas">
+      <svg class="wires">
+        <path d="M206,92 C222,92 222,80 226,80"/>
+        <path d="M416,80 C432,80 432,80 436,80"/>
+        <path d="M531,118 C531,150 531,150 531,196"/>
+        <path d="M436,224 C400,224 340,224 322,224"/>
+      </svg>
+
+      <div class="node t-trigger" style="left:16px;top:64px">
+        <div class="hd"><span class="dot">⚡</span><b>New ticket</b></div>
+        <div class="bd">Zendesk webhook<br><span class="costchip mono">$0 · no cost</span></div>
+      </div>
+
+      <div class="node t-agent" style="left:226px;top:44px">
+        <div class="hd"><span class="dot">✦</span><b>Classify &amp; tag</b></div>
+        <div class="bd">Claude — Haiku-class<br><span class="costchip mono">API $20/mo</span></div>
+      </div>
+
+      <div class="node t-aug" style="left:436px;top:44px">
+        <div class="hd"><span class="dot">☻<sup>✦</sup></span><b>Draft reply</b></div>
+        <div class="bd">Kimmo + Claude · 50/50<br><span class="costchip aug mono">$1,240 · ½ human + AI</span></div>
+      </div>
+
+      <div class="node t-human" style="left:436px;top:196px">
+        <div class="hd"><span class="dot">☻</span><b>Approve sensitive</b></div>
+        <div class="bd">Kimmo · 1.5 min/run<br><span class="costchip human mono">$600/mo</span></div>
+      </div>
+
+      <div class="node t-tool" style="left:132px;top:196px">
+        <div class="hd"><span class="dot">⚙</span><b>Send response</b></div>
+        <div class="bd">Zendesk API<br><span class="costchip mono">$10/mo</span></div>
+      </div>
+    </div>
+
+    <aside class="ledger">
+      <h2>Cost ledger</h2>
+      <div class="sub">Every number expands to its formula.</div>
+
+      <div class="grp-lbl">Manual today — the baseline</div>
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-human)"></span>Triage &amp; tag</div><div class="val">$800</div></div>
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-human)"></span>Draft reply</div><div class="val">$2,400</div></div>
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-human)"></span>Review &amp; send</div><div class="val">$600</div></div>
+      <div class="row total"><div class="name">Manual / mo</div><div class="val">$3,800</div></div>
+
+      <div class="grp-lbl">This design</div>
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-agent)"></span>Classify &amp; tag</div><div class="val">$20</div></div>
+      <div class="formula">API $0.05/run × 400 runs</div>
+
+      <div class="row"><div class="name"><span class="swatch aug"></span>Draft reply · <b style="color:#7c3aed">augmented</b></div><div class="val">$1,240</div></div>
+      <div class="formula split">↳ human 50% — $60/hr × 3 min × 400 = $1,200</div>
+      <div class="formula split">↳ AI — $0.10/run × 400 = $40</div>
+
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-human)"></span>Approve sensitive</div><div class="val">$600</div></div>
+      <div class="formula">$60/hr × 1.5 min × 400 runs</div>
+      <div class="row"><div class="name"><span class="swatch" style="background:var(--type-tool)"></span>Send response</div><div class="val">$10</div></div>
+      <div class="row total"><div class="name">Design / mo</div><div class="val">$1,870</div></div>
+
+      <div class="callout">
+        <div class="who">☻<sup style="font-size:8px">✦</sup> &nbsp;HAL</div>
+        <p><b>Draft reply</b> is copiloted at the default 50/50. For routine tiers the AI can likely go further — drop to <b>20% human</b> → save another <b>$720/mo</b>. But tone-sensitive replies still need your hand; keep those at 50/50?</p>
+        <div class="mini"><button>Split the tiers &amp; re-price</button><button>Keep 50/50</button></div>
+      </div>
+
+      <div class="flag">Pricing is illustrative — hand-edit per node. Placeholder rates, Sep 2026.</div>
+    </aside>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Project › Workflow › Level (ux/31)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Tokens copied from index.html :root (light, prefers-color-scheme dark, and [data-theme=dark]). */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96; --accent-ink:#FFFFFF;
+    --good:#2F7350; --bad:#B0463E; --bad-bg:#F6E6E4;
+    --type-agent:#6B46C7; --type-tool:#0B6E77; --type-gate:#9C5209;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --accent-ink:#0C1119;
+      --good:#5FB98A; --bad:#D97A72; --bad-bg:#2E1E1D;
+      --type-agent:#A98FE0; --type-tool:#4FC2C9; --type-gate:#E0A059;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+    --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --accent-ink:#0C1119;
+    --good:#5FB98A; --bad:#D97A72; --bad-bg:#2E1E1D;
+    --type-agent:#A98FE0; --type-tool:#4FC2C9; --type-gate:#E0A059;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  *{ box-sizing:border-box; }
+  html{ font-size:17px; }
+  body{ margin:0; font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  button,input,select{ font-family:inherit; color:inherit; }
+  button:focus-visible,select:focus-visible,input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ---- mockup chrome (not product) ---- */
+  .wrap{ max-width:1260px; margin:0 auto; padding:24px 20px 90px; }
+  h1{ font-size:1.1rem; margin:0 0 6px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin:0 0 10px; line-height:1.5; }
+  .mock-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:32px 0 8px; }
+  .mock-label b{ color:var(--text); }
+  .theme-btn{ font-size:.75rem; padding:5px 10px; border:1px solid var(--border); background:var(--surface); border-radius:6px; cursor:pointer; }
+  .scroll-x{ overflow-x:auto; padding-bottom:6px; }
+  .frame{ position:relative; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--bg); display:flex; flex-direction:column; }
+  .frame.desk{ width:1180px; }
+  .frame.phone{ width:390px; flex:none; }
+  .phones{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .frame .sheet-backdrop{ position:absolute; z-index:5; }
+  .caption{ font-size:.74rem; color:var(--text-dim); margin:8px 0 0; max-width:68ch; line-height:1.45; }
+  .tag-off,.tag-on{ display:inline-block; font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; padding:1px 7px; border-radius:999px; border:1px solid var(--border); color:var(--text-dim); margin-left:8px; vertical-align:2px; }
+  .cards{ display:flex; flex-wrap:wrap; gap:22px 26px; align-items:flex-start; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px 14px; }
+  .card h4{ margin:0 0 8px; font-size:.78rem; font-weight:700; }
+  .card p{ margin:8px 0 0; font-size:.74rem; color:var(--text-dim); line-height:1.45; max-width:44ch; }
+  table.t{ border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:.78rem; }
+  table.t th,table.t td{ text-align:left; padding:7px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.t th{ font-size:.66rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); background:var(--surface-2); }
+  table.t td.m{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.74rem; }
+
+  /* ---- product CSS, copied from index.html ---- */
+  .topbar{ display:flex; flex-direction:column; gap:4px; padding:8px 20px; border-bottom:1px solid var(--border); background:var(--surface); flex:none; }
+  .topbar-row{ display:flex; align-items:center; gap:14px; min-height:34px; }
+  .topbar-row1{ flex-wrap:wrap; row-gap:4px; }
+  .topbar-row2{ gap:6px; }
+  .brand{ display:flex; flex-direction:column; line-height:1.1; margin-right:2px; }
+  .brand-name{ font-weight:700; font-size:1.05rem; letter-spacing:-0.01em; white-space:nowrap; }
+  .brand-sub{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+  .divider-v{ width:1px; align-self:stretch; margin:4px 0; background:var(--border); flex:0 0 1px; }
+  .level-select{ border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:6px; padding:8px 9px; font-size:.8rem; }
+  .topbar-group{ display:flex; gap:6px; align-items:center; flex:none; }
+  .icon-btn{ border:1px solid var(--border); background:var(--surface-2); color:var(--text-dim); border-radius:6px; padding:9px 14px; font-size:.8rem; font-weight:600; cursor:pointer; white-space:nowrap; min-height:34px; line-height:1.2; }
+  .icon-btn:hover{ background:var(--border); color:var(--text); border-color:var(--accent); }
+  .icon-btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  .icon-btn.primary:hover{ opacity:.9; background:var(--accent); color:var(--accent-ink); }
+  .icon-btn:disabled{ opacity:.35; cursor:default; }
+  .icon-btn.force-focus{ outline:2px solid var(--accent); outline-offset:2px; }
+  .topbar-spacer{ flex:1; }
+  .total-chip{ display:flex; align-items:baseline; gap:8px; padding:8px 14px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); }
+  .total-chip .label{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; }
+  .total-chip .value{ font-size:1.05rem; font-weight:600; }
+  .mode-toggle{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .view-toggle{ flex:0 0 auto; }
+  .mode-toggle button{ flex:1; border:none; background:var(--surface-2); color:var(--text-dim); padding:9px 18px; font-size:.82rem; min-height:34px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+  .mode-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+  .strip{ display:flex; flex:1; min-height:70px; background-image:radial-gradient(var(--border) 1px, transparent 1px); background-size:22px 22px; }
+  .sheet-backdrop{ position:fixed; inset:0; z-index:50; background:rgba(12,16,24,.55); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .sheet{ width:min(680px,100%); max-height:86vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:18px; }
+  .sheet h3{ margin:0 0 4px; font-size:.95rem; }
+  .sheet-sub{ margin:0 0 12px; font-size:.75rem; color:var(--text-dim); line-height:1.5; }
+  .sheet-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+  .sheet-narrow{ width:min(440px,100%); }
+  .lock-mark{ width:11px; height:11px; margin-left:6px; vertical-align:-1px; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  .edition-mark{ display:inline-block; margin-left:6px; padding:1px 7px; border:1px solid var(--border); border-radius:999px; font-size:.62rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); vertical-align:1px; }
+  .invite-body{ font-size:.85rem; line-height:1.55; }
+  .invite-body p{ margin:0 0 10px; }
+  .invite-mail{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:600; color:var(--accent); text-decoration:underline; text-underline-offset:2px; word-break:break-all; }
+  .invite-fallback{ font-size:.75rem; color:var(--text-dim); margin:2px 0 0; }
+  .invite-link-btn{ background:none; border:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+
+  /* ---- NEW in ux/31 (spec §11): the three selectors as a two-column form grid.
+          Label column 5rem, box column 13rem, in every state and both editions. ---- */
+  .pipeline-identity{ display:grid; grid-template-columns:5rem 13rem; gap:4px 6px; align-items:center; flex:0 0 auto; }
+  .topbar-field{ display:contents; }
+  .topbar-field-label{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+  .topbar-field-box{ min-width:0; display:flex; align-items:center; gap:6px; }
+  .topbar-field-box > select, .topbar-field-box > input{ flex:1 1 0; min-width:0; width:100%; padding:6px 9px; }
+  .pipeline-identity .is-empty{ color:var(--text-dim); }
+  /* "Where this sits" block in the inspector */
+  .insp{ width:300px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .insp-title{ font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); font-weight:600; margin:0 0 8px; }
+  .insp-row{ display:grid; grid-template-columns:5rem 1fr; gap:6px; align-items:center; margin-bottom:6px; }
+  .insp-row label{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; }
+  .insp-row input,.insp-row select{ width:100%; border:1px solid var(--border); background:var(--surface-2); border-radius:6px; padding:6px 9px; font-size:.8rem; }
+  .insp-hint{ font-size:.7rem; color:var(--text-dim); line-height:1.4; margin:8px 0 0; }
+  .insp-sep{ border-top:1px solid var(--border); margin:12px 0 8px; }
+  .insp-stub{ font-size:.72rem; color:var(--text-dim); }
+  /* a native <select> list, drawn: the browser draws the real one */
+  .pop{ margin-top:4px; width:13rem; margin-left:calc(5rem + 6px); background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow); padding:4px; font-size:.8rem; }
+  .pop div{ padding:5px 8px; border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pop .sel{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .pop .act{ color:var(--accent); }
+  .pop .off{ color:var(--text-dim); }
+  .pop .sepl{ padding:0; margin:4px 6px; border-top:1px solid var(--border); }
+  .pop-wide{ width:19rem; }
+  .guides{ position:relative; }
+  .guides::after{ content:""; position:absolute; top:-4px; bottom:-4px; left:calc(5rem + 6px); border-left:1px dashed var(--accent); opacity:.55; pointer-events:none; }
+  .box-w{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 0; display:inline-flex; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 12 12"><rect x="2.25" y="5.25" width="7.5" height="5.5" rx="1.2"/><path d="M4 5.25V3.9a2 2 0 0 1 4 0v1.35"/></symbol>
+</svg>
+
+<div class="wrap">
+  <h1>Project › Workflow › Level: mockup for ux/31</h1>
+  <p class="mock-note">
+    Static mockup, built by hand from <code>index.html</code>'s CSS; <b>I have not opened it in a browser or measured it</b>.
+    Product CSS is copied; the form-grid rules added by ux/31 are marked "NEW" in the source. A native <code>&lt;select&gt;</code>'s
+    open list is drawn by the browser, so the lists here are drawn stand-ins. <b>Offline examples use the Trial-A project;
+    every online frame uses the seed Example team › Sprint delivery and contains no Trial-A text.</b>
+    <button class="theme-btn" id="themeBtn" type="button">Toggle dark</button>
+  </p>
+
+  <div class="mock-label"><b>1.</b> Offline, desktop 1180 px <span class="tag-off">offline</span></div>
+  <div class="scroll-x"><div class="frame desk" id="f-off-desk"></div></div>
+  <p class="caption">Open: <b>Trial-A › New feature › L1 · crawl</b>. Three rows, always, one shared label column and one shared
+    box edge (dashed guide in section 2). The ✎ rename button and the free-text name box are gone: names are derived.</p>
+
+  <div class="mock-label"><b>2.</b> The grid, pinned to container widths (dashed line = the shared box left edge) <span class="tag-off">offline</span></div>
+  <div class="cards">
+    <div class="card"><h4>Desktop 1180 px: container about 400 px</h4><div class="box-w guides" style="width:400px" id="g-400"></div></div>
+    <div class="card"><h4>390 px viewport: container 350 px</h4><div class="box-w guides" style="width:350px" id="g-350"></div></div>
+  </div>
+  <p class="caption">Not a wrapping row any more: a two-column grid (label 5rem, box 13rem). It cannot misalign because there is no second line to start
+    somewhere else. It is the same grid at every width; there is no side-by-side variant. Height: 3 × 30 px + 2 × 4 px, about 98 px.</p>
+
+  <div class="mock-label"><b>3.</b> What each selector offers (lists drawn; offline) <span class="tag-off">offline</span></div>
+  <div class="cards">
+    <div class="card"><h4>Project</h4><div class="guides" id="l-proj"></div>
+      <p>Existing projects, then "New project…". "No project" is listed only when some document has none.</p></div>
+    <div class="card"><h4>Workflow (Trial-A)</h4><div class="guides" id="l-wf"></div>
+      <p>The project's workflows in the order they were first seen, then (only when needed) unsorted documents by stored name, then "New workflow…".</p></div>
+    <div class="card"><h4>Level (New feature: L0–L2, no L3)</h4><div class="guides" id="l-lv"></div>
+      <p>Always the four levels in order. A level with no document is an action in its own slot: "Create L3 from L2".</p></div>
+  </div>
+
+  <div class="mock-label"><b>4.</b> Edge cases (67 §4) <span class="tag-off">offline</span></div>
+  <div class="cards">
+    <div class="card"><h4>4.1 Unsorted: no workflow set</h4><div class="guides" id="e-unsorted"></div>
+      <p>The document lists under its project's Workflow list by its stored name, marked "unsorted". Level shows its own level, or "no level". No "Create" actions until it has a workflow.</p></div>
+    <div class="card"><h4>4.1b No level yet (workflow set)</h4><div class="guides" id="e-nolevel"></div>
+      <p>It sits in its workflow. The Level box reads "no level" and the list adds that entry, so it can be reached and left.</p></div>
+    <div class="card"><h4>4.2 Two documents at one level</h4><div class="guides" id="e-dup"></div>
+      <p>Both are listed; the later one gets "(2)". Compare's existing note stays. No "Create" for a level that has a document.</p></div>
+    <div class="card"><h4>4.3 Create from the nearest lower level</h4><div class="guides" id="e-create"></div>
+      <p>Bug fixing has only L0, so L1, L2 and L3 all offer to copy L0. Choosing one makes the copy, opens it and changes nothing else.</p></div>
+    <div class="card"><h4>No project</h4><div class="guides" id="e-noproj"></div>
+      <p>Every document stored before this change has no project. It opens under "No project" until one is set.</p></div>
+  </div>
+
+  <div class="mock-label"><b>5.</b> Where the three values are edited: the inspector, no new panel <span class="tag-off">offline</span> <span class="tag-on">online: read-only</span></div>
+  <div class="cards">
+    <div class="card"><h4>Offline: editable</h4>
+      <div class="insp">
+        <div class="insp-title">Where this sits</div>
+        <div class="insp-row"><label for="i1">Project</label><input id="i1" value="Trial-A" list="dl-p"></div>
+        <div class="insp-row"><label for="i2">Workflow</label><input id="i2" value="New feature" list="dl-w"></div>
+        <div class="insp-row"><label for="i3">Level</label><select id="i3"><option>not set</option><option>L0 · baseline</option><option selected>L1 · crawl</option><option>L2 · walk</option><option>L3 · run</option></select></div>
+        <p class="insp-hint">Changing these moves this document to another place in the selectors above.</p>
+        <div class="insp-sep"></div><div class="insp-stub">Purpose &amp; context …<br>Runs per month · Rate · …</div>
+      </div>
+      <datalist id="dl-p"><option value="Trial-A"></datalist><datalist id="dl-w"><option value="New feature"><option value="Bug fixing"><option value="Improvement idea"></datalist>
+      <p>The block sits at the top of the existing inspector, above Purpose. Typing saves at once; the selectors above refresh when the field is left (change), not on every keystroke.</p>
+    </div>
+    <div class="card"><h4>Online: read-only, a click opens the invite</h4>
+      <div class="insp">
+        <div class="insp-title">Where this sits<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></div>
+        <div class="insp-row"><label>Project</label><input value="Example team" readonly aria-label="Project, editing is switched off in this preview"></div>
+        <div class="insp-row"><label>Workflow</label><input value="Sprint delivery" readonly aria-label="Workflow, editing is switched off in this preview"></div>
+        <div class="insp-row"><label>Level</label><input value="L1 · crawl" readonly aria-label="Level, editing is switched off in this preview"></div>
+        <p class="insp-hint">Changing these moves this document to another place in the selectors above.</p>
+        <div class="insp-sep"></div><div class="insp-stub">Purpose &amp; context …</div>
+      </div>
+      <p>Same block, same look, <code>readonly</code>. Click, Enter or Space on a field opens the invite ("Editing where this sits is switched off here."). Tab and arrow keys do nothing; typing never opens the modal.</p>
+    </div>
+  </div>
+
+  <div class="mock-label"><b>6.</b> "New project…" and "New workflow…": one small sheet, two modes <span class="tag-off">offline</span></div>
+  <div class="cards">
+    <div class="card"><h4>New project…</h4>
+      <div class="sheet sheet-narrow" style="box-shadow:none;width:360px">
+        <h3>New project</h3>
+        <p class="sheet-sub">Starts as an empty L0 · baseline. You can add L1 to L3 from it later.</p>
+        <div class="insp-row"><label for="n1">Project</label><input id="n1" value="" placeholder="e.g. Trial-A"></div>
+        <div class="insp-row"><label for="n2">First workflow</label><input id="n2" value="" placeholder="e.g. New feature"></div>
+        <div class="sheet-actions"><button class="icon-btn" type="button">Cancel</button><button class="icon-btn primary" type="button">Create</button></div>
+      </div></div>
+    <div class="card"><h4>New workflow…</h4>
+      <div class="sheet sheet-narrow" style="box-shadow:none;width:360px">
+        <h3>New workflow in Trial-A</h3>
+        <p class="sheet-sub">Starts as an empty L0 · baseline. You can add L1 to L3 from it later.</p>
+        <div class="insp-row"><label for="n3">Workflow</label><input id="n3" value="Bug fixing"></div>
+        <div class="sheet-msg" style="font-size:.74rem;color:var(--bad);margin-top:6px">A workflow named “Bug fixing” already exists in Trial-A.</div>
+        <div class="sheet-actions"><button class="icon-btn" type="button">Cancel</button><button class="icon-btn primary" type="button">Create</button></div>
+      </div>
+      <p>The second sheet shows the one error: a name that already exists in this project (compared ignoring case and spacing). Enter submits; Escape cancels; focus returns to the selector.</p></div>
+  </div>
+
+  <div class="mock-label"><b>7.</b> Online, desktop 1180 px <span class="tag-on">online</span></div>
+  <div class="scroll-x"><div class="frame desk" id="f-on-desk"></div></div>
+  <p class="caption">Same three selectors. Example team › Sprint delivery › L1 · crawl. Switching among the three seeded levels works; the entries that make
+    or change things are visible with "(switched off)" and open the invite.</p>
+  <div class="cards" style="margin-top:14px">
+    <div class="card"><h4>Online Project</h4><div class="guides" id="o-proj"></div></div>
+    <div class="card"><h4>Online Workflow</h4><div class="guides" id="o-wf"></div></div>
+    <div class="card"><h4>Online Level</h4><div class="guides" id="o-lv"></div></div>
+  </div>
+
+  <div class="mock-label"><b>8.</b> Online, after choosing "Create L3 from L2 (switched off)" <span class="tag-on">online</span></div>
+  <div class="scroll-x"><div class="frame desk" id="f-on-modal"></div></div>
+
+  <div class="mock-label"><b>9.</b> 390 px wide <span class="tag-off">offline</span> <span class="tag-on">online</span></div>
+  <div class="phones">
+    <div><div class="frame phone" id="f-off-phone"></div><p class="caption">Offline: Trial-A › Bug fixing › L0 · baseline.</p></div>
+    <div><div class="frame phone" id="f-on-phone"></div><p class="caption">Online: Example team › Sprint delivery › L2 · walk.</p></div>
+    <div><div class="frame phone" id="f-on-phone-modal"></div><p class="caption">Online, "New workflow… (switched off)" chosen.</p></div>
+  </div>
+
+  <div class="mock-label"><b>10.</b> Derived labels: which form appears where</div>
+  <table class="t">
+    <tr><th>Form</th><th>Example (offline)</th><th>Where it appears</th></tr>
+    <tr><td>Level, full</td><td class="m">L1 · crawl</td><td>The Level selector and its list; Compare column heads; Flow lane-chart row names; Risks "Other versions" lines; the Tools-board level filter chips and step-list labels; the verdict bar ("vs. L0 · baseline").</td></tr>
+    <tr><td>Level, short</td><td class="m">L1</td><td>Small pills only (<code>.analysis-level-pill</code>, <code>.lvl-pill</code>, the Tools-board card badges), with <code>title</code> and screen-reader text "L1 · crawl".</td></tr>
+    <tr><td>Context line</td><td class="m">Trial-A › New feature</td><td>Once at the head of each view that is scoped to one workflow (Compare, Tools board, Flow lane chart). Reuses the existing "Process: …" note on those views; no new element.</td></tr>
+    <tr><td>Long form</td><td class="m">Trial-A › New feature › L1</td><td>Only where a name stands alone: the browser tab title, the export file name (<code>trial-a-new-feature-l1.json</code>), the delete confirmation, the document's own <code>name</code> field written by Export/Copy, and the Re-analyse / risk-review prompt headers.</td></tr>
+    <tr><td>Short form (67 §2.2)</td><td class="m">New feature · L1</td><td><b>Nowhere visible in this slice.</b> Reserved for a Compare that spans workflows (67 Q2). Do not render it now.</td></tr>
+    <tr><td>No project</td><td class="m">New feature › L1</td><td>The long form drops the first segment; the selector shows "No project".</td></tr>
+    <tr><td>Duplicate triple</td><td class="m">L1 · crawl (2)</td><td>Appended wherever the level label would collide inside one workflow.</td></tr>
+  </table>
+
+  <div class="mock-label"><b>11.</b> L0–L3 display copy</div>
+  <table class="t">
+    <tr><th>Option text</th><th>Wire</th><th>One line (option <code>title</code> and the Level select's help)</th></tr>
+    <tr><td class="m">L0 · baseline</td><td class="m">baseline</td><td>How the workflow runs today. The other levels are measured against it.</td></tr>
+    <tr><td class="m">L1 · crawl</td><td class="m">crawl</td><td>Agents join in and a person approves their work. No step is removed.</td></tr>
+    <tr><td class="m">L2 · walk</td><td class="m">walk</td><td>Fewer approvals. Steps may be removed or merged.</td></tr>
+    <tr><td class="m">L3 · run</td><td class="m">run</td><td>Only the approvals that must stay with a person remain.</td></tr>
+  </table>
+  <p class="caption">Paraphrased from decision 41; the exact wording needs Kimmo's check. Select help text: "How automated this workflow is. L0 is how it runs today; L1 to L3 automate more."</p>
+</div>
+
+<script>
+  var LOCK = '<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>';
+  function sel(label, text, empty){
+    return '<div class="topbar-field"><span class="topbar-field-label">'+label+'</span><div class="topbar-field-box">'+
+      '<select class="level-select'+(empty?' is-empty':'')+'" aria-label="'+label+'"><option>'+text+'</option></select></div></div>';
+  }
+  function ident(p, w, l, o){ o=o||{}; return '<div class="pipeline-identity">'+sel('Project',p,o.pEmpty)+sel('Workflow',w,o.wEmpty)+sel('Level',l,o.lEmpty)+'</div>'; }
+  function pop(items, wide){
+    return '<div class="pop'+(wide?' pop-wide':'')+'" role="img" aria-label="The browser draws this list">'+items.map(function(i){
+      if (i==='-') return '<div class="sepl"></div>';
+      var c = i[0], t = i.slice(1);
+      return '<div class="'+({'*':'sel','>':'act','~':'off','.':''})[c]+'">'+t+'</div>';
+    }).join('')+'</div>';
+  }
+  function topbar(o){
+    var online = !!o.online;
+    function b(label, cls, lock){ return '<button class="icon-btn '+(cls||'')+'"'+(lock?' aria-haspopup="dialog" aria-label="'+label+', switched off in this preview"':'')+'>'+label+(lock?LOCK:'')+'</button>'; }
+    return '<header class="topbar"><div class="topbar-row topbar-row1">'+
+      '<div class="brand"><span class="brand-name">Gate &amp; Ledger</span><span class="brand-sub">workflow designer'+(online?'<span class="edition-mark">Preview</span>':'')+'</span></div>'+
+      '<div class="divider-v"></div>'+
+      '<div class="mode-toggle view-toggle"><button class="active">Canvas</button><button>Tools</button><button>Analysis</button><button>Compare</button></div>'+
+      '<div class="divider-v"></div>'+ o.ident +
+      '<div class="topbar-spacer"></div><div class="total-chip"><span class="label">Est. cost</span><span class="value mono">'+o.cost+'</span></div></div>'+
+      '<div class="topbar-row topbar-row2">'+
+        '<div class="topbar-group"><button class="icon-btn" disabled>Undo</button><button class="icon-btn" disabled>Redo</button></div>'+
+        (online?'<div class="divider-v"></div><div class="topbar-group"><button class="icon-btn" disabled>Reset example</button></div>':'')+
+        '<div class="divider-v"></div><div class="topbar-group">'+b('Duplicate','',online)+b('Delete','',online)+'</div>'+
+        '<div class="divider-v"></div><div class="topbar-group"><button class="icon-btn">Tidy</button><button class="icon-btn">Stage view</button></div>'+
+        '<div class="divider-v"></div><div class="topbar-group">'+b('Copy','',online)+b('Paste','',online)+'</div>'+
+        '<div class="divider-v"></div><div class="topbar-group">'+b('Import','',online)+b('Export','primary',online)+'</div>'+
+      '</div></header><div class="strip"></div>';
+  }
+  function modal(first){
+    return '<div class="sheet-backdrop"><div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="mt">'+
+      '<h3 id="mt">This is a preview</h3><p class="sheet-sub">'+first+'</p>'+
+      '<div class="invite-body"><p>You can edit the example and open every view. Changes aren\'t saved, and importing, exporting and the copy-prompt buttons are off.</p>'+
+      '<p>Want to map your own workflows? I\'m looking for a few beta testers. Send a line about the process you\'d map first to <a class="invite-mail" href="mailto:?subject=Workflow%20Designer%20beta">[beta address]</a>.</p></div>'+
+      '<p class="invite-fallback">No mail app? <button class="invite-link-btn" type="button">Copy address</button></p>'+
+      '<div class="sheet-actions"><button class="icon-btn primary force-focus" type="button">Close</button></div></div></div>';
+  }
+  function put(id, html){ var e=document.getElementById(id); if(e) e.innerHTML = html; }
+
+  // ---- offline (Trial-A) ----
+  put('f-off-desk', topbar({ ident: ident('Trial-A','New feature','L1 · crawl'), cost:'€4,120/mo' }));
+  put('g-400', ident('Trial-A','Improvement idea','L2 · walk'));
+  put('g-350', ident('Trial-A','Improvement idea','L2 · walk'));
+  put('l-proj', ident('Trial-A','New feature','L1 · crawl').split('</div></div>')[0]+'</div></div></div>'+pop(['*Trial-A','.Internal tools','-','>New project…']));
+  put('l-wf',   '<div class="pipeline-identity">'+sel('Project','Trial-A')+sel('Workflow','New feature')+'</div>'+pop(['*New feature','.Bug fixing','.Improvement idea','-','>New workflow…']));
+  put('l-lv',   '<div class="pipeline-identity">'+sel('Project','Trial-A')+sel('Workflow','New feature')+sel('Level','L1 · crawl')+'</div>'+pop(['.L0 · baseline','*L1 · crawl','.L2 · walk','>Create L3 from L2'],true));
+  put('e-unsorted','<div class="pipeline-identity">'+sel('Project','Trial-A')+sel('Workflow','Old notes · unsorted')+sel('Level','no level',true)+'</div>'+pop(['.New feature','.Bug fixing','.Improvement idea','-','*Old notes · unsorted','-','>New workflow…']));
+  put('e-nolevel', ident('Trial-A','Bug fixing','no level',{lEmpty:true})+pop(['.L0 · baseline','.L1 · crawl','.L2 · walk','.L3 · run','-','*no level'],false));
+  put('e-dup',     ident('Trial-A','New feature','L1 · crawl (2)')+pop(['.L0 · baseline','.L1 · crawl','*L1 · crawl (2)','.L2 · walk','>Create L3 from L2'],true));
+  put('e-create',  ident('Trial-A','Bug fixing','L0 · baseline')+pop(['*L0 · baseline','>Create L1 from L0','>Create L2 from L0','>Create L3 from L0'],true));
+  put('e-noproj',  ident('No project','Retro notes','L0 · baseline',{pEmpty:true}).replace('</div></div></div>','</div></div></div>')+pop(['*No project','.Trial-A','-','>New project…']));
+
+  // ---- online (Example team) ----
+  put('f-on-desk', topbar({ online:true, ident: ident('Example team','Sprint delivery','L1 · crawl'), cost:'€2,310/mo' }));
+  put('o-proj', '<div class="pipeline-identity">'+sel('Project','Example team')+'</div>'+pop(['*Example team','-','~New project… (switched off)'],true));
+  put('o-wf',   '<div class="pipeline-identity">'+sel('Project','Example team')+sel('Workflow','Sprint delivery')+'</div>'+pop(['*Sprint delivery','-','~New workflow… (switched off)'],true));
+  put('o-lv',   ident('Example team','Sprint delivery','L1 · crawl')+pop(['.L0 · baseline','*L1 · crawl','.L2 · walk','~Create L3 from L2 (switched off)'],true));
+  put('f-on-modal', topbar({ online:true, ident: ident('Example team','Sprint delivery','L2 · walk'), cost:'€1,640/mo' }) + modal('Creating L3 is switched off here.'));
+  put('f-off-phone', topbar({ ident: ident('Trial-A','Bug fixing','L0 · baseline'), cost:'€6,900/mo' }));
+  put('f-on-phone', topbar({ online:true, ident: ident('Example team','Sprint delivery','L2 · walk'), cost:'€1,640/mo' }));
+  put('f-on-phone-modal', topbar({ online:true, ident: ident('Example team','Sprint delivery','L2 · walk'), cost:'€1,640/mo' }) + modal('New workflow is switched off here.'));
+  document.querySelectorAll('.phone .topbar-row2').forEach(function(r){ r.style.overflowX='auto'; r.style.paddingBottom='4px'; });
+  document.querySelectorAll('.phone .strip').forEach(function(s){ s.style.minHeight='260px'; });
+  document.querySelectorAll('.desk .strip').forEach(function(s){ s.style.minHeight='90px'; });
+
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var r = document.documentElement;
+    var dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+</script>
+</body>
+</html>

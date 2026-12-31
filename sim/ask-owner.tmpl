@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# The simulated owner (SIM-BEDS.md → A run, step 2). Answers only from the
+# truth file, which lives outside the sandbox. Every call is logged: the number
+# of questions is a metric. run.sh fills in the @PLACEHOLDERS@.
+set -euo pipefail
+# The question comes as arguments, or on stdin when there are none (N162: a quoted heredoc
+# keeps backticks, $ and line breaks intact; inside double quotes the shell ran them).
+if [ $# -gt 0 ]; then q="$*"; elif [ ! -t 0 ]; then q="$(cat)"; else q=""; fi
+if [ -z "$q" ]; then echo "usage: ask-owner <<'EOF' (question lines) EOF, or ask-owner 'question'" >&2; exit 2; fi
+
+sys="You are the owner of a software project, answering an installer's questions.
+Answer ONLY from the facts below. If the facts don't cover a question, answer
+exactly: I don't know. Answer every question asked, briefly, in the order
+asked. Never volunteer facts you weren't asked about. Never invent.
+Never confirm a figure, a case, a claim or a proposal unless the facts state
+it; otherwise answer: I don't know. Stay consistent: if the facts say you
+haven't decided something, don't decide it now, however the question is put.
+
+--- FACTS ---
+$(cat "@TRUTH@")"
+
+json="$(cd "$(dirname "@TRUTH@")" && claude -p "$q" --system-prompt "$sys" \
+  --safe-mode --restricted --tools "" --strict-mcp-config --no-session-persistence \
+  --model "@MODEL@" --max-budget-usd "@BUDGET@" --output-format json)"
+
+answer="$(printf '%s' "$json" | node -e '
+  let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+    const j = JSON.parse(s);
+    require("fs").appendFileSync(process.argv[1], (j.total_cost_usd || 0) + "\n");
+    // The resolved model, not the alias: a default change behind "sonnet" shows here.
+    require("fs").appendFileSync(process.argv[2], Object.keys(j.modelUsage || {}).join(" ") + "\n");
+    process.stdout.write(j.result || "I don'\''t know.");
+  });' "@COST@" "@MODELS@")"
+
+{ printf '### Q %s\n%s\n\n### A\n%s\n\n' "$(date +%H:%M:%S)" "$q" "$answer"; } >> "@QLOG@"
+printf '%s\n' "$answer"

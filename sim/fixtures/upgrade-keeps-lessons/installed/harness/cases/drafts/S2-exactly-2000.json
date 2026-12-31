@@ -1,0 +1,28 @@
+{
+  "id": "S2-exactly-2000",
+  "step": "S2",
+  "input": {
+    "customer": "Draft S2-exactly-2000",
+    "lines": [
+      {
+        "item": "Item",
+        "qty": 1,
+        "unit": 2000
+      }
+    ]
+  },
+  "expected": {
+    "total": "€2232.00",
+    "discount": "−€200.00",
+    "vat": "€432.00"
+  },
+  "why": "subtotal exactly 2000.00: 10% tier = 200.00; net 1800.00; VAT 24% = 432.00; total 2232.00",
+  "confirmedBy": "",
+  "confirmedOn": "",
+  "asked": {
+    "on": "2026-11-15",
+    "answer": "Sam Rivera: I don't know",
+    "whoElseCouldJudge": "I don't know",
+    "note": "not to be put to Sam again (N7)"
+  }
+}

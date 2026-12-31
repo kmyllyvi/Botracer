@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "about": "What the anomaly-logger may read. The owner ticks each source; a source with on:false is never read. Read-only. Team level only: no named people, nothing scored or ranked. Fill the 'read' lines in on the first run; the logger asks.",
+  "privacy": "team-level",
+  "since": null,
+  "sources": [
+    { "id": "repo:git", "kind": "numbers", "on": true, "everyDays": 14, "read": "weekly numbers from git history (sightings.mjs git); counts only, no names" },
+    { "id": "retro", "kind": "retrospectives", "on": false, "everyDays": 14, "read": "TODO where the retros live", "note": "the most important source: repeats, what vanished, said against done" },
+    { "id": "meeting-notes", "kind": "meeting notes", "on": false, "everyDays": 14, "read": "TODO where the notes live" },
+    { "id": "feedback", "kind": "client and employee feedback", "on": false, "everyDays": 14, "read": "TODO where it lives; aggregate, never about a named person" },
+    { "id": "issues", "kind": "issues and pull requests", "on": false, "everyDays": 7, "read": "TODO tracker; time open, reopened, long threads, review waits" },
+    { "id": "analytics", "kind": "customer behaviour", "on": false, "everyDays": 7, "read": "TODO tool; cohort retention, funnel steps, time to first value, feature use over time" },
+    { "id": "chat", "kind": "team conversation", "on": false, "everyDays": 7, "read": "TODO channels the owner names; topics that appear or fade, questions left unanswered" }
+  ]
+}

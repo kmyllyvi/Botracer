@@ -1,0 +1,33 @@
+.DS_Store
+private/
+.playwright-mcp/
+dashboard/index.html
+
+# Python eval layer
+__pycache__/
+eval/.venv/
+eval/*.db
+
+# Generated dashboard previews
+.claude/preview/
+mcp-server.log
+
+# Harness (generated)
+harness/dashboard/measures.json
+harness/dashboard/history.jsonl
+harness/dashboard/index.html
+harness/dashboard/sprint.json
+harness/dashboard/weekly.json
+harness/dashboard/anomalies.json
+harness/dashboard/weekly.html
+harness/dashboard/checks.jsonl
+harness/dashboard/effort.jsonl
+logs/
+
+# Pitch page standalone build (node design/pitch/build.mjs)
+design/pitch/botracer-pitch.html
+
+# installer app (IN-9b): Electron and its deps
+plugin/app/node_modules/
+plugin/app/test/runs/
+plugin/app/test/.last-e2e.json

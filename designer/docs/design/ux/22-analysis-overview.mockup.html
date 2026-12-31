@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Analysis overview (ux/22)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from index.html :root so the mockup reads in the product's own palette. */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96;
+    --good:#2F7350; --bad:#B0463E;
+    --type-agent:#6B46C7; --type-tool:#0B6E77; --type-gate:#9C5209; --type-gate-bg:#FCEEDD;
+    --type-augmented:#8A4B93;
+    --stage-plan:#3E5C9A;    --stage-plan-bg:#E7EBF6;
+    --stage-build:#748A2F;   --stage-build-bg:#EFF2E1;
+    --stage-test:#A98A1F;    --stage-test-bg:#F7F0DA;
+    --stage-deploy:#1E7FA8;  --stage-deploy-bg:#DFF0F6;
+    --stage-operate:#6A5B8C; --stage-operate-bg:#EDE9F5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9;
+      --good:#6FC08F; --bad:#E0837A;
+      --type-agent:#A98FE0; --type-tool:#4FC2C9; --type-gate:#E0A059; --type-gate-bg:#2E2113;
+      --type-augmented:#C79BD6;
+      --stage-plan:#8EA3D6;    --stage-plan-bg:#1E2636;
+      --stage-build:#A9C06B;   --stage-build-bg:#262B18;
+      --stage-test:#D6BB5C;    --stage-test-bg:#2E2717;
+      --stage-deploy:#6FC2E0;  --stage-deploy-bg:#16262C;
+      --stage-operate:#B3A0D9; --stage-operate-bg:#26212E;
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.4; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+  .sub{ color:var(--text-dim); font-weight:400; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:24px 16px 64px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px;
+    padding:10px 12px; margin-bottom:20px; }
+
+  /* ---- header ---- */
+  .head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .head h1{ font-size:1.6rem; margin:0; font-weight:600; }
+  .pill{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 8px; border-radius:999px;
+    border:1px solid var(--border); color:var(--text-dim); }
+  .purpose{ font-size:.85rem; color:var(--text-dim); margin:6px 0 16px; max-width:760px;
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:22px; }
+  .stat{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+  .stat .k{ font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); display:block; }
+  .stat .hint{ text-transform:none; letter-spacing:0; font-size:.7rem; display:block; margin-top:2px; }
+  .stat .v{ font-size:1.15rem; margin-top:6px; display:block; }
+  .stat .v .sub{ font-size:.8rem; }
+  .stat.kept{ background:var(--type-gate-bg); border-color:transparent; }
+  .stat.kept .k, .stat.kept .v, .stat.kept .hint{ color:var(--type-gate); }
+
+  /* ---- collapsible sections ---- */
+  details.sec{ background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:14px; }
+  details.sec > summary{ list-style:none; cursor:pointer; padding:14px 16px; display:flex; align-items:baseline;
+    gap:12px; flex-wrap:wrap; }
+  details.sec > summary::-webkit-details-marker{ display:none; }
+  details.sec > summary::before{ content:"▸"; color:var(--text-dim); width:12px; transition:transform .15s; }
+  details.sec[open] > summary::before{ transform:rotate(90deg); }
+  details.sec > summary h2{ font-size:1.15rem; margin:0; font-weight:600; }
+  details.sec > summary .gist{ font-size:.82rem; color:var(--text-dim); }
+  .sec-body{ padding:0 16px 16px; }
+  .caveat{ font-size:.75rem; color:var(--text-dim); margin:0 0 12px; }
+  details.inner{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+  details.inner > summary{ cursor:pointer; font-size:.8rem; color:var(--accent); }
+
+  /* ---- lane chart (shared by Flow and Risks) ---- */
+  .lanes-scroll{ overflow-x:auto; }
+  .lanes{ display:grid; grid-template-columns:120px repeat(5, minmax(120px,1fr)); min-width:760px; row-gap:8px; }
+  .lanes .axis{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim);
+    text-align:center; padding-top:4px; }
+  .row-label{ font-size:.82rem; font-weight:600; display:flex; flex-direction:column; justify-content:center;
+    gap:3px; padding-right:8px; }
+  .row-label button{ all:unset; cursor:pointer; color:var(--accent); font-size:.72rem; font-weight:400; }
+  .row-label .pill{ align-self:flex-start; }
+  .cell{ padding:10px 8px 8px; min-height:64px; display:flex; flex-direction:column; gap:6px; }
+  .cell.plan{ background:var(--stage-plan-bg); } .cell.build{ background:var(--stage-build-bg); }
+  .cell.test{ background:var(--stage-test-bg); } .cell.deploy{ background:var(--stage-deploy-bg); }
+  .cell.operate{ background:var(--stage-operate-bg); }
+  .cell.first{ border-radius:10px 0 0 10px; } .cell.last{ border-radius:0 10px 10px 0; }
+  .row-open .cell{ box-shadow: inset 0 2px 0 var(--text), inset 0 -2px 0 var(--text); }
+  .row-open .cell.first{ box-shadow: inset 2px 2px 0 var(--text), inset 0 -2px 0 var(--text); }
+  .row-open .cell.last{ box-shadow: inset -2px 2px 0 var(--text), inset 0 -2px 0 var(--text); }
+  .dots{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; min-height:16px; }
+  .dot{ width:14px; height:14px; border-radius:50%; border:2px solid var(--surface); box-shadow:0 0 0 1px var(--text); }
+  .dot.gate{ background:var(--type-gate); } .dot.agent{ background:var(--type-agent); }
+  .dot.tool{ background:var(--type-tool); } .dot.augmented{ background:var(--type-augmented); }
+  .dot.off{ background:transparent; box-shadow:0 0 0 1px var(--text-dim); border:2px dashed var(--text-dim); }
+  .dot.off.gate{ border-color:var(--type-gate); } .dot.off.agent{ border-color:var(--type-agent); }
+  .sep{ width:1px; height:14px; background:var(--text-dim); opacity:.5; margin:0 2px; }
+  .cost{ font-size:.7rem; color:var(--text-dim); display:flex; align-items:center; gap:6px; }
+  .bar{ height:4px; background:var(--text); border-radius:2px; opacity:.7; }
+
+  /* risk chart marks: shape carries meaning, never colour alone */
+  .mk{ width:12px; height:12px; border-radius:50%; background:var(--text-dim); opacity:.35; }
+  .mk.marked{ opacity:1; border-radius:2px; background:transparent; box-shadow:inset 0 0 0 2px var(--text); width:14px; height:14px; }
+  .mk.c1{ opacity:1; border-radius:2px; background:var(--text); width:14px; height:14px; position:relative; }
+  .mk.c1::after{ content:"!"; color:var(--surface); font:700 10px/14px "Instrument Sans",sans-serif;
+    position:absolute; inset:0; text-align:center; }
+  .mk.gap{ opacity:1; background:transparent; box-shadow:inset 0 0 0 2px var(--text-dim); border-radius:50%;
+    outline:1px dashed var(--text-dim); outline-offset:1px; }
+  .mk.person{ opacity:1; background:var(--type-gate); }
+  .mk.kept{ opacity:1; background:var(--type-gate); box-shadow:0 0 0 2px var(--type-gate-bg), 0 0 0 3px var(--type-gate); }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:.72rem; color:var(--text-dim); margin-top:10px; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+
+  /* ---- cost ---- */
+  .money{ font-size:1.6rem; }
+  .money .pct{ font-size:.9rem; color:var(--good); }
+  .money2{ font-size:.8rem; color:var(--text-dim); margin:2px 0 12px; }
+  .facts{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .facts li{ font-size:.85rem; border-left:3px solid var(--border); padding:4px 10px; }
+  .facts li.strong{ border-left-color:var(--text); }
+  .kv{ display:flex; gap:24px; flex-wrap:wrap; font-size:.8rem; color:var(--text-dim); margin-top:12px; }
+  .kv b{ color:var(--text); font-weight:500; }
+  table.ledger{ width:100%; border-collapse:collapse; font-size:.78rem; margin-top:8px; }
+  table.ledger td{ padding:3px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  table.ledger td.num{ text-align:right; white-space:nowrap; }
+  .lbar{ height:6px; background:var(--text); opacity:.7; border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="mock-note">
+    Mockup for <b>ux/22 — Analysis as one overview</b>. Figures are the app's own engine output
+    (<span class="mono">analyzeProcessOf</span> / <span class="mono">buildLedgerRows</span>) over the repo's Scrum baseline seed,
+    <span class="mono">04-scrum-sdlc-crawl.json</span> and <span class="mono">05-scrum-sdlc-walk.json</span>. Crawl is the
+    open workflow. Your local copies may carry edited numbers; the layout is the point.
+  </p>
+
+  <div id="app"></div>
+</div>
+
+<script>
+var DATA = [{"name":"Scrum SDLC \u2014 baseline (no AI)","level":"baseline","unit":"sprint","totals":{"baseline":24318,"design":23040,"savings":1278,"pct":5,"designTouch":12,"baselineTouch":17,"seats":0},"active":[338,320],"hp":[9,7],"kept":[0,12,0],"perMin":14.4,"gapCounts":{"noMinutes":0,"noReasoning":17,"noToolKind":0,"dead":0,"orph":0},"rows":[{"id":"refinement","t":"Backlog refinement session","type":"gate","stage":"plan","design":756,"manual":756,"share":0.033,"cat":"good","lever":378,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":true},{"id":"planning","t":"Sprint planning","type":"gate","stage":"plan","design":1728,"manual":1728,"share":0.075,"cat":"good","lever":864,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":true},{"id":"standup","t":"Daily standup","type":"gate","stage":"build","design":1440,"manual":1440,"share":0.063,"cat":"good","lever":720,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":true},{"id":"sprint-review","t":"Sprint review / demo","type":"gate","stage":"operate","design":1080,"manual":1080,"share":0.047,"cat":"good","lever":540,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":true},{"id":"retro","t":"Sprint retrospective","type":"gate","stage":"operate","design":864,"manual":864,"share":0.037,"cat":"good","lever":432,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":true},{"id":"story-write","t":"PO writes and scopes the story","type":"gate","stage":"plan","design":576,"manual":576,"share":0.025,"cat":"good","lever":288,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"ticket-board","t":"Ticket system: board and transitions","type":"tool","stage":"build","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":true},{"id":"implement","t":"Implement the story","type":"gate","stage":"build","design":13824,"manual":13824,"share":0.6,"cat":"bottleneck","lever":6912,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"review","t":"Peer code review","type":"gate","stage":"build","design":648,"manual":648,"share":0.028,"cat":"good","lever":324,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"ci","t":"CI: build, unit tests, lint, SAST","type":"tool","stage":"test","design":0,"manual":648,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":true},{"id":"staging-deploy","t":"Auto-deploy to staging on merge","type":"tool","stage":"test","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":true},{"id":"qa-test","t":"QA verifies the story","type":"gate","stage":"test","design":1296,"manual":1296,"share":0.056,"cat":"good","lever":648,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"regression","t":"Manual regression pass before release","type":"gate","stage":"test","design":288,"manual":288,"share":0.013,"cat":"good","lever":144,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"release-gate","t":"Release go/no-go","type":"gate","stage":"deploy","design":108,"manual":108,"share":0.005,"cat":"good","lever":54,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":true},{"id":"prod-deploy","t":"Promote build to production","type":"tool","stage":"deploy","design":0,"manual":54,"share":0,"cat":"good","lever":null,"msh":false,"risk":["customer-facing","irreversible"],"off":false,"c1":true,"waits":false,"gap":true},{"id":"alerting","t":"Alerting and dashboards","type":"tool","stage":"operate","design":0,"manual":144,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":true},{"id":"support","t":"On-call triage of production issues","type":"gate","stage":"operate","design":432,"manual":432,"share":0.019,"cat":"good","lever":216,"msh":false,"risk":["irreversible","personal-data"],"off":false,"c1":true,"waits":true,"gap":true}]},{"name":"Scrum SDLC \u2014 crawl (agents do the step, a person approves)","level":"crawl","unit":"sprint","totals":{"baseline":25410,"design":15692,"savings":9718,"pct":38,"designTouch":12,"baselineTouch":24,"seats":0},"active":[353,217],"hp":[13,7],"kept":[3,12,2892],"perMin":14.4,"gapCounts":{"noMinutes":0,"noReasoning":0,"noToolKind":0,"dead":0,"orph":0},"rows":[{"id":"refinement","t":"Backlog refinement session","type":"gate","stage":"plan","design":756,"manual":756,"share":0.048,"cat":"good","lever":378,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"planning","t":"Sprint planning","type":"gate","stage":"plan","design":1728,"manual":1728,"share":0.11,"cat":"good","lever":null,"msh":true,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"standup","t":"Daily standup","type":"gate","stage":"build","design":1440,"manual":1440,"share":0.092,"cat":"good","lever":720,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"sprint-review","t":"Sprint review / demo","type":"gate","stage":"operate","design":1080,"manual":1080,"share":0.069,"cat":"good","lever":null,"msh":true,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"retro","t":"Sprint retrospective","type":"gate","stage":"operate","design":864,"manual":864,"share":0.055,"cat":"good","lever":432,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"story-write","t":"Agent drafts the story and acceptance criteria","type":"agent","stage":"plan","design":2,"manual":360,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"story-approve","t":"PO edits and approves the story","type":"gate","stage":"plan","design":288,"manual":288,"share":0.018,"cat":"good","lever":144,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"ticket-board","t":"Ticket system: board and transitions","type":"tool","stage":"build","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"implement","t":"Coding agent implements the story","type":"agent","stage":"build","design":0,"manual":6912,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"implement-accept","t":"Developer reviews, corrects and accepts the agent's change","type":"gate","stage":"build","design":7560,"manual":7560,"share":0.482,"cat":"bottleneck","lever":3780,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"pr-prereview","t":"Agent pre-reviews the pull request","type":"agent","stage":"build","design":6,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"review","t":"Peer code review and approval","type":"gate","stage":"build","design":576,"manual":576,"share":0.037,"cat":"good","lever":288,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"ci","t":"CI: build, unit tests, lint, SAST","type":"tool","stage":"test","design":0,"manual":648,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"staging-deploy","t":"Auto-deploy to staging on merge","type":"tool","stage":"test","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"qa-test","t":"Agent runs the acceptance checks on staging","type":"agent","stage":"test","design":24,"manual":576,"share":0.002,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"qa-signoff","t":"QA explores and signs off the story","type":"gate","stage":"test","design":864,"manual":864,"share":0.055,"cat":"good","lever":432,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"regression","t":"Agent executes the scripted regression pass","type":"agent","stage":"test","design":5,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"regression-review","t":"QA and a developer review the regression result","type":"gate","stage":"test","design":84,"manual":84,"share":0.005,"cat":"good","lever":42,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"release-brief","t":"Agent compiles the release brief","type":"agent","stage":"deploy","design":0,"manual":24,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"release-gate","t":"Release go/no-go","type":"gate","stage":"deploy","design":84,"manual":84,"share":0.005,"cat":"good","lever":null,"msh":true,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"prod-deploy","t":"Promote build to production","type":"tool","stage":"deploy","design":0,"manual":54,"share":0,"cat":"good","lever":null,"msh":false,"risk":["customer-facing","irreversible"],"off":false,"c1":true,"waits":false,"gap":false},{"id":"alerting","t":"Alerting and dashboards","type":"tool","stage":"operate","design":0,"manual":144,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"support","t":"Agent triages the production incident","type":"agent","stage":"operate","design":6,"manual":180,"share":0,"cat":"good","lever":null,"msh":false,"risk":["personal-data"],"off":false,"c1":false,"waits":false,"gap":false},{"id":"incident-decision","t":"On-call developer decides hotfix or backlog","type":"gate","stage":"operate","design":324,"manual":324,"share":0.021,"cat":"good","lever":162,"msh":false,"risk":["irreversible","personal-data"],"off":false,"c1":true,"waits":true,"gap":false}]},{"name":"Scrum SDLC \u2014 walk (approvals kept at the risk points)","level":"walk","unit":"sprint","totals":{"baseline":25614,"design":14674,"savings":10940,"pct":43,"designTouch":10,"baselineTouch":24,"seats":0},"active":[356,203],"hp":[9,5],"kept":[3,10,2928],"perMin":14.4,"gapCounts":{"noMinutes":0,"noReasoning":0,"noToolKind":0,"dead":0,"orph":0},"rows":[{"id":"refinement","t":"Backlog refinement: team reviews and accepts the drafted stories","type":"gate","stage":"plan","design":840,"manual":840,"share":0.057,"cat":"good","lever":420,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"planning","t":"Sprint planning","type":"gate","stage":"plan","design":1728,"manual":1728,"share":0.118,"cat":"good","lever":null,"msh":true,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"standup-digest","t":"Agent posts the daily status digest","type":"agent","stage":"build","design":1,"manual":768,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"sprint-review","t":"Sprint review / demo","type":"gate","stage":"operate","design":1080,"manual":1080,"share":0.074,"cat":"good","lever":null,"msh":true,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"retro-data","t":"Agent compiles the retro data pack","type":"agent","stage":"operate","design":1,"manual":192,"share":0,"cat":"good","lever":null,"msh":false,"risk":["personal-data"],"off":true,"c1":false,"waits":false,"gap":false},{"id":"story-write","t":"Agent drafts the story and acceptance criteria","type":"agent","stage":"plan","design":2,"manual":576,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"standup","t":"Daily standup: blockers and coordination only","type":"gate","stage":"build","design":864,"manual":864,"share":0.059,"cat":"good","lever":432,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"retro","t":"Sprint retrospective","type":"gate","stage":"operate","design":672,"manual":672,"share":0.046,"cat":"good","lever":336,"msh":false,"risk":[],"off":true,"c1":false,"waits":false,"gap":false},{"id":"ticket-board","t":"Ticket system: board and transitions","type":"tool","stage":"build","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"implement","t":"Coding agent implements the story","type":"agent","stage":"build","design":0,"manual":6912,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"implement-accept","t":"Developer reviews, corrects and accepts the agent's change","type":"gate","stage":"build","design":7560,"manual":7560,"share":0.515,"cat":"bottleneck","lever":3780,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"pr-prereview","t":"Agent pre-reviews the pull request","type":"agent","stage":"build","design":6,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"review","t":"Peer code review and approval","type":"gate","stage":"build","design":576,"manual":576,"share":0.039,"cat":"good","lever":288,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"ci","t":"CI: build, unit tests, lint, SAST","type":"tool","stage":"test","design":0,"manual":648,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"staging-deploy","t":"Auto-deploy to staging on merge","type":"tool","stage":"test","design":0,"manual":216,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"qa-test","t":"Agent runs the acceptance checks on staging","type":"agent","stage":"test","design":24,"manual":576,"share":0.002,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"qa-signoff","t":"QA explores and signs off the story","type":"gate","stage":"test","design":864,"manual":864,"share":0.059,"cat":"good","lever":432,"msh":false,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"regression","t":"Agent executes the scripted regression pass","type":"agent","stage":"test","design":5,"manual":264,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"release-brief","t":"Agent compiles the release brief","type":"agent","stage":"deploy","design":0,"manual":24,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"release-gate","t":"Release go/no-go, including the regression result","type":"gate","stage":"deploy","design":120,"manual":120,"share":0.008,"cat":"good","lever":null,"msh":true,"risk":[],"off":false,"c1":false,"waits":true,"gap":false},{"id":"prod-deploy","t":"Promote build to production","type":"tool","stage":"deploy","design":0,"manual":54,"share":0,"cat":"good","lever":null,"msh":false,"risk":["customer-facing","irreversible"],"off":false,"c1":true,"waits":false,"gap":false},{"id":"alerting","t":"Alerting and dashboards","type":"tool","stage":"operate","design":0,"manual":144,"share":0,"cat":"good","lever":null,"msh":false,"risk":[],"off":false,"c1":false,"waits":false,"gap":false},{"id":"support","t":"Agent triages the production incident","type":"agent","stage":"operate","design":6,"manual":180,"share":0,"cat":"good","lever":null,"msh":false,"risk":["personal-data"],"off":false,"c1":false,"waits":false,"gap":false},{"id":"incident-decision","t":"On-call developer decides hotfix or backlog","type":"gate","stage":"operate","design":324,"manual":324,"share":0.022,"cat":"good","lever":162,"msh":false,"risk":["irreversible","personal-data"],"off":false,"c1":true,"waits":true,"gap":false}]}];
+var OPEN = 1; // crawl
+var IPM = (52/12)/2; // iterationsPerMonth({weeks:2})
+var STAGES = ["plan","build","test","deploy","operate"];
+var STAGE_LABEL = {plan:"Plan",build:"Build",test:"Test",deploy:"Deploy",operate:"Operate"};
+var TYPE_LABEL = {gate:"Human actor",agent:"Agent",tool:"Tool call",augmented:"Augmented"};
+var RISK_LABEL = {"money":"money","customer-facing":"customer-facing","irreversible":"irreversible","personal-data":"personal data"};
+
+function eur(v){ return "€" + Math.round(v).toLocaleString("en-GB"); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function stageRows(p, st){ return p.rows.filter(function(r){ return r.stage === st; }); }
+function stageCost(p, st){ return stageRows(p, st).reduce(function(a, r){ return a + r.design; }, 0); }
+
+var p = DATA[OPEN], u = p.unit, t = p.totals;
+var html = "";
+
+// ---------- header ----------
+html +=
+  '<div class="head"><h1>Scrum SDLC — crawl</h1><span class="pill">' + p.level + '</span></div>' +
+  '<p class="purpose">Purpose &amp; context: agents do each step, a person approves before anything moves on. (One line, clamped; full text on hover or in Canvas.)</p>' +
+  '<div class="stats">' +
+    '<div class="stat"><span class="k">Human touchpoints</span><span class="v mono">' + t.designTouch + ' <span class="sub">· ' + t.baselineTouch + ' by hand</span></span></div>' +
+    '<div class="stat"><span class="k">Active human person-hours / ' + u + '<span class="hint">hands-on effort, not elapsed time</span></span><span class="v mono">' + p.active[0] + ' → ' + p.active[1] + '</span></div>' +
+    '<div class="stat"><span class="k">Handoffs in the process graph<span class="hint">work changes hands</span></span><span class="v mono">' + p.hp[0] + '</span></div>' +
+    '<div class="stat"><span class="k">Pickups in the process graph<span class="hint">the run stops until a person notices it</span></span><span class="v mono">' + p.hp[1] + '</span></div>' +
+    '<div class="stat kept"><span class="k">Kept human by decision<span class="hint">marked steps, out of all human steps</span></span><span class="v mono">' + p.kept[0] + ' of ' + p.kept[1] + ' <span class="sub" style="color:inherit">' + eur(p.kept[2]) + '/' + u + '</span></span></div>' +
+  '</div>';
+
+// ---------- lane chart helper ----------
+function lanesHtml(cellFn, rowNote){
+  var h = '<div class="lanes-scroll"><div class="lanes">';
+  DATA.forEach(function(q, i){
+    var isOpen = i === OPEN;
+    h += '<div class="row-label' + '">' + q.level.charAt(0).toUpperCase() + q.level.slice(1) +
+      (isOpen ? '<span class="pill">open</span>' : '<button type="button" title="Switch to this workflow">open it →</button>') +
+      (rowNote ? '<span class="sub mono" style="font-size:.68rem;font-weight:400">' + rowNote(q) + '</span>' : '') + '</div>';
+    STAGES.forEach(function(st, j){
+      h += '<div class="cell ' + st + (j===0?' first':'') + (j===STAGES.length-1?' last':'') + '"' +
+        (isOpen ? ' data-open="1"' : '') + '>' + cellFn(q, st) + '</div>';
+    });
+  });
+  h += '<div></div>' + STAGES.map(function(st){ return '<div class="axis">' + STAGE_LABEL[st] + '</div>'; }).join("");
+  h += '</div></div>';
+  return h;
+}
+
+// ---------- Flow ----------
+var offCount = p.rows.filter(function(r){ return r.off; }).length;
+function flowCell(q, st){
+  var rs = stageRows(q, st);
+  var inFlow = rs.filter(function(r){ return !r.off; }), off = rs.filter(function(r){ return r.off; });
+  function dot(r){
+    return '<span class="dot ' + r.type + (r.off ? ' off' : '') + '" title="' + esc(r.t) + ' — ' + TYPE_LABEL[r.type] +
+      (r.off ? ', on its own clock' : '') + (r.waits ? ', the run waits for a person here' : '') + '"></span>';
+  }
+  var dots = inFlow.map(dot).join("") + (off.length && inFlow.length ? '<span class="sep"></span>' : '') + off.map(dot).join("");
+  var c = stageCost(q, st);
+  var w = q.totals.design > 0 ? Math.round(c / q.totals.design * 100) : 0;
+  return '<div class="dots">' + dots + '</div>' +
+    '<div class="cost mono"><span class="bar" style="width:' + Math.max(w, 1) + '%"></span>' + eur(c) + '</div>';
+}
+html +=
+  '<details class="sec"><summary><h2>Flow</h2><span class="gist">' + p.hp[0] + ' handoffs · ' + p.hp[1] + ' pickups · ' +
+    offCount + ' steps on their own clock</span></summary><div class="sec-body">' +
+  '<p class="caveat">Every variant of this process, by stage. Dots are steps in flow order; dashed dots after the bar run on their own clock. ' +
+    'The bar under each stage is that stage\'s share of the variant\'s own cost per ' + u + ' — cost, not time: this page cannot say where work queues.</p>' +
+  lanesHtml(flowCell, function(q){ return eur(q.totals.design) + '/' + u; }) +
+  '<div class="legend">' +
+    '<span><span class="dot gate"></span>Human actor</span><span><span class="dot agent"></span>Agent</span>' +
+    '<span><span class="dot tool"></span>Tool call</span><span><span class="dot augmented"></span>Augmented</span>' +
+    '<span><span class="dot gate off"></span>On its own clock (off-flow)</span>' +
+  '</div>' +
+  '</div></details>';
+
+// ---------- Cost ----------
+var rows = p.rows.slice();
+var conc = rows.filter(function(r){ return r.cat === "bottleneck"; });
+var levers = rows.filter(function(r){ return r.lever && r.lever >= 0.10 * t.design && r.cat !== "bottleneck"; });
+var maxDesign = Math.max.apply(null, rows.map(function(r){ return Math.max(r.design, r.manual); }));
+var facts = conc.map(function(r){
+  return '<li class="strong"><b>' + esc(r.t) + '</b> is ' + Math.round(r.share * 100) + '% of this design\'s cost (' + eur(r.design) + '/' + u + ')' +
+    (r.lever ? '; one rung further would take ' + eur(r.lever) + ' off it.' : '.') + '</li>';
+}).concat(levers.map(function(r){
+  return '<li>' + esc(r.t) + ': one rung further would take ' + eur(r.lever) + '/' + u + ' off.</li>';
+}));
+facts.push('<li>No AI seats on this workflow — every agent step is priced per use.</li>');
+var nothing = rows.length - conc.length - levers.length;
+html +=
+  '<details class="sec"><summary><h2>Cost</h2><span class="gist mono">' + eur(t.baseline) + ' → ' + eur(t.design) + '/' + u +
+    ' · ' + t.pct + '% cheaper than by hand</span></summary><div class="sec-body">' +
+  '<div class="money mono">' + eur(t.baseline) + ' → ' + eur(t.design) + ' → ' + eur(t.savings) + '/' + u + ' <span class="pct">(' + t.pct + '% cheaper than by hand)</span></div>' +
+  '<div class="money2 mono">' + eur(t.baseline*IPM) + ' → ' + eur(t.design*IPM) + ' → ' + eur(t.savings*IPM) + '/mo · if done by hand → this design → difference</div>' +
+  '<ul class="facts">' + facts.join("") + '</ul>' +
+  '<div class="kv"><span>Per-minute price <b class="mono">' + eur(p.perMin) + '/' + u + '</b> — what one more by-hand minute costs, workflow-wide</span>' +
+    '<span><b class="mono">' + nothing + '</b> steps with nothing flagged</span></div>' +
+  '<details class="inner"><summary>Step ledger — ' + rows.length + ' steps, flow order</summary><table class="ledger">' +
+    rows.map(function(r){
+      return '<tr><td>' + esc(r.t) + '</td><td class="sub">' + TYPE_LABEL[r.type] + '</td>' +
+        '<td style="width:30%"><div class="lbar" style="width:' + (r.design / maxDesign * 100).toFixed(1) + '%"></div></td>' +
+        '<td class="num mono">' + eur(r.design) + '</td><td class="num mono sub">by hand ' + eur(r.manual) + '</td></tr>';
+    }).join("") +
+  '</table></details>' +
+  '<details class="inner"><summary>How these are computed (thresholds)</summary><p class="caveat" style="margin-top:8px">Cost concentration ≥ 25% of design cost · cost lever ≥ 10% · human steps under 5 by-hand minutes are never suggested for automation. Unchanged from today\'s rules footer.</p></details>' +
+  '</div></details>';
+
+// ---------- Risks, oversight and gaps ----------
+var c1 = p.rows.filter(function(r){ return r.c1; });
+var marked = p.rows.filter(function(r){ return r.risk.length; });
+var gapTotal = Object.keys(p.gapCounts).reduce(function(a, k){ return a + p.gapCounts[k]; }, 0);
+function riskCell(q, st){
+  var rs = stageRows(q, st);
+  return '<div class="dots">' + rs.map(function(r){
+    var cls = "mk", why = [];
+    if (r.c1){ cls += " c1"; why.push("marked " + r.risk.map(function(m){ return RISK_LABEL[m]; }).join(", ") + ", reaches an output with no person on the path"); }
+    else if (r.risk.length){ cls += " marked"; why.push("marked " + r.risk.map(function(m){ return RISK_LABEL[m]; }).join(", ") + ", a person is on the path"); }
+    else if (r.gap){ cls += " gap"; why.push("something this document hasn't said (see Gaps)"); }
+    else if (r.msh){ cls += " kept"; why.push("kept human by decision"); }
+    else if (r.type === "gate" || r.type === "augmented"){ cls += " person"; why.push("a person does this step"); }
+    else why.push("nothing to report");
+    return '<span class="' + cls + '" title="' + esc(r.t) + ' — ' + why.join("; ") + '"></span>';
+  }).join("") + '</div>';
+}
+html +=
+  '<details class="sec"><summary><h2>Risks, oversight and gaps</h2><span class="gist">' +
+    c1.length + ' risk-marked step' + (c1.length === 1 ? '' : 's') + ' reach an output with no person on the path · ' +
+    marked.length + ' of ' + p.rows.length + ' steps state what they touch · ' + (gapTotal ? gapTotal + ' gaps' : 'no gaps') +
+  '</span></summary><div class="sec-body">' +
+  '<p class="caveat">Same stages, same variants. Reports what each step says it touches and whether a person sits between it and an output. Absent means not stated, never safe. A complete document is not a good process.</p>' +
+  lanesHtml(riskCell, function(q){
+    var n = q.rows.filter(function(r){ return r.c1; }).length;
+    var g = Object.keys(q.gapCounts).reduce(function(a, k){ return a + q.gapCounts[k]; }, 0);
+    return n + ' unchecked · ' + g + ' gaps';
+  }) +
+  '<div class="legend">' +
+    '<span><span class="mk c1"></span>Risk-marked, no person before the output</span>' +
+    '<span><span class="mk marked"></span>Risk-marked, a person is on the path</span>' +
+    '<span><span class="mk person"></span>A person does this step</span>' +
+    '<span><span class="mk kept"></span>Kept human by decision</span>' +
+    '<span><span class="mk gap"></span>Has a gap (reasoning, minutes, tool not named)</span>' +
+    '<span><span class="mk"></span>Nothing to report</span>' +
+  '</div>' +
+  '<ul class="facts" style="margin-top:14px">' +
+    c1.map(function(r){
+      return '<li class="strong"><b>' + esc(r.t) + '</b> is marked ' + r.risk.map(function(m){ return RISK_LABEL[m]; }).join(" and ") +
+        ', and its result reaches an output with no person on the path.</li>';
+    }).join("") +
+    '<li>' + (marked.length - c1.length) + ' of ' + marked.length + ' risk-marked steps have a person on the path to an output.</li>' +
+    '<li>' + (gapTotal ? gapTotal + ' gaps.' : 'Gaps: nothing missing that this page checks for.') + '</li>' +
+  '</ul>' +
+  '<details class="inner"><summary>Step × mark matrix — ' + p.rows.length + ' steps</summary><p class="caveat" style="margin-top:8px">Today\'s Oversight matrix, unchanged, moved in here.</p></details>' +
+  '</div></details>';
+
+document.getElementById("app").innerHTML = html;
+</script>
+</body>
+</html>

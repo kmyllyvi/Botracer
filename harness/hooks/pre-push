@@ -1,0 +1,28 @@
+#!/bin/sh
+# Harness push hook. No logic here beyond reading git's push lines; the gates are in harness/bin/.
+# 1. The full quality gates (check, tripwire) run only on a push to develop, main or master (Kimmo, 2026-12-14:
+#    "cut checks here and make them on develop pre-push basically"). A work/, fix/ or sprint/ push skips them:
+#    H75's run by hand spent 3m38s of its 4m10s in them. CI runs both on every PR into develop (gates.yml),
+#    so nothing reaches develop unchecked. stdin is closed for the gates so they can't eat git's push lines.
+#    Never bypass with --no-verify. Those pushes run only the tests that touch changed files (push-tests.mjs).
+# 2. Every push, any branch: every commit about to leave is scanned for private names, message and added
+#    lines (B1's worst break). It takes seconds.
+lines=$(cat)
+if printf '%s\n' "$lines" | awk '$3 ~ /^refs\/heads\/(develop|main|master)$/ { f = 1 } END { exit !f }'; then
+  node harness/bin/check.mjs </dev/null && node harness/bin/tripwire.mjs </dev/null || exit 1
+else
+  # 1b. Any other branch: only the unit tests that touch the changed files (Kimmo, 2026-12-26). Seconds.
+  printf '%s\n' "$lines" | while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "$local_sha" ] && continue
+    [ "$local_sha" = 0000000000000000000000000000000000000000 ] && continue
+    node harness/bin/push-tests.mjs "$local_sha" </dev/null || exit 1
+  done || exit 1
+fi
+z=0000000000000000000000000000000000000000
+printf '%s\n' "$lines" | while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_sha" ] && continue
+  [ "$local_sha" = "$z" ] && continue
+  if [ "$remote_sha" = "$z" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  node harness/bin/push-check.mjs $range || exit 1
+done || exit 1
+exit 0

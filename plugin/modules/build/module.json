@@ -1,0 +1,147 @@
+{
+  "id": "build",
+  "name": "Build",
+  "state": "built",
+  "sentence": "Builds what was confirmed, test first, inside the checks, and has every change read by someone who didn't write it.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "dev",
+      "name": "Developer",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "BUILD",
+      "sentence": "Your coding agent at the keyboard, building what was confirmed, test first.",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "reviewer",
+      "name": "Reviewer",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "BUILD",
+      "sentence": "Reads every change against the rules and reports. Never the author.",
+      "rule": "never the author",
+      "needed": "Every change is read by someone who didn't write it. Who does it is your choice.",
+      "tools": [
+        {
+          "id": "botracer",
+          "name": "Botracer's reviewer",
+          "note": "Any coding agent, any host. Reads each change against your rules and lessons."
+        },
+        {
+          "id": "claude-ship",
+          "name": "Claude Code Review / Ship",
+          "note": "Reviews your pull requests on GitHub. Needs Claude Team or Enterprise. The install writes a REVIEW.md that points it at your rules and lessons.",
+          "host": "github.com"
+        },
+        {
+          "id": "own",
+          "name": "Your own PR review",
+          "note": "People or a review tool, as you do it today. Reviewers are picked per pull request, so the install names nobody."
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "name": "Dev session workflow",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "Drives your coding agent through the backlog. Installs paused; you switch it on later.",
+      "needs": [
+        "backlog",
+        "dev",
+        "reviewer"
+      ],
+      "adds": [
+        "replay"
+      ]
+    },
+    {
+      "id": "autofix",
+      "name": "Triggered fix",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "An error in production becomes a fix nobody started by hand: git starts an agent session in CI that fixes it with a test and opens a pull request. A person merges.",
+      "needs": [
+        "workflow",
+        "triage",
+        "ci"
+      ]
+    },
+    {
+      "id": "ci",
+      "name": "GitHub Actions",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "BUILD",
+      "sentence": "The same checks, run on your CI host.",
+      "note": "Step 4's CI wiring; in v1 not a picker card of its own"
+    },
+    {
+      "id": "gateway",
+      "name": "Model gateway",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "Every AI call through one door: logged, capped per day, and the provider swapped by changing one address."
+    },
+    {
+      "id": "tiers",
+      "name": "Model tiers",
+      "state": "v1",
+      "kind": "file",
+      "phase": "BUILD",
+      "sentence": "One table from the kind of task to the cheapest model that does it right.",
+      "needs": [
+        "gateway"
+      ]
+    },
+    {
+      "id": "readback",
+      "name": "Read-back",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "INTENT",
+      "sentence": "Before the AI acts on someone's free-text request, it says back what it understood, and that person's correction wins."
+    },
+    {
+      "id": "surfaces",
+      "name": "Surface adapters",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "The same checks for work that isn't code in a repo: scripts through a logged wrapper, SaaS steps on a dated checklist, low-code flows with an owner and an error path per step."
+    },
+    {
+      "id": "signoff",
+      "name": "Sign-off after the fact",
+      "state": "v1",
+      "kind": "script",
+      "phase": "BUILD",
+      "sentence": "Risky work that can ship switched off goes out without waiting: one named owner signs it off, and if nobody acts in 24 h it signs itself. Billing and customer-facing work never do, and an irreversible act still needs a yes first."
+    }
+  ],
+  "parts": [
+    "loop",
+    "autofix",
+    "guard",
+    "reviewer",
+    "ci",
+    "gateway",
+    "readback",
+    "surfaces",
+    "tiers"
+  ],
+  "claims": [
+    "G7",
+    "G11",
+    "G16",
+    "G19"
+  ],
+  "coming": []
+}

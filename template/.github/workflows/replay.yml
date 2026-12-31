@@ -1,0 +1,46 @@
+# Replay in CI (card `replay-ci`; level table row J): the cases are replayed on every model and
+# prompt change, on the server, not by hand. Copy to .github/workflows/replay.yml.
+# The installer fills both `paths` lists from harness/replay.json (prompts, model, gateway), keeps
+# the four harness lines, and names the model key the replay needs (a repository secret; never
+# written here). replay-ci.mjs decides again from the diff, so a path missed here still fails the
+# hook or pre-push check instead of passing quietly.
+name: replay
+on:
+  pull_request:
+    paths:
+      - 'src/prompts/**'          # PROMPTS: one line per glob in harness/replay.json → prompts
+      - 'src/model/config.ts'     # MODEL: harness/replay.json → model
+      - 'src/model/gateway.ts'    # GATEWAY: harness/replay.json → gateway
+      - 'harness/replay.json'
+      - 'harness/cases/**'
+      - 'harness/bin/replay.mjs'
+      - 'harness/bin/replay-ci.mjs'
+  push:
+    branches: [main]              # the default branch
+    paths:
+      - 'src/prompts/**'
+      - 'src/model/config.ts'
+      - 'src/model/gateway.ts'
+      - 'harness/replay.json'
+      - 'harness/cases/**'
+      - 'harness/bin/replay.mjs'
+      - 'harness/bin/replay-ci.mjs'
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the diff range needs the base commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Replay the cases if a prompt, the model config or the gateway changed
+        env:
+          OPS_LOG: logs/ops.jsonl
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}   # the name the product reads its model key from
+        run: node harness/bin/replay-ci.mjs "${{ github.event.pull_request.base.sha || github.event.before }}..${{ github.sha }}" --run

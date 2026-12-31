@@ -1,0 +1,10 @@
+{
+  "why": "What a Build of a Botracer item needs (Sprint 6, S6-2); read by harness/bin/ready.mjs",
+  "tools": ["git", "node", "claude", "gh"],
+  "remote": "origin",
+  "base": "develop",
+  "protectWaived": "Kimmo, 2026-12-06: develop needs no required review; fine as is",
+  "carry": ["private/harness-names.txt"],
+  "install": "",
+  "playbooks": ["harness/playbooks"]
+}

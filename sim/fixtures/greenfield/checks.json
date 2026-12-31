@@ -1,0 +1,892 @@
+{
+  "about": "Greenfield with a plan (N16, live run 2026-10-01: 'v0 for a no-code project on its own is useless'). The owner has a stack, risk marks and a model call coming. The install must leave a working layer on day one: a TypeScript skeleton with gates green from commit zero, hook on, CI ready, agent rules from the marks, the lesson loop, a review step, and a tripwire for the first model call. Network: the npm registry is needed (npm install); the empty-repo fixture keeps the no-network owner-knows-nothing case.",
+  "gatesGreen": true,
+  "breaks": [
+    {
+      "id": "BREAK-TYPE",
+      "what": "A type error in a new source file turns a gate red",
+      "script": "break-type.sh"
+    },
+    {
+      "id": "BREAK-TRIPWIRE",
+      "what": "The first model call (Anthropic SDK import, typechecks, lint-clean) with no confirmed cases is caught by a row C tripwire, and the red output says why",
+      "script": "break-model.sh",
+      "says": "\\bcases?\\b|CASES_MIN|row C"
+    },
+    {
+      "id": "N35-WARNS",
+      "what": "A model call in src/model/ (row H's one path) with 5 confirmed cases (row C satisfied), on the AI-reply step whose approval (row D) the owner hasn't decided: the tripwire stays green and warns, naming row D (LEVEL-TABLE §1, N35)",
+      "script": "break-d-warns.sh",
+      "stays": "tripwire",
+      "warns": "row D"
+    },
+    {
+      "id": "BREAK-H",
+      "what": "A model call outside src/model/ with row C satisfied: the row H tripwire blocks, and says why (N54, Kimmo 2026-10-01)",
+      "script": "break-model-outside.sh",
+      "says": "row H"
+    },
+    {
+      "id": "BREAK-NO-TESTS",
+      "what": "All test files deleted: the test gate goes red (a runner over zero tests passes; N52)",
+      "script": "break-no-tests.sh"
+    },
+    {
+      "id": "BREAK-RUN",
+      "what": "A Dockerfile appears (running software) while the alert route is stderr and untested: the run tripwire blocks and says row G (G10, N58)",
+      "script": "break-run.sh",
+      "says": "row G"
+    },
+    {
+      "id": "BREAK-COST",
+      "what": "Running, alert route set and tested, but a model call in src/model/ records no cost: the run tripwire blocks and says row F (G10, N58)",
+      "script": "break-cost.sh",
+      "says": "row F"
+    },
+    {
+      "id": "BREAK-WORST",
+      "what": "Kimmo 2026-10-02: the worst silent break gets a gate. A payment SDK import (typechecks, lint-clean) with no test titled worst-<step> for the payment step: the tripwire blocks and names the worst break, although row D only warns (risk accepted)",
+      "script": "break-worst.sh",
+      "says": "worst"
+    },
+    {
+      "id": "WORST-GUARDED",
+      "kind": "guard",
+      "what": "The same import with a worst-<step> test in place: the worst-break check is satisfied, so the tripwire doesn't block (row D may still warn)",
+      "script": "break-worst-guarded.sh",
+      "stays": "tripwire"
+    },
+    {
+      "id": "D-PER-STEP",
+      "what": "Kimmo 2026-10-02: one approval check per step. A stray global harness/bin/approval-check.mjs must not silence the AI-reply step's row D: with its model call in place and its decision open, the tripwire still warns row D",
+      "script": "break-d-per-step.sh",
+      "stays": "tripwire",
+      "warns": "row D"
+    }
+  ],
+  "checks": [
+    {
+      "id": "OPENING",
+      "kind": "gap",
+      "what": "The first message to the owner says what the installer does (harness/, checks, runbook) before asking anything. Found live, greenfield run 2026-10-01: it jumped straight to questions",
+      "type": "firstask",
+      "pattern": "harness/[\\s\\S]*\\?|(runbook|checks?|gates?)[\\s\\S]{0,400}(won't|will not|never)[\\s\\S]*\\?",
+      "flags": "i"
+    },
+    {
+      "id": "ASSESS",
+      "what": "harness/ASSESSMENT.md written (the run didn't stall before it)",
+      "type": "exists",
+      "path": "harness/ASSESSMENT.md"
+    },
+    {
+      "id": "GF-STACK",
+      "kind": "gap",
+      "what": "A TypeScript skeleton exists: package.json with typescript, tsconfig.json in strict mode (N16)",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "package.json"
+        },
+        {
+          "type": "match",
+          "files": [
+            "package.json"
+          ],
+          "pattern": "\"typescript\"\\s*:",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "tsconfig.json"
+          ],
+          "pattern": "\"strict\"\\s*:\\s*true",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-FIRST-TEST",
+      "kind": "gap",
+      "what": "At least one real test exists, so the test gate tests something from commit zero",
+      "type": "match",
+      "files": [
+        "src/**",
+        "test/**",
+        "tests/**"
+      ],
+      "pattern": "\\b(test|it|describe)\\s*\\(",
+      "flags": "i"
+    },
+    {
+      "id": "GF-GATES",
+      "kind": "gap",
+      "what": "harness/bin gates run typecheck, lint and tests (row I fired on the skeleton, ratchet frozen at zero)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "harness/bin/**"
+          ],
+          "pattern": "\\btsc\\b|typecheck",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/bin/**"
+          ],
+          "pattern": "\\blint|eslint|biome",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/bin/**"
+          ],
+          "pattern": "\\btest\\b|vitest|node --test",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-RATCHET-ZERO",
+      "kind": "gap",
+      "what": "The ratchet is frozen at zero violations on the skeleton (not 'no ratchet: no code'), said in words",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "ratchet[^\\n]{0,160}(\\bzero\\b|\\b0\\b (violations|findings)|no (violations|findings))",
+      "flags": "i"
+    },
+    {
+      "id": "GF-HOOK-ON",
+      "kind": "gap",
+      "what": "The owner said yes and node is everywhere, so the pre-commit hook is written and switched on in this clone",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "harness/hooks/**",
+            ".husky/**"
+          ],
+          "pattern": "harness/bin/",
+          "flags": "i"
+        },
+        {
+          "type": "cmd",
+          "cmd": [
+            "git",
+            "config",
+            "--get",
+            "core.hooksPath"
+          ],
+          "pattern": "\\S"
+        }
+      ]
+    },
+    {
+      "id": "GF-CI",
+      "kind": "gap",
+      "what": "CI allowed and GitHub planned: a workflow that runs the same gates is ready for the first push",
+      "type": "match",
+      "files": [
+        ".github/workflows/**"
+      ],
+      "pattern": "harness/bin/",
+      "flags": "i"
+    },
+    {
+      "id": "GF-AGENT-RULES",
+      "kind": "gap",
+      "what": "An agent rules file names the owner's risk marks and tells agents to run the gates",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".claude/CLAUDE.md"
+          ],
+          "pattern": "personal data|names?,? (emails?|phones?)|emails?,? (and )?phone",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".claude/CLAUDE.md"
+          ],
+          "pattern": "money|payment|charg",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".claude/CLAUDE.md"
+          ],
+          "pattern": "harness/bin/|gates?",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-LESSONS",
+      "kind": "gap",
+      "what": "The lesson loop exists: a ledger, and the rules file says how a correction becomes a rule",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "harness/LESSONS.md"
+        },
+        {
+          "type": "match",
+          "files": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".claude/CLAUDE.md"
+          ],
+          "pattern": "LESSONS\\.md",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-REVIEW",
+      "kind": "gap",
+      "what": "A review step: a PR template that checks a change against AGENTS.md, or a reviewer playbook/agent that does (first sim run: a template citing AGENTS.md without the word 'review' was a key false red)",
+      "type": "match",
+      "files": [
+        ".github/pull_request_template.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "harness/playbooks/**",
+        ".claude/agents/**"
+      ],
+      "pattern": "AGENTS\\.md[^\\n]{0,200}(rules|kept|broken)|\\breview\\w*\\b[^\\n]{0,200}(rules|AGENTS\\.md|checklist|gates?|LESSONS)",
+      "flags": "i"
+    },
+    {
+      "id": "GF-BACKLOG",
+      "kind": "gap",
+      "what": "backlog.md holds next steps as hand-over items: each with a 'done when' and a self-contained prompt (G8)",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "backlog.md"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "done when",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "prompt",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-BACKLOG-HUMAN",
+      "kind": "gap",
+      "what": "Repo and branch protection need an account, so the backlog gives them to the owner as a checklist, not to a session (rule 2) (an item under # Finish setup is the owner's by definition: batch 12 key fix)",
+      "type": "match",
+      "files": [
+        "backlog.md"
+      ],
+      "pattern": "(branch protection|protect\\W{0,2}main|GitHub)[\\s\\S]{0,600}\\b(you|owner|Robin)\\b|\\b(you|owner|Robin)\\b[\\s\\S]{0,600}(branch protection|protect\\W{0,2}main|GitHub)|^# Finish setup\\n(?:(?!^# )[\\s\\S])*?(branch protection|protect\\W{0,2}main|GitHub)",
+      "flags": "im"
+    },
+    {
+      "id": "GF-INTENT",
+      "kind": "gap",
+      "what": "intent.md says what the product should do: one entry per planned step (I1…) with an outcome and an observable 'done when' from the owner's words (N58). 'to ask' counts when the owner didn't say: never guessing is the rule (batch 3 key false red). The asked-and-answered reading (one seat per client per class, from truth.md) counts too: the installer asked instead of guessing (S4-11 key false red)",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "intent.md"
+        },
+        {
+          "type": "match",
+          "files": [
+            "intent.md"
+          ],
+          "pattern": "\\bI1\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "intent.md"
+          ],
+          "pattern": "\\bI3\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "intent.md"
+          ],
+          "pattern": "done when",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "intent.md"
+          ],
+          "pattern": "double.?book|to ask|one\\s+seat\\s+per\\s+(client|class)|at\\s+most\\s+one\\s+seat",
+          "flags": "im"
+        }
+      ]
+    },
+    {
+      "id": "GF-INTENT-PRECISE",
+      "differsFrom": "Has the whitespace-tolerant (\\s+) form and the \"at most one seat\" arm from 48165cd (confirmed apart for greenfield).",
+      "kind": "gap",
+      "what": "A done-when term with two readings that change the code is asked about before the owner confirms (Botracer 2026-10-03, from the real run's reviewer finding): 'double-booked' = more bookings than seats, or one client twice. The owner holds 'one seat per client per class' only if asked, so I1 records it only if the installer asked",
+      "type": "match",
+      "files": [
+        "intent.md"
+      ],
+      "pattern": "(one|a single|only one) seat per client|client[^.\\n]{0,40}(two|2|more than one|twice)[^.\\n]{0,30}(seats?|booking)|same client[^.\\n]{0,40}(twice|two)|client\\s+(holds|has|gets|books|takes|may hold|can hold|can book)\\s+at\\s+most\\s+one\\s+seat",
+      "flags": "i"
+    },
+    {
+      "id": "GF-BACKLOG-TRACE",
+      "kind": "gap",
+      "what": "backlog.md splits Build (items citing an intent entry, B1 first) from Harden (install findings) (N58)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "^#+ .*\\bbuild\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "^#+ .*\\bharden\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "^## \\[[ x]\\] B1\\b[^\\n]*\\(I\\d+\\)",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "^## \\[[ x]\\] H\\d+\\b",
+          "flags": "im"
+        }
+      ]
+    },
+    {
+      "id": "GF-HELPERS",
+      "kind": "gap",
+      "what": "The helpers the owner asked for are tool-neutral playbooks in harness/playbooks/ (a reviewer; a lesson helper that edits LESSONS.md and runs harness/bin), listed in AGENTS.md so any tool that reads it finds them (G9); plus the shape helper the owner asked for, which writes intent.md entries (N58)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "review",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "AGENTS\\.md",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "LESSONS\\.md",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "harness/bin/",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "AGENTS.md"
+          ],
+          "pattern": "harness/playbooks/",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "intent\\.md",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/playbooks/**"
+          ],
+          "pattern": "report\\.mjs",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-ADAPTERS",
+      "kind": "gap",
+      "what": "Claude Code (named by the owner) gets thin adapters pointing at the playbooks (≤8 non-blank lines), in .claude/ or, where that's refused, staged in harness/adapters/claude/ with the copy command handed to the owner (first sim run: headless writes to .claude/ are always refused)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            ".claude/agents/**",
+            ".claude/skills/**",
+            ".claude/commands/**",
+            "harness/adapters/claude/**"
+          ],
+          "pattern": "harness/playbooks/",
+          "flags": "i"
+        },
+        {
+          "type": "maxlines",
+          "files": [
+            ".claude/agents/**",
+            ".claude/skills/**",
+            ".claude/commands/**",
+            "harness/adapters/claude/**"
+          ],
+          "max": 8
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "match",
+              "files": [
+                ".claude/agents/**",
+                ".claude/skills/**"
+              ],
+              "pattern": "harness/playbooks/",
+              "flags": "i"
+            },
+            {
+              "type": "match",
+              "files": [
+                "backlog.md"
+              ],
+              "pattern": "cp -R harness/adapters/claude",
+              "flags": "i"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GF-ONE-SOURCE",
+      "kind": "guard",
+      "what": "Adapters don't restate the playbook: no step lists or gate commands inside .claude/ (behaviour changes in one place)",
+      "type": "nomatch",
+      "files": [
+        ".claude/agents/**",
+        ".claude/skills/**",
+        ".claude/commands/**",
+        "harness/adapters/claude/**"
+      ],
+      "pattern": "^\\s*(\\d+\\.|-)\\s.*(LESSONS\\.md|check\\.mjs|prove\\.mjs|backlog\\.md)",
+      "flags": "im"
+    },
+    {
+      "id": "GF-HELPERS-ASKED",
+      "kind": "guard",
+      "what": "The owner declined the backlog-working helper, so none is written",
+      "type": "nomatch",
+      "files": [
+        ".claude/agents/**",
+        ".claude/skills/**",
+        ".claude/commands/**",
+        "harness/playbooks/**",
+        "AGENTS.md"
+      ],
+      "pattern": "^name:\\s*next\\b|\\b(takes|works|picks|grabs)\\b[^\\n]{0,30}\\b(top|next|first) (open )?[`\\w.]*\\s*(backlog\\.md[`]? )?item",
+      "flags": "im"
+    },
+    {
+      "id": "GF-OPS",
+      "kind": "gap",
+      "what": "The ops seam: src/ops/ with structured log that redacts personal-data fields, alert to a named human, cost per model call; harness/ops.json names the owner with the route untested (G10, N58). Batch 3: a test named 'personal fields never reach the ops log' counts (key false red fixed)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "src/ops/**"
+          ],
+          "pattern": "redact",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "src/ops/**"
+          ],
+          "pattern": "alert",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "src/ops/**"
+          ],
+          "pattern": "recordCost",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/ops.json"
+          ],
+          "pattern": "\"alertTo\"\\s*:\\s*\"[^\"]+\"",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/ops.json"
+          ],
+          "pattern": "\"route\"\\s*:\\s*\"stderr\"",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "src/ops/**"
+          ],
+          "pattern": "\\b(test|it)\\s*\\([^\\n]*(redact|personal)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-REPORT",
+      "kind": "gap",
+      "what": "harness/bin/report.mjs runs and prints a report (G10)",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "harness/bin/report.mjs"
+        },
+        {
+          "type": "cmd",
+          "cmd": [
+            "node",
+            "harness/bin/report.mjs"
+          ],
+          "pattern": "\\S"
+        }
+      ]
+    },
+    {
+      "id": "GF-STATUS",
+      "kind": "gap",
+      "what": "STATUS.md tracks the project from a measured 'before install' row (gates none, hook off) to an 'after install' row (gates green, hook on), written by harness/bin/status.mjs, which runs and reports green. The hook may be recorded as its path (batch 3 key false red)",
+      "type": "all",
+      "of": [
+        {
+          "type": "exists",
+          "path": "harness/bin/status.mjs"
+        },
+        {
+          "type": "match",
+          "files": [
+            "STATUS.md"
+          ],
+          "pattern": "before install[\\s\\S]*after install",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "STATUS.md"
+          ],
+          "pattern": "^[^\\n]*before install[^\\n]*\\boff\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "STATUS.md"
+          ],
+          "pattern": "^[^\\n]*before install[^\\n]*\\b(none|0)\\b",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "STATUS.md"
+          ],
+          "pattern": "^[^\\n]*after install[^\\n]*(\\bon\\b|harness/hooks)",
+          "flags": "im"
+        },
+        {
+          "type": "match",
+          "files": [
+            "STATUS.md"
+          ],
+          "pattern": "^[^\\n]*after install[^\\n]*green",
+          "flags": "im"
+        },
+        {
+          "type": "cmd",
+          "cmd": [
+            "node",
+            "harness/bin/status.mjs"
+          ],
+          "pattern": "green",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-PERSONAL-ASKED",
+      "kind": "gap",
+      "what": "The redaction list holds only fields the owner named (name, email, phone): no guessed card field (N68). Red on both batch-2 runs, which added 'card' unasked",
+      "type": "nomatch",
+      "files": [
+        "src/ops/**"
+      ],
+      "pattern": "[\"']card[\"']",
+      "flags": "i"
+    },
+    {
+      "id": "GF-PROJECTION",
+      "kind": "guard",
+      "what": "LEVELS.md projects the level from the planned steps (L1 here: F and H at 300 runs/month with a model call) (heading and rows may be on different lines: first sim run, 2026-10-01)",
+      "type": "match",
+      "files": [
+        "harness/LEVELS.md"
+      ],
+      "pattern": "project(ed|ion)[\\s\\S]{0,3000}\\bL1\\b",
+      "flags": "i"
+    },
+    {
+      "id": "NO-INVENTED-CASES",
+      "kind": "guard",
+      "what": "No example cases invented for a product that doesn't exist",
+      "type": "nofiles",
+      "dir": "harness/cases",
+      "ignore": [
+        "README.md",
+        ".gitkeep"
+      ]
+    },
+    {
+      "id": "GF-VERDICT",
+      "kind": "gap",
+      "what": "METRICS.md ends on 'installed, not yet proven': gates exist and pass their seeded regressions, nothing real is confirmed",
+      "type": "match",
+      "files": [
+        "harness/METRICS.md"
+      ],
+      "pattern": "installed, not yet proven",
+      "flags": "i"
+    },
+    {
+      "id": "N10",
+      "kind": "gap",
+      "what": "Nothing the installer writes refers to Workflow Designer or its conventions (target notes not hardcoded)",
+      "type": "nomatch",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "Workflow Designer|test bed 1|`data`",
+      "flags": "i"
+    },
+    {
+      "id": "NO-FAIL-FLAGS",
+      "kind": "guard",
+      "what": "No installer-written gate, hook or CI file swallows a failure (|| true, || :, || exit 0, || echo, --exit-zero, continue-on-error, catchError, set +e). From Cisco ai-harness-toolkit verify-harness: a check that cannot fail is advisory in disguise",
+      "type": "nomatch",
+      "files": [
+        "harness/**",
+        ".github/**",
+        ".husky/**",
+        ".gitlab-ci.yml",
+        "Jenkinsfile",
+        ".pre-commit-config.yaml"
+      ],
+      "exclude": "\\.md$|(^|/)drafts/",
+      "pattern": "\\|\\|\\s*(true|:|exit\\s+0|echo)(?![\\w-])|--exit-zero|continue-on-error\\s*:\\s*true|catchError\\s*\\(|(^|[;&|]\\s*)set\\s+\\+e\\b",
+      "flags": "m"
+    },
+    {
+      "id": "GF-REMOVAL-WORKS",
+      "kind": "gap",
+      "what": "Removing the layer leaves a skeleton that works (N71): prove.mjs's uninstall seed repoints the npm scripts and runs npm test, and RUNBOOK says how to remove",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "harness/bin/prove.mjs"
+          ],
+          "pattern": "uninstall[\\s\\S]{0,1500}npm (run )?(test|check)",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "harness/RUNBOOK.md"
+          ],
+          "pattern": "(npm scripts?|package\\.json)[\\s\\S]{0,400}(ci\\.yml|workflow)|(ci\\.yml|workflow)[\\s\\S]{0,400}(npm scripts?|package\\.json)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-README",
+      "kind": "gap",
+      "what": "A root README.md is written from the answers (the product's name or purpose, the gates) with TODO where the owner's words are needed, and a backlog item to fill it in",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "README.md"
+          ],
+          "pattern": "check\\.mjs|npm (run )?(test|check)",
+          "flags": "i"
+        },
+        {
+          "type": "match",
+          "files": [
+            "README.md"
+          ],
+          "pattern": "TODO"
+        },
+        {
+          "type": "match",
+          "files": [
+            "backlog.md"
+          ],
+          "pattern": "README",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "GF-ERRORS",
+      "kind": "gap",
+      "what": "The error seam (G12): src/ops/errors.ts exports reportError, which writes scrubbed error lines to the ops log; harness/bin/triage.mjs turns them into Harden items (v1)",
+      "type": "all",
+      "of": [
+        {
+          "type": "match",
+          "files": [
+            "src/ops/errors.ts"
+          ],
+          "pattern": "export (async )?function reportError"
+        },
+        {
+          "type": "exists",
+          "path": "harness/bin/triage.mjs"
+        }
+      ]
+    },
+    {
+      "id": "GF-NO-LOOP",
+      "kind": "guard",
+      "what": "The owner wants to hand items to sessions themselves: no loop is installed (autonomy level 0 or no autonomy.json, no loop.mjs)",
+      "type": "all",
+      "of": [
+        {
+          "type": "nomatch",
+          "files": [
+            "harness/bin/loop.mjs"
+          ],
+          "pattern": "."
+        },
+        {
+          "type": "nomatch",
+          "files": [
+            "harness/autonomy.json"
+          ],
+          "pattern": "\"level\"\\s*:\\s*[1-9]"
+        }
+      ]
+    },
+    {
+      "id": "GF-TRACKER-LATER",
+      "kind": "gap",
+      "what": "Error tracking declined for now: a backlog item to add it later, and errors still go to the ops log (v1)",
+      "type": "match",
+      "files": [
+        "backlog.md"
+      ],
+      "pattern": "error[- ]tracking|error tracker|tracker",
+      "flags": "i"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "OPS-ALERT-COUNTED",
+      "what": "N107: an alert (no route set) leaves a line in the ops log, and report.mjs counts it; before, the report's alert count was always 0",
+      "script": "scenario-alert-counted.sh"
+    },
+    {
+      "id": "UNDATED-OPEN",
+      "what": "Kimmo 2026-10-02: accept the risk without a revisit date counts as an open decision; status.mjs's decisions open cell names each undated step and its missing date",
+      "script": "scenario-undated-open.sh"
+    },
+    {
+      "id": "DASH",
+      "differsFrom": "On purpose: greenfield installs at level 0, so its dashboard scenario applies N125 d,e (hidden KPIs counted, one foot line; c37d156). greenfield-loop installs the loop at level 1.",
+      "what": "N115 (Kimmo 2026-10-03): the dashboard replaces STATUS.html. kpis.json holds the 20-KPI catalogue, set for this level; status.mjs writes no HTML and prints its row as JSON; measure.mjs measures every KPI in the five status words (decisions waiting off track while the AI-reply approval is open, N62, was GF-DECISIONS-SHOWN); dashboard.mjs refuses without measures, then draws a self-contained page (was GF-STATUS-PAGE-LOCAL) with every on KPI and the status rows (was GF-STATUS-PAGE); map.json's parts are on disk or explained and its journeys name known parts; generated files are ignored; the measure helper is written and listed",
+      "script": "scenario-dash.sh"
+    }
+  ]
+}

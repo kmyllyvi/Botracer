@@ -1,0 +1,465 @@
+{
+  "intro": "Botracer installs a working discipline into a software project: people say what they want, AI agents build it, and automatic checks make sure nothing slips. This map shows every part of that harness. Columns run from deciding what to build, through building, checking and running it; learning from mistakes runs underneath all of them. Each box says who does the work there.",
+  "who": {
+    "person": "A person decides, confirms or approves. Nothing here happens without them.",
+    "agent": "An AI agent does the work: drafts, builds, reviews or reports. A person checks what matters.",
+    "machine": "A script that runs the same way every time and can't be talked out of it."
+  },
+  "lanes": [
+    "intent",
+    "build",
+    "verify",
+    "run",
+    "learn"
+  ],
+  "bottom": "learn",
+  "parts": [
+    {
+      "id": "intent",
+      "lane": "intent",
+      "title": "Goals",
+      "who": "person",
+      "plain": "What we are building, in a few sentences Kimmo writes and changes.",
+      "what": "The bundle goals G1\u2013G3; each sprint is planned against them.",
+      "files": [
+        "loop/GOALS.md"
+      ],
+      "kpis": [
+        "intent-built"
+      ]
+    },
+    {
+      "id": "pm",
+      "lane": "intent",
+      "title": "PM",
+      "who": "agent",
+      "plain": "Turns a goal or an idea into work items, asking rather than guessing.",
+      "what": "Plans sprints and writes items with a done-when.",
+      "files": [
+        "harness/playbooks/pm.md"
+      ],
+      "kpis": [
+        "backlog-moving"
+      ]
+    },
+    {
+      "id": "backlog",
+      "lane": "intent",
+      "title": "Backlog",
+      "who": "person, agent",
+      "plain": "The list of what is next, each item with how we know it is done.",
+      "what": "Kimmo's todo list; agents add items in its format.",
+      "files": [
+        "backlog.md"
+      ],
+      "kpis": [
+        "backlog-moving"
+      ]
+    },
+    {
+      "id": "decisions",
+      "lane": "intent",
+      "title": "Decisions",
+      "who": "person",
+      "plain": "Risks the owner chose to accept, each with a date to look again.",
+      "what": "Push and sims run without a person, revisit 15 Nov.",
+      "files": [
+        "harness/DECISIONS.md"
+      ],
+      "kpis": [
+        "decisions-open"
+      ]
+    },
+    {
+      "id": "rules",
+      "lane": "build",
+      "title": "Agent rules",
+      "who": "agent",
+      "plain": "The short list every coding agent reads before it changes anything.",
+      "what": "Gates before commit, no private names, never weaken a case.",
+      "files": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "loop",
+      "lane": "build",
+      "title": "Loop",
+      "who": "machine, agent",
+      "plain": "Builds confirmed items without a person, inside the checks.",
+      "what": "Installed paused; written in Sprint 1.",
+      "files": [],
+      "kpis": [
+        "loop-first-try",
+        "loop-parked",
+        "loop-minutes",
+        "loop-spend"
+      ],
+      "why": "paused: loop.mjs comes in Sprint 1 (N138)"
+    },
+    {
+      "id": "guard",
+      "lane": "verify",
+      "title": "Guard",
+      "who": "machine",
+      "plain": "Stops an agent from weakening a test, an answer key or a case to get green.",
+      "what": "Compares a change with where it started.",
+      "files": [
+        "harness/bin/guard.mjs"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "gates",
+      "lane": "verify",
+      "title": "Checks",
+      "who": "machine",
+      "plain": "One green-or-red answer before every commit.",
+      "what": "Private names, shell findings, practice installs.",
+      "files": [
+        "harness/bin/check.mjs"
+      ],
+      "kpis": [
+        "gates-green"
+      ]
+    },
+    {
+      "id": "ratchet",
+      "lane": "verify",
+      "title": "Ratchet",
+      "who": "machine",
+      "plain": "Old problems are allowed; new ones are not.",
+      "what": "33 known shell findings frozen.",
+      "files": [
+        "harness/bin/ratchet.mjs",
+        "harness/ratchet-baseline.json"
+      ],
+      "kpis": [
+        "gates-green"
+      ]
+    },
+    {
+      "id": "tripwire",
+      "lane": "verify",
+      "title": "Tripwires",
+      "who": "machine",
+      "plain": "Warns or blocks when something risky shows up before its safeguard.",
+      "what": "Accepted risks warn; missing worst-break tests show.",
+      "files": [
+        "harness/bin/tripwire.mjs",
+        "harness/bin/signs.mjs"
+      ],
+      "kpis": [
+        "worst-guarded",
+        "decisions-open"
+      ]
+    },
+    {
+      "id": "cases",
+      "lane": "verify",
+      "title": "Practice installs",
+      "who": "person, machine",
+      "plain": "Seven practice installs whose right result Kimmo confirmed.",
+      "what": "Replayed from the sim log; re-run before a release.",
+      "files": [
+        "harness/cases",
+        "harness/bin/replay.mjs",
+        "harness/bin/cases.mjs"
+      ],
+      "kpis": [
+        "cases-cover",
+        "drafts-waiting"
+      ]
+    },
+    {
+      "id": "hook",
+      "lane": "verify",
+      "title": "Commit hook",
+      "who": "machine",
+      "plain": "Runs the checks on every commit, and the name scan on every push.",
+      "what": "On in Kimmo's clone.",
+      "files": [
+        "harness/hooks/pre-commit",
+        "harness/hooks/pre-push",
+        "harness/bin/push-check.mjs"
+      ],
+      "kpis": [
+        "hook-on"
+      ]
+    },
+    {
+      "id": "ci",
+      "lane": "verify",
+      "title": "CI",
+      "who": "machine",
+      "plain": "Runs the same checks on GitHub.",
+      "what": "Later (Step 0).",
+      "files": [],
+      "kpis": [],
+      "why": "not yet: CI later"
+    },
+    {
+      "id": "reviewer",
+      "lane": "verify",
+      "title": "Reviewer",
+      "who": "agent",
+      "plain": "Reads each change and reports what is wrong; never approves.",
+      "what": "Its \"findings: none\" allows a sprint-branch push.",
+      "files": [
+        "harness/playbooks/reviewer.md",
+        "harness/adapters/claude/agents/reviewer.md"
+      ],
+      "kpis": [
+        "review-findings"
+      ]
+    },
+    {
+      "id": "helpers",
+      "lane": "build",
+      "title": "Developer",
+      "who": "agent",
+      "plain": "Works the next item at the keyboard, test first.",
+      "what": "Reads the rules and architecture first.",
+      "files": [
+        "harness/playbooks/dev.md"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "ops",
+      "lane": "run",
+      "title": "Alerts and run log",
+      "who": "machine",
+      "plain": "A failed sim reaches Kimmo as a notification, and every sim run's cost is logged.",
+      "what": "Called by sim/run.sh after grading.",
+      "files": [
+        "harness/bin/ops.mjs",
+        "harness/bin/sim-ops.mjs",
+        "harness/bin/alert-test.mjs",
+        "harness/ops.json"
+      ],
+      "kpis": [
+        "alert-route",
+        "alerts-delivered",
+        "cost-known"
+      ]
+    },
+    {
+      "id": "report",
+      "lane": "run",
+      "title": "Weekly report",
+      "who": "machine",
+      "plain": "One page a week: checks, sim spend, alerts, commits.",
+      "what": "Before each sprint review.",
+      "files": [
+        "harness/bin/report.mjs"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "runbook",
+      "lane": "run",
+      "title": "Runbook",
+      "who": "person",
+      "plain": "How to watch it, pause it, switch it off and remove it.",
+      "what": "Finish-setup items at the top.",
+      "files": [
+        "harness/RUNBOOK.md"
+      ],
+      "kpis": [
+        "setup-open"
+      ]
+    },
+    {
+      "id": "lessons",
+      "lane": "learn",
+      "title": "Lessons",
+      "who": "person, agent",
+      "plain": "Each correction becomes a rule, and a check where one can be written.",
+      "what": "Four lessons so far.",
+      "files": [
+        "harness/LESSONS.md",
+        "harness/playbooks/lesson.md"
+      ],
+      "kpis": [
+        "lessons-gated"
+      ]
+    },
+    {
+      "id": "prove",
+      "lane": "learn",
+      "title": "Proof",
+      "who": "machine",
+      "plain": "Breaks copies on purpose to show each check goes red.",
+      "what": "Seeds for every gate.",
+      "files": [
+        "harness/bin/prove.mjs"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "status",
+      "lane": "learn",
+      "title": "Status ledger",
+      "who": "machine",
+      "plain": "One measured row per event, from before the install on.",
+      "what": "STATUS.md.",
+      "files": [
+        "harness/bin/status.mjs",
+        "STATUS.md"
+      ],
+      "kpis": [
+        "status-fresh"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "lane": "learn",
+      "title": "Dashboard",
+      "who": "machine",
+      "plain": "This page: the scorecard and the map.",
+      "what": "Refresh with the measure helper.",
+      "files": [
+        "harness/bin/measure.mjs",
+        "harness/bin/dashboard.mjs",
+        "harness/playbooks/measure.md"
+      ],
+      "kpis": []
+    }
+  ],
+  "journeys": [
+    {
+      "id": "idea",
+      "name": "An idea becomes work",
+      "summary": "A goal turns into an item and gets built inside the checks.",
+      "steps": [
+        [
+          "intent",
+          "pm",
+          "plan",
+          "The PM turns a goal into items"
+        ],
+        [
+          "pm",
+          "backlog",
+          "write",
+          "Items land in the todo list with a done-when"
+        ],
+        [
+          "backlog",
+          "helpers",
+          "take",
+          "A session (later the loop) takes the next item"
+        ],
+        [
+          "helpers",
+          "gates",
+          "check",
+          "Checks run before the commit"
+        ],
+        [
+          "gates",
+          "reviewer",
+          "review",
+          "The Reviewer reads the change"
+        ],
+        [
+          "reviewer",
+          "status",
+          "record",
+          "A status row records it"
+        ]
+      ]
+    },
+    {
+      "id": "commit",
+      "name": "A commit",
+      "summary": "What runs when anything is committed or pushed.",
+      "steps": [
+        [
+          "hook",
+          "gates",
+          "commit",
+          "The hook runs the checks"
+        ],
+        [
+          "gates",
+          "ratchet",
+          "findings",
+          "No new shell findings"
+        ],
+        [
+          "gates",
+          "cases",
+          "replay",
+          "No practice install red on this installer"
+        ],
+        [
+          "hook",
+          "tripwire",
+          "tripwire",
+          "Warnings and blocks for risky things"
+        ]
+      ]
+    },
+    {
+      "id": "lesson",
+      "name": "A correction becomes a check",
+      "summary": "Kimmo corrects something; it becomes a rule and, where possible, a check.",
+      "steps": [
+        [
+          "lessons",
+          "rules",
+          "rule",
+          "The rule goes into the agent rules"
+        ],
+        [
+          "rules",
+          "gates",
+          "gate",
+          "A check is written where one can be"
+        ],
+        [
+          "gates",
+          "prove",
+          "seed",
+          "A seed proves the check goes red"
+        ]
+      ]
+    },
+    {
+      "id": "alert",
+      "name": "A failure reaches a person",
+      "summary": "An unattended sim that fails reaches Kimmo.",
+      "steps": [
+        [
+          "ops",
+          "report",
+          "count",
+          "Every alert is a line in the run log"
+        ],
+        [
+          "report",
+          "runbook",
+          "act",
+          "The weekly report lists them"
+        ]
+      ]
+    },
+    {
+      "id": "measure",
+      "name": "Measuring",
+      "summary": "How this page is made.",
+      "steps": [
+        [
+          "status",
+          "dashboard",
+          "measure",
+          "Status rows and KPIs are measured, then drawn"
+        ]
+      ]
+    }
+  ]
+}

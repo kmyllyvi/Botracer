@@ -1,0 +1,258 @@
+{
+  "catalogue": "botracer",
+  "note": "The KPI catalogue, every version. An install copies the KPIs of its own version and lower, turns each on or off for its level (off ones say why), and drops version. Targets are the owner's to tune; new KPIs are catalogue changes. v2 and v3 KPIs are planned: nothing measures them yet.",
+  "kpis": [
+    {
+      "id": "gates-green",
+      "version": "v1",
+      "group": "discipline",
+      "question": "Do the gates pass?",
+      "on": true,
+      "target": "all",
+      "provisional": false
+    },
+    {
+      "id": "hook-on",
+      "version": "v1",
+      "group": "discipline",
+      "question": "Is the hook on?",
+      "on": true,
+      "target": "on",
+      "provisional": false
+    },
+    {
+      "id": "lessons-gated",
+      "version": "v1",
+      "group": "discipline",
+      "question": "Do lessons become gates?",
+      "on": true,
+      "target": ">= 80%",
+      "provisional": false
+    },
+    {
+      "id": "worst-guarded",
+      "version": "v1",
+      "group": "discipline",
+      "question": "Is each step's worst break tested?",
+      "on": true,
+      "target": "all",
+      "provisional": false
+    },
+    {
+      "id": "backlog-moving",
+      "version": "v1",
+      "group": "delivery",
+      "question": "Is the backlog moving?",
+      "on": true,
+      "target": "rising",
+      "provisional": false
+    },
+    {
+      "id": "intent-built",
+      "version": "v1",
+      "group": "delivery",
+      "question": "Is the intent getting built?",
+      "on": true,
+      "target": "rising",
+      "provisional": false
+    },
+    {
+      "id": "loop-first-try",
+      "version": "v1",
+      "group": "delivery",
+      "question": "Does the loop get items right first time?",
+      "on": true,
+      "target": ">= 70%",
+      "provisional": true
+    },
+    {
+      "id": "loop-parked",
+      "version": "v1",
+      "group": "delivery",
+      "question": "How often does the loop give up?",
+      "on": true,
+      "target": "<= 30%",
+      "provisional": true
+    },
+    {
+      "id": "loop-minutes",
+      "version": "v1",
+      "group": "delivery",
+      "question": "How long does an item take?",
+      "on": true,
+      "target": "<= 15 min",
+      "provisional": true
+    },
+    {
+      "id": "review-findings",
+      "version": "v1",
+      "group": "quality",
+      "question": "Does the review keep finding things?",
+      "on": true,
+      "target": "falling",
+      "provisional": false
+    },
+    {
+      "id": "open-errors",
+      "version": "v1",
+      "group": "quality",
+      "question": "Are errors getting fixed?",
+      "on": true,
+      "target": "0",
+      "provisional": false
+    },
+    {
+      "id": "cases-cover",
+      "version": "v1",
+      "group": "quality",
+      "question": "Are model steps covered by cases?",
+      "on": true,
+      "target": ">= 100%",
+      "provisional": false
+    },
+    {
+      "id": "alert-route",
+      "version": "v1",
+      "group": "run",
+      "question": "Would a failure reach a person?",
+      "on": true,
+      "target": "on",
+      "provisional": false
+    },
+    {
+      "id": "alerts-delivered",
+      "version": "v1",
+      "group": "run",
+      "question": "Did alerts reach a person?",
+      "on": true,
+      "target": "all",
+      "provisional": false
+    },
+    {
+      "id": "cost-known",
+      "version": "v1",
+      "group": "run",
+      "question": "Do we know what a run costs?",
+      "on": true,
+      "target": "all",
+      "provisional": false
+    },
+    {
+      "id": "loop-spend",
+      "version": "v1",
+      "group": "run",
+      "question": "What does an item cost?",
+      "on": true,
+      "target": "",
+      "provisional": false
+    },
+    {
+      "id": "decisions-open",
+      "version": "v1",
+      "group": "attention",
+      "question": "Are decisions waiting on the owner?",
+      "on": true,
+      "target": "0",
+      "provisional": false
+    },
+    {
+      "id": "setup-open",
+      "version": "v1",
+      "group": "attention",
+      "question": "Is setup finished?",
+      "on": true,
+      "target": "0",
+      "provisional": false
+    },
+    {
+      "id": "drafts-waiting",
+      "version": "v1",
+      "group": "attention",
+      "question": "Are case drafts waiting for a person?",
+      "on": true,
+      "target": "0",
+      "provisional": false
+    },
+    {
+      "id": "status-fresh",
+      "version": "v1",
+      "group": "attention",
+      "question": "Is the status being recorded?",
+      "on": true,
+      "target": "<= 8 days",
+      "provisional": true
+    },
+    {
+      "id": "readback-corrected",
+      "version": "v2",
+      "group": "quality",
+      "question": "How often is the reading corrected?",
+      "on": true,
+      "target": "falling",
+      "provisional": true
+    },
+    {
+      "id": "one-model-path",
+      "version": "v2",
+      "group": "discipline",
+      "question": "Does every model call go through one path?",
+      "on": true,
+      "target": "all",
+      "provisional": true
+    },
+    {
+      "id": "connections-healthy",
+      "version": "v2",
+      "group": "run",
+      "question": "Are the connections healthy?",
+      "on": true,
+      "target": "all",
+      "provisional": true
+    },
+    {
+      "id": "evidence-fresh",
+      "version": "v2",
+      "group": "attention",
+      "question": "Is the evidence report current?",
+      "on": true,
+      "target": "<= 31 days",
+      "provisional": true
+    },
+    {
+      "id": "cold-start",
+      "version": "v2",
+      "group": "discipline",
+      "question": "Could a cold reader run and stop it?",
+      "on": true,
+      "target": "on",
+      "provisional": true
+    },
+    {
+      "id": "cost-vs-map",
+      "version": "v3",
+      "group": "run",
+      "question": "Does the real cost match the map?",
+      "on": true,
+      "target": "within 20%",
+      "provisional": true
+    },
+    {
+      "id": "gate-miss-rate",
+      "version": "v3",
+      "group": "quality",
+      "question": "What do the gates let through?",
+      "on": true,
+      "target": "falling",
+      "provisional": true
+    },
+    {
+      "id": "approvals-sampled",
+      "version": "v3",
+      "group": "attention",
+      "question": "Which approvals have earned sampling?",
+      "on": true,
+      "target": "",
+      "provisional": true
+    }
+  ]
+}

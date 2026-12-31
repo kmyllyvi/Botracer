@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Risks, oversight and gaps, status first (ux/28)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from index.html :root so the mockup reads in the product's own palette. */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96;
+    --bad:#B0463E; --bad-bg:#F6E6E4;
+    --stage-plan:#3E5C9A;    --stage-plan-bg:#E7EBF6;
+    --stage-build:#748A2F;   --stage-build-bg:#EFF2E1;
+    --stage-test:#A98A1F;    --stage-test-bg:#F7F0DA;
+    --stage-deploy:#1E7FA8;  --stage-deploy-bg:#DFF0F6;
+    --stage-operate:#6A5B8C; --stage-operate-bg:#EDE9F5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9;
+      --bad:#D97A72; --bad-bg:#2E1E1D;
+      --stage-plan-bg:#1E2636; --stage-build-bg:#262B18; --stage-test-bg:#2E2717;
+      --stage-deploy-bg:#16262C; --stage-operate-bg:#26212E;
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.4; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+  .wrap{ max-width:1000px; margin:0 auto; padding:24px 16px 64px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px;
+    padding:10px 12px; margin-bottom:20px; }
+  .mock-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:28px 0 8px; }
+  .toggle{ font-size:.8rem; display:flex; gap:8px; align-items:center; margin-bottom:16px; }
+  button.link, .node-link{ all:unset; cursor:pointer; color:var(--accent); font-weight:500; }
+  .icon-btn{ font:inherit; font-size:.8rem; padding:6px 12px; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); border-radius:8px; cursor:pointer; }
+  .icon-btn.primary{ background:var(--text); color:var(--surface); border-color:var(--text); }
+
+  /* ---- section chrome (as index.html .analysis-sec) ---- */
+  details.analysis-sec{ background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  details.analysis-sec > summary{ list-style:none; cursor:pointer; padding:14px 16px; display:flex; align-items:center;
+    gap:12px; flex-wrap:wrap; }
+  details.analysis-sec > summary::-webkit-details-marker{ display:none; }
+  details.analysis-sec > summary::before{ content:"▸"; color:var(--text-dim); width:12px; }
+  details.analysis-sec[open] > summary::before{ transform:rotate(90deg); }
+  details.analysis-sec > summary h3{ font-size:1.05rem; margin:0; font-weight:600; }
+  .sec-gist{ font-size:.8rem; color:var(--text-dim); display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .sec-body{ padding:0 16px 16px; }
+  .inner-details{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+  .inner-details > summary{ cursor:pointer; font-size:.8rem; color:var(--accent); }
+
+  /* ---- NEW: status badge, head, items (ux/28 §10, option A = no hue) ---- */
+  .st-badge{ display:inline-flex; align-items:center; gap:6px; font-size:.7rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em; padding:3px 9px 3px 7px; border-radius:6px; white-space:nowrap; }
+  .st-badge svg{ width:13px; height:13px; flex:none; }
+  .st-badge[data-level="alert"]{ background:var(--text); color:var(--surface); }
+  .st-badge[data-level="look"]{ border:2px solid var(--text); color:var(--text); background:transparent; padding:1px 7px 1px 5px; }
+  .st-badge[data-level="ok"]{ border:1px solid var(--border); color:var(--text-dim); background:transparent; font-weight:600; }
+  .risk-head{ display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
+  .risk-head-line{ display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:600; flex-wrap:wrap; }
+  .risk-counts{ font-size:.82rem; }
+  .risk-cover{ font-size:.78rem; color:var(--text-dim); }
+
+  .risk-strip{ display:grid; grid-template-columns:repeat(5,minmax(130px,1fr)); gap:6px; margin-bottom:16px; }
+  .risk-cell{ padding:8px 10px; border-radius:10px; min-height:96px; display:flex; flex-direction:column; gap:5px; }
+  .risk-cell[data-stage="plan"]{ background:var(--stage-plan-bg); }
+  .risk-cell[data-stage="build"]{ background:var(--stage-build-bg); }
+  .risk-cell[data-stage="test"]{ background:var(--stage-test-bg); }
+  .risk-cell[data-stage="deploy"]{ background:var(--stage-deploy-bg); }
+  .risk-cell[data-stage="operate"]{ background:var(--stage-operate-bg); }
+  .risk-cell-name{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+  .risk-cell .st-badge{ align-self:flex-start; }
+  .risk-cell-cover{ font-size:.7rem; color:var(--text-dim); }
+  .risk-cell ul{ list-style:none; margin:0; padding:0; font-size:.74rem; display:flex; flex-direction:column; gap:2px; }
+  .risk-cell li{ display:flex; gap:5px; align-items:flex-start; }
+  .risk-cell li svg{ width:11px; height:11px; margin-top:2px; flex:none; }
+  .risk-cell li span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .risk-cell .none{ color:var(--text-dim); font-size:.74rem; }
+  .risk-cell .rule{ font-weight:600; font-size:.78rem; }
+
+  .risk-group-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); margin:12px 0 2px; }
+  .risk-item{ padding:10px 0 10px 12px; border-bottom:1px solid var(--border); border-left:1px solid var(--border); }
+  .risk-item[data-level="alert"]{ border-left:4px solid var(--text); }
+  .risk-item[data-level="look"]{ border-left:2px solid var(--text); }
+  .risk-item-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; font-size:.9rem; }
+  .stage-chip{ font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; padding:1px 7px; border-radius:999px; font-weight:600; }
+  .stage-chip.deploy{ background:var(--stage-deploy-bg); color:var(--stage-deploy); }
+  .stage-chip.operate{ background:var(--stage-operate-bg); color:var(--stage-operate); }
+  .stage-chip.build{ background:var(--stage-build-bg); color:var(--stage-build); }
+  .risk-item-fact{ font-size:.84rem; margin:4px 0 0; line-height:1.45; }
+  .risk-how > summary{ font-size:.75rem; color:var(--accent); cursor:pointer; margin-top:6px; }
+  .risk-how dl{ font-size:.75rem; color:var(--text-dim); margin:6px 0 0; }
+  .risk-how dt{ font-weight:700; color:var(--text); margin-top:4px; }
+  .risk-how dd{ margin:0; }
+  .ok-group > summary{ cursor:pointer; font-size:.82rem; font-weight:600; color:var(--text-dim); margin-top:14px; }
+  .oversight-c2{ font-size:.84rem; color:var(--text-dim); margin:6px 0; }
+
+  /* ---- NEW: model read (neutral, labelled, never level-coloured) ---- */
+  .model-read{ border:1px dashed var(--border); border-radius:10px; padding:12px; margin-top:16px; }
+  .model-read h4{ margin:0 0 4px; font-size:.9rem; }
+  .model-read h4 .sub{ font-weight:400; color:var(--text-dim); font-size:.78rem; }
+  .model-read p{ font-size:.82rem; margin:4px 0 8px; }
+  .model-read .hint{ font-size:.74rem; color:var(--text-dim); margin:8px 0 0; }
+  .model-read-finding{ border-left:1px solid var(--border); padding:6px 0 6px 10px; margin:8px 0; font-size:.84rem; }
+  .kind{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:700; color:var(--text-dim); }
+  .would{ font-size:.76rem; color:var(--text-dim); }
+  .row-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .gap-line{ font-size:.8rem; color:var(--text-dim); }
+
+  /* ---- D1 option B: Alert-only hue. Toggle with the checkbox at the top. ---- */
+  body.hue-b .st-badge[data-level="alert"]{ background:var(--bad); color:var(--surface); }
+  body.hue-b .risk-item[data-level="alert"]{ border-left-color:var(--bad); }
+  body.hue-b .risk-head[data-level="alert"]{ background:var(--bad-bg); border-radius:10px; padding:10px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 14 14"><path d="M7 1 13.2 12.2H0.8Z" fill="currentColor"/><rect x="6.2" y="5" width="1.6" height="4" rx=".6" fill="var(--surface)"/><rect x="6.2" y="9.8" width="1.6" height="1.6" rx=".6" fill="var(--surface)"/></symbol>
+  <symbol id="i-look" viewBox="0 0 14 14"><path d="M7 1.6 12.4 7 7 12.4 1.6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="mock-note">
+    Mockup for <code>ux/28-risks-status-redesign.md</code>. Layout and copy are the point. The Trial-A
+    results are hand-derived from <code>06-trial-a-vibe-coded-baseline.remapped.json</code> with the rules in
+    the spec, <strong>not</strong> engine output; the "Document gaps" count is illustrative. The model-read
+    example answer is invented to show the layout.
+  </div>
+  <label class="toggle"><input type="checkbox" id="hue"> Show D1 option B (Alert-only hue, existing <code>--bad</code> tokens). Default is option A: no hue.</label>
+
+  <!-- ================= 1. TRIAL-A ================= -->
+  <div class="mock-label">1 · Trial-A platform development — baseline (as built)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Risks, oversight and gaps</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+        nothing is placed in Operate · 2 alerts · 0 attention</span></summary>
+    <div class="sec-body">
+
+      <div class="risk-head" data-level="alert">
+        <div class="risk-head-line"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          Nothing is placed in Operate</div>
+        <div class="risk-counts">2 alerts · 0 attention · 1 nothing flagged</div>
+        <div class="risk-cover">Read from 2 of 10 steps that state what they touch. All 10 are placed in a stage.</div>
+      </div>
+
+      <div class="risk-strip" role="list">
+        <div class="risk-cell" data-stage="plan" role="listitem">
+          <span class="risk-cell-name">Plan</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cover">0 of 2 state what they touch</span>
+          <span class="none">+2 other steps</span>
+        </div>
+        <div class="risk-cell" data-stage="build" role="listitem">
+          <span class="risk-cell-name">Build</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cover">1 of 3 state what they touch</span>
+          <ul><li><svg aria-hidden="true" style="color:var(--text-dim)"><use href="#i-ok"/></svg><span><button class="node-link">Schema change applied straight to production Supabase</button></span></li></ul>
+          <span class="none">+2 other steps</span>
+        </div>
+        <div class="risk-cell" data-stage="test" role="listitem">
+          <span class="risk-cell-name">Test</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cover">0 of 3 state what they touch</span>
+          <span class="none">+3 other steps</span>
+        </div>
+        <div class="risk-cell" data-stage="deploy" role="listitem">
+          <span class="risk-cell-name">Deploy</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cover">1 of 2 state what they touch</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><button class="node-link">Vercel builds main and deploys to production</button></span></li></ul>
+          <span class="none">+1 other step</span>
+        </div>
+        <div class="risk-cell" data-stage="operate" role="listitem">
+          <span class="risk-cell-name">Operate</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="rule">No step in Operate</span>
+        </div>
+      </div>
+
+      <!-- Alert items, latest stage first -->
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip operate">Operate</span> Nothing is placed in Operate</div>
+        <p class="risk-item-fact"><button class="node-link">Schema change applied straight to production Supabase</button> and
+          <button class="node-link">Vercel builds main and deploys to production</button> carry risk marks, and no step is placed in Operate.
+          Once a change is live, nothing in this workflow looks at how it is doing.</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Rule</dt><dd>Reads each step's stage, which you set by dragging it into a lane on the Canvas. Fires when a step sits in Deploy and no agent, tool, augmented or human step sits in Operate. Off-flow steps count; triggers and outputs don't.</dd>
+            <dt>Cannot see</dt><dd>What a step in Operate does. It checks that the lane has a step, not that the step watches anything. It also cannot see a step you haven't placed in a stage.</dd>
+            <dt>Alert or Attention</dt><dd>Alert when a step in Build, Test or Deploy carries a risk mark and every step has a stage. Otherwise Attention.</dd>
+            <dt>This changes when</dt><dd>a step is placed in Operate.</dd>
+          </dl></details>
+      </div>
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip deploy">Deploy</span> Vercel builds main and deploys to production: its result reaches Change live on hubv01 — nothing watching it with no person on the path</div>
+        <p class="risk-item-fact"><button class="node-link">Vercel builds main and deploys to production</button> is marked customer-facing, and its result reaches
+          <button class="node-link">Change live on hubv01 — nothing watching it</button> with no person on the path.</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Rule</dt><dd>Money, irreversible and personal data are read when the step runs: the tool looks for a Human actor or Augmented step before it on every path, or the step being one. Customer-facing is read when its result reaches an output: a person must sit between.</dd>
+            <dt>Cannot see</dt><dd>Whether that person actually looks at the work. Who the person is.</dd>
+            <dt>This changes when</dt><dd>a Human actor or Augmented step sits on every path into the step (run-time marks), or between the step and the output (customer-facing).</dd>
+          </dl></details>
+      </div>
+
+      <!-- Attention: omitted, none fired -->
+
+      <details class="ok-group">
+        <summary>Nothing flagged (1)</summary>
+        <p class="oversight-c2">1 of 2 risk-marked steps have a person where their marks need one: before the step for money, irreversible and personal data, and before the output for customer-facing.</p>
+        <div class="risk-item" data-level="ok">
+          <div class="risk-item-head"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+            <span class="stage-chip build">Build</span> Schema change applied straight to production Supabase: a person is where its marks need one</div>
+          <p class="risk-item-fact">Marked irreversible, personal data. Person before it runs: Both. Person before an output: Yes.</p>
+        </div>
+      </details>
+
+      <div class="model-read">
+        <h4>Model read <span class="sub">· not part of the status</span></h4>
+        <p>A model can read what these checks can't: what would go wrong without anyone noticing, how you'd recover, and what the reasoning leaves out. It never changes the status above.</p>
+        <div class="row-btns"><button class="icon-btn primary">Copy risk-review prompt</button><button class="icon-btn">Paste the answer</button></div>
+        <p class="hint">Copy this, paste it into any chat model, then paste the answer back here. The prompt already includes the workflow and the findings above.</p>
+      </div>
+
+      <details class="inner-details"><summary>Evidence: step × mark matrix — 10 steps</summary>
+        <p class="gap-line">Unchanged (ux/24 §6): two person columns, the four mark columns, the caption.</p></details>
+      <details class="inner-details"><summary>Document gaps · 2</summary>
+        <p class="gap-line">These describe what the document hasn't said. They don't change the status above.</p>
+        <p class="gap-line">No time recorded on a human step: Product spec written out. · 7 pickups, no wait per pickup set. (illustrative)</p></details>
+      <details class="inner-details"><summary>How this section is read</summary>
+        <p class="gap-line">Reports what a step says it touches, and whether a person sits before the step runs (money, irreversible, personal data) or before its result reaches an output (customer-facing). Absent means not stated, never safe. It cannot tell whether that person actually checks this step's work. Stage checks read the stage you set on each step and only run when a step sits in Deploy. Alert, Attention and Nothing flagged are the tool's own checks; a model's read never changes them. Items run latest stage first, so the ones closest to the user come first. That is an order, not a ranking.</p></details>
+    </div>
+  </details>
+
+  <!-- ================= 1b. MODEL READ FILLED ================= -->
+  <div class="mock-label">1b · the model-read slot after an answer is pasted (invented example text)</div>
+  <div class="model-read">
+    <h4>Model read <span class="sub">· not part of the status</span></h4>
+    <div class="would">Example model · pasted 14:32 · kept until you reload this page</div>
+    <div class="would"><strong>A model's opinion. It doesn't change the status above.</strong></div>
+    <p>Summary (example): The first thing to look at is what happens after a change goes live. Nothing records a failure, and the reasoning says users find out by writing in.</p>
+    <div class="model-read-finding"><span class="kind">Risk</span> · <button class="node-link">Vercel builds main and deploys to production</button><br>
+      A bad build is visible to users until someone notices. No rollback path is recorded.<br>
+      <span class="would">What would change this: a rollback or alert exists outside this map.</span></div>
+    <div class="model-read-finding"><span class="kind">Add a person</span> · <button class="node-link">Schema change applied straight to production Supabase</button><br>
+      The person who writes the prompt also applies the migration; nobody else looks at it as a migration.<br>
+      <span class="would">What would change this: a second person or a staging run exists.</span></div>
+    <div class="model-read-finding"><span class="kind">Missing</span> · Refers to a step that isn't in this workflow<br>
+      Example of an unknown id rendering as plain text.</div>
+    <div class="row-btns"><button class="icon-btn">Replace</button><button class="icon-btn">Remove</button></div>
+    <p class="hint">The workflow changed after this was pasted. (shown only when updatedAt is later than pastedAt)</p>
+  </div>
+
+  <!-- ================= 2. ALL-CLEAR ================= -->
+  <div class="mock-label">2 · An all-clear, staged document (invented: 9 work steps, 5 marked, a step in Operate)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Risks, oversight and gaps</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+        read from 5 of 9 steps that state what they touch</span></summary>
+    <div class="sec-body">
+      <div class="risk-head" data-level="ok">
+        <div class="risk-head-line"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          Nothing flagged on what the document states</div>
+        <div class="risk-counts">0 alerts · 0 attention · 6 nothing flagged</div>
+        <div class="risk-cover">Read from 5 of 9 steps that state what they touch. All 9 are placed in a stage.</div>
+      </div>
+      <details class="ok-group"><summary>Nothing flagged (6)</summary>
+        <p class="oversight-c2">5 of 5 risk-marked steps have a person where their marks need one: before the step for money, irreversible and personal data, and before the output for customer-facing.</p>
+        <p class="gap-line">Operate has 1 step: Alerting and dashboards. The tool reads that the lane is populated, not what the step does.</p></details>
+    </div>
+  </details>
+
+  <!-- ================= 3. UNSTAGED ================= -->
+  <div class="mock-label">3 · An unstaged document, nothing marked (invented)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Risks, oversight and gaps</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+        nothing says what any step touches · 0 alerts · 1 attention</span></summary>
+    <div class="sec-body">
+      <div class="risk-head" data-level="look">
+        <div class="risk-head-line"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          Nothing says what any step touches</div>
+        <div class="risk-counts">0 alerts · 1 attention · 0 nothing flagged</div>
+        <div class="risk-cover">Read from 0 of 6 steps that state what they touch. Stage checks didn't run: no step is placed in Deploy.</div>
+      </div>
+      <!-- stage strip hidden: no step has a stage -->
+      <div class="risk-item" data-level="look">
+        <div class="risk-item-head"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span> Nothing says what any step touches</div>
+        <p class="risk-item-fact">0 of 6 steps carry a risk mark, so the checks for a person where a mark needs one had nothing to read. Absent means not stated, never safe.</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl><dt>Rule</dt><dd>The oversight checks only run on steps that carry a risk mark.</dd>
+            <dt>Cannot see</dt><dd>Which steps touch money, customers, personal data or something hard to undo. The tool never guesses a mark.</dd>
+            <dt>This changes when</dt><dd>a step is marked.</dd></dl></details>
+      </div>
+    </div>
+  </details>
+</div>
+<script>
+  document.getElementById("hue").addEventListener("change", function(){
+    document.body.classList.toggle("hue-b", this.checked);
+  });
+</script>
+</body>
+</html>

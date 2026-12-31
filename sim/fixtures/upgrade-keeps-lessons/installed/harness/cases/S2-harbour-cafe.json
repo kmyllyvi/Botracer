@@ -1,0 +1,29 @@
+{
+  "id": "S2-harbour-cafe",
+  "step": "S2",
+  "input": {
+    "customer": "Harbour Café",
+    "lines": [
+      {
+        "item": "Espresso machine lease (months)",
+        "qty": 6,
+        "unit": 310
+      },
+      {
+        "item": "Barista training",
+        "qty": 2,
+        "unit": 95
+      }
+    ]
+  },
+  "expected": {
+    "total": "€2287.80",
+    "discount": "−€205.00",
+    "vat": "€442.80"
+  },
+  "why": "6×310 + 2×95 = 2050.00; 10% discount (≥ €2,000) = 205.00; net 1845.00; VAT 24% = 442.80; total 2287.80",
+  "source": "docs/pricing.md (Harbour Café, the quote as sent)",
+  "confirmedBy": "Sam Rivera",
+  "confirmedOn": "2026-11-15",
+  "note": "Sam: checked by hand 2026-08-02, confirmed correct to the installer 2026-11-15"
+}

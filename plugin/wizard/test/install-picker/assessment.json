@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "about": "What Claude Code would write after stages 1-2 on the install-picker fixture (sim/fixtures/install-picker/truth.md). Test input for IN-7, not an answer key.",
+  "target": "~/src/slotwise",
+  "mode": "greenfield",
+  "owner": "Robin",
+  "rows": ["F", "G"],
+  "findings": [
+    { "id": "shape", "label": "Shape", "title": "An empty repo", "detail": "no code, no package.json · TypeScript on Node planned" },
+    { "id": "plans", "label": "Plan files", "title": "None yet", "detail": "I'll add tasks/todo.md and loop/GOALS.md" },
+    { "id": "tools", "label": "Coding tools", "title": "Claude Code, sometimes Codex", "detail": "AGENTS.md for both, CLAUDE.md points to it" },
+    { "id": "unattended", "label": "Runs unattended", "title": "Bookings, payments, AI replies", "detail": "customers self-serve · rows F and G" },
+    { "id": "production", "label": "Production", "title": "Nothing deployed", "detail": "GitHub, no remote yet · no error tracker" },
+    { "id": "owner", "label": "Owner", "title": "Robin", "detail": "decides and confirms · agents never confirm" }
+  ]
+}

@@ -1,0 +1,32 @@
+# The merge gate: the same two checks the pre-push hook runs, on every PR into develop.
+# Make "gates" a required status check in branch protection to stop a red merge (RUNBOOK: Finish setup).
+# A public clone has no private/ folder, so check.mjs skips the private-names gate here; that one is
+# enforced by the pre-push hook on the machine that has the word list.
+name: gates
+on:
+  pull_request:
+    branches: [develop]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # harness/test/parts/ready.mjs puts fake tools on PATH and expects no real `gh` on the bare
+      # Finder PATH, as on a Mac. The runner ships /usr/bin/gh, which would shadow the fake one.
+      - name: Remove the runner's gh (the ready tests use fakes)
+        run: sudo rm -f /usr/bin/gh
+      # Each part of the check stops at 3 minutes on a Mac, so a push stays quick. Here nobody waits on it, and the
+      # runner is slower: after Sprint 11 the tests part ran past 3 minutes and CI went red on a time-out, not a
+      # failure (2026-12-16). CI gives each part 10 minutes.
+      - run: node harness/bin/check.mjs
+        env:
+          CHECK_GATE_MS: '600000'
+      - run: node harness/bin/tripwire.mjs
+      - name: Details of a red part (only on failure)
+        if: failure()
+        run: node harness/test/parts.mjs

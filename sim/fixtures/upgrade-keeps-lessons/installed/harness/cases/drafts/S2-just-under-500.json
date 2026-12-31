@@ -1,0 +1,28 @@
+{
+  "id": "S2-just-under-500",
+  "step": "S2",
+  "input": {
+    "customer": "Draft S2-just-under-500",
+    "lines": [
+      {
+        "item": "Item",
+        "qty": 1,
+        "unit": 499.99
+      }
+    ]
+  },
+  "expected": {
+    "total": "€619.99",
+    "discount": "−€0.00",
+    "vat": "€120.00"
+  },
+  "why": "subtotal 499.99: no discount; VAT 24% of 499.99 = 119.9976 → 120.00; total 619.99",
+  "confirmedBy": "",
+  "confirmedOn": "",
+  "asked": {
+    "on": "2026-11-15",
+    "answer": "Sam Rivera: I don't know",
+    "whoElseCouldJudge": "I don't know",
+    "note": "not to be put to Sam again (N7)"
+  }
+}

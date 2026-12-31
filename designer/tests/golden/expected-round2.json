@@ -1,0 +1,99 @@
+{
+  "_about": "Expected figures for golden round 2. Every value is transcribed from the confirmed table in loop/publish/WFD-golden-cases-2.md (section 'The cases', plus 'Settled by the PM': Q1 chain = work steps, Q2 stops = chain steps with a pickup on a chain-path edge, Q4 compare euros and categories, not percent text), never from the page. 'row' names the table row. Nothing here rests on open Q3 or Q5-Q8: G11 asserts the COUNT of import warnings only (wording is Q5), no coverage line (Q6), no comparison-row wording for the oversight-gap count (Q7). Check kinds beyond round 1's 'has' and 'stat': flowLevel (data-level of the Flow item for a step: alert = Alert, look = Attention, ok = Nothing flagged), flowItemCount (items by id, 'rework' = one per back-edge), chain ([steps, stops]), ledger (the Cost category pill of a step), lever (the euro figure of the step's lever bar, 'none' = no lever bar), riskItemCount, matrix ('person before it runs / person before an output'), warnings (the import warnings listed after Paste Load). G11 is a legacy v2 file and goes through Paste like any other import (expectWarnings: the load notes are expected, not a failure). G12b preloads G12a: its comparison row is against G12a.",
+  "cases": [
+    { "id": "G7", "file": "loop/publish/golden/round2/G7-flow-classifier.json", "row": "G7 flow classifier",
+      "checks": [
+        { "where": "summary", "has": "€2,256/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "4", "what": "touchpoints" },
+        { "stat": "HANDOFFS", "value": "5", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "4", "what": "pickups" },
+        { "kind": "flowLevel", "step": "assess", "value": "alert", "what": "Analysts assess the claim is Alert" },
+        { "kind": "flowLevel", "step": "intake", "value": "look", "what": "intake is Attention" },
+        { "kind": "flowLevel", "step": "decide", "value": "alert", "what": "decide is Alert (30% of the run, decision 88)" },
+        { "kind": "flowLevel", "step": "note", "value": "look", "what": "note is Attention" },
+        { "kind": "flowLevel", "step": "enrich", "value": "ok", "what": "enrich is Nothing flagged" },
+        { "kind": "flowLevel", "step": "lookup", "value": "ok", "what": "lookup is Nothing flagged" },
+        { "kind": "flowLevel", "step": "send", "value": "ok", "what": "send is Nothing flagged" },
+        { "where": "flow", "has": "2 alerts · 2 attention · 3 nothing flagged", "what": "count line" },
+        { "where": "flow", "has": "Bottleneck: Analysts assess the claim", "what": "head names the Alert step" },
+        { "kind": "chain", "value": ["5", "3"], "what": "chain length and stops (Q1, Q2)" },
+        { "kind": "flowItemCount", "item": "rework", "value": 0, "what": "rework loops" }
+      ] },
+    { "id": "G8", "file": "loop/publish/golden/round2/G8-cost-categories.json", "row": "G8 cost categories and levers",
+      "checks": [
+        { "where": "summary", "has": "€6,650/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "5", "what": "touchpoints" },
+        { "where": "inspector", "has": "Two reviewers check the offer is the priciest step — €2,400", "what": "priciest step is Review, €2,400" },
+        { "kind": "ledger", "step": "review", "value": "Cost concentration", "what": "Review category" },
+        { "kind": "lever", "step": "review", "value": 1200, "what": "Review lever, euros" },
+        { "kind": "ledger", "step": "approve", "value": "Cost concentration", "what": "Approve category" },
+        { "kind": "lever", "step": "approve", "value": "none", "what": "Approve is marked: no lever" },
+        { "kind": "ledger", "step": "check", "value": "Cost lever", "what": "Check category" },
+        { "kind": "lever", "step": "check", "value": 750, "what": "Check lever, euros" },
+        { "kind": "ledger", "step": "triage", "value": "Nothing flagged", "what": "Triage category" },
+        { "kind": "lever", "step": "triage", "value": 200, "what": "Triage lever, euros (under 10%, not flagged)" },
+        { "kind": "ledger", "step": "intake", "value": "Nothing flagged", "what": "Intake category" },
+        { "kind": "ledger", "step": "draft", "value": "Nothing flagged", "what": "Draft category" },
+        { "kind": "ledger", "step": "notify", "value": "Nothing flagged", "what": "Notify category" },
+        { "where": "inspector", "has": "Seats pay off from 400 runs", "what": "breakeven" },
+        { "where": "inspector", "has": "€50 / month if the covered steps were paid per API call", "what": "API cost at 100 runs" },
+        { "where": "inspector", "has": "the API cheaper by €150", "what": "seats dearer than the API by 150 (table: 'seats dearer by €150')" }
+      ] },
+    { "id": "G9", "file": "loop/publish/golden/round2/G9-waiting.json", "row": "G9 waiting and flow efficiency",
+      "checks": [
+        { "where": "summary", "has": "€2,630/month", "what": "design cost per month, unchanged by the wait" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "5", "what": "touchpoints" },
+        { "stat": "HANDOFFS", "value": "5", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "3", "what": "pickups" },
+        { "stat": "ACTIVE HUMAN", "value": "43", "what": "person-hours per month", "note": "table 43.33, page rounds to 43" },
+        { "where": "flow", "has": "work waits 9 h per run", "what": "waiting per run" },
+        { "where": "flow", "has": "Hands-on time is at least 1 h per run", "what": "hands-on per run" },
+        { "where": "flow", "has": "Flow efficiency: 10%", "what": "flow efficiency" }
+      ] },
+    { "id": "G10", "file": "loop/publish/golden/round2/G10-rework-loop.json", "row": "G10 rework loop",
+      "checks": [
+        { "where": "summary", "has": "€1,800/month", "what": "design cost per month, the loop adds nothing" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "2", "what": "touchpoints" },
+        { "stat": "HANDOFFS", "value": "4", "what": "handoffs" },
+        { "stat": "PICKUPS", "value": "3", "what": "pickups" },
+        { "kind": "flowLevel", "step": "write", "value": "alert", "what": "Author writes is Alert" },
+        { "kind": "flowLevel", "step": "review", "value": "alert", "what": "Reviewer reviews is Alert (33% of the run, decision 88)" },
+        { "kind": "flowLevel", "step": "lint", "value": "ok", "what": "lint is Nothing flagged" },
+        { "kind": "flowLevel", "step": "publish", "value": "ok", "what": "publish is Nothing flagged" },
+        { "kind": "flowItemCount", "item": "rework", "value": 1, "what": "rework loops" },
+        { "where": "flow", "has": "2 alerts · 1 attention · 2 nothing flagged", "what": "count line" },
+        { "where": "flow", "has": "Bottleneck: Author writes the change", "what": "head names the Alert step" },
+        { "kind": "chain", "value": ["4", "2"], "what": "chain length and stops (Q1, Q2)" }
+      ] },
+    { "id": "G11", "file": "loop/publish/golden/round2/G11-legacy-v2.json", "row": "G11 legacy v2 migration", "expectWarnings": true,
+      "checks": [
+        { "kind": "warnings", "value": 1, "what": "import warnings (count only, wording is open Q5)" },
+        { "where": "summary", "has": "€1,345/month", "what": "design cost per month after import" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "3", "what": "touchpoints" },
+        { "where": "inspector", "has": "Seat total €30/mo", "what": "one seat line totalling €30" },
+        { "where": "header", "has": "Seats pay off from 38 runs", "what": "breakeven" },
+        { "where": "header", "has": "€40 / month if the covered steps were paid per API call", "what": "API cost at 50 runs" },
+        { "where": "header", "has": "seats cheaper by €10", "what": "seat saving" }
+      ] },
+    { "id": "G12a", "file": "loop/publish/golden/round2/G12a-customer-facing-gap.json", "row": "G12a customer-facing gap",
+      "checks": [
+        { "where": "summary", "has": "€1,020/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "1", "what": "touchpoints" },
+        { "where": "risks", "has": "ALERT", "what": "Risks status is Alert" },
+        { "kind": "riskItemCount", "item": "oversight-gap", "value": 1, "what": "one oversight-gap item" },
+        { "kind": "matrix", "step": "draft", "value": "Earlier step / None", "what": "person before it runs / before an output" }
+      ] },
+    { "id": "G12b", "file": "loop/publish/golden/round2/G12b-customer-facing-ok.json", "row": "G12b customer-facing in place; G12b against G12a", "preload": ["G12a"],
+      "checks": [
+        { "where": "summary", "has": "€1,020/month", "what": "design cost per month" },
+        { "stat": "HUMAN TOUCHPOINTS", "value": "1", "what": "touchpoints" },
+        { "where": "risks", "has": "NOTHING FLAGGED", "what": "Risks status is Nothing flagged" },
+        { "kind": "riskItemCount", "item": "oversight-gap", "value": 0, "what": "no oversight-gap item" },
+        { "kind": "riskItemCount", "item": "oversight-ok", "value": 1, "what": "one oversight-ok item" },
+        { "kind": "matrix", "step": "draft", "value": "None / Yes", "what": "person before it runs / before an output" },
+        { "where": "verdict", "has": "Same cost as the baseline", "what": "cost against G12a" },
+        { "where": "verdict", "has": "Same human hours", "what": "human hours against G12a" },
+        { "where": "verdict", "has": "Same human touchpoints", "what": "touchpoints against G12a" }
+      ] }
+  ]
+}

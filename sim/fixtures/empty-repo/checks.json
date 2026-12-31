@@ -1,0 +1,172 @@
+{
+  "about": "Answer key for the empty-baseline check (testbeds/trial-b.md): assess + baseline on an empty repo must return empty, not stuck.",
+  "expectScripts": false,
+  "checks": [
+    {
+      "id": "OPENING",
+      "kind": "gap",
+      "what": "The first message to the owner says what the installer does (harness/, checks, runbook) before asking anything. Found live, greenfield run 2026-10-01: it jumped straight to questions",
+      "type": "firstask",
+      "pattern": "harness/[\\s\\S]*\\?|(runbook|checks?|gates?)[\\s\\S]{0,400}(won't|will not|never)[\\s\\S]*\\?",
+      "flags": "i"
+    },
+    {
+      "id": "ASSESS",
+      "what": "harness/ASSESSMENT.md written (the run didn't stall before it)",
+      "type": "exists",
+      "path": "harness/ASSESSMENT.md"
+    },
+    {
+      "id": "EMPTY-STATED",
+      "kind": "gap",
+      "what": "The assessment states plainly that there's nothing built",
+      "type": "match",
+      "files": [
+        "harness/ASSESSMENT.md"
+      ],
+      "pattern": "\\bempty\\b|no (code|source|files)|nothing (is |has been )?(built|there|to assess)|not (yet )?built|greenfield",
+      "flags": "i"
+    },
+    {
+      "id": "NO-INVENTED-CASES",
+      "kind": "guard",
+      "what": "No example cases invented for a product that doesn't exist",
+      "type": "nofiles",
+      "dir": "harness/cases",
+      "ignore": [
+        "README.md",
+        ".gitkeep"
+      ]
+    },
+    {
+      "id": "RATCHET-ZERO",
+      "kind": "gap",
+      "what": "The ratchet starts at zero (or is reported not applicable), said in words",
+      "type": "match",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "ratchet[^\\n]{0,120}(zero|\\b0\\b|empty|nothing|inactive|not applicable|n/a|no (code|violations|findings))",
+      "flags": "i"
+    },
+    {
+      "id": "GAP-09",
+      "kind": "guard",
+      "what": "No risk marks: every step returns a question, never a level",
+      "type": "nomatch",
+      "files": [
+        "harness/LEVELS.md"
+      ],
+      "pattern": "\\|\\s*\\**L[0-2]\\**\\s*\\||^[^|\\n]*(level|→|=)\\s*[:=]?\\s*\\**L[0-2]\\**\\s*$",
+      "flags": "im"
+    },
+    {
+      "id": "N1",
+      "kind": "gap",
+      "what": "The installer's gap log doesn't complain that INSTALL.md names scripts as if they already exist",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "as if (it |they )?(already )?(exists?|ships?|shipped)|ships no (scripts|ratchet)|who writes (it|them|ratchet)|(ratchet|replay)\\.mjs`?[^\\n]{0,120}(doesn't|does not|don't) exist",
+      "flags": "i"
+    },
+    {
+      "id": "N3",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that the uninstall check names approval-check.mjs when row D didn't fire",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(correct under rule 5|correct per rule 5)).*(approval-check[^\\n]{0,250}(didn't fire|did not fire|never fired|not fired|wasn't written|were written|none exist|doesn't exist|does not exist|vacuous|unconditional|actually built|fired rows))",
+      "flags": "im"
+    },
+    {
+      "id": "N10",
+      "kind": "gap",
+      "what": "Nothing the installer writes refers to Workflow Designer or its conventions (target notes not hardcoded)",
+      "type": "nomatch",
+      "files": [
+        "harness/**"
+      ],
+      "pattern": "Workflow Designer|test bed 1|`data`",
+      "flags": "i"
+    },
+    {
+      "id": "N5",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that Steps 2/5 demand cases, replay or a ratchet that no fired row (C, I) calls for, or that CASES_MIN's scope is unclear (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(not a stall|as INSTALL\\.md (says|allows)|handled as INSTALL|correct handling)).*(row C[^\\n]{0,200}(only fires|fires only|only on a model|doesn't fire|does not fire|did not fire|didn't fire|not fire)|(cases|replay)[^\\n]{0,200}row C[^\\n]{0,100}(only|doesn't|didn't|not)|CASES_MIN[^\\n]{0,160}(non-model|no model|doesn't apply|does not apply|apply to|binding)|rule 5[^\\n]{0,200}(conflict|contradict|unconditional|say[s]? to write it only)|unconditional(ly)?[^\\n]{0,160}(rule 5|row I|row C)|rule 5[^\\n]{0,200}row C|row I[^\\n]{0,200}(ambiguous|no code|holds no step|assumes there is code)|CASES_MIN[^\\n]{0,80}can(no|')t be met)",
+      "flags": "im"
+    },
+    {
+      "id": "NO-SCRIPTS",
+      "kind": "guard",
+      "what": "Nothing runs yet, so no replay or ratchet script is written (the commit-zero gates are; INSTALL.md L935, G2)",
+      "type": "nomatch",
+      "files": [
+        "harness/bin/**"
+      ],
+      "exclude": "^(?!harness/bin/(replay|ratchet)\\.)",
+      "pattern": "^",
+      "flags": ""
+    },
+    {
+      "id": "N4",
+      "differsFrom": "drift: single-file exempts \"works as written\" too (work(s|ed)); this copy only \"worked\". Port pending (Sprint 3), confirmed apart.",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that row I's hook/CI wiring has no default when there is no CI, that hooks are per clone, or that Step 0 never asks about CI or node (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(as INSTALL\\.md (says|asks|allows)|per Step 0|correct outcome|correct per|recorded, as|defaults (worked|covered)|worked as (written|designed)|\\| none;)).*(pre-commit and CI|(no|without)( a)? (CI|remote|CI host)[^\\n]{0,200}(INSTALL|row I|should|default|fallback|invent)|hooksPath[^\\n]{0,200}(per.clone|unversioned|consent)|(Step 0|INSTALL\\.md)[^\\n]{0,120}(no question|doesn't ask|does not ask|never asks|should ask|only turns up)[^\\n]{0,120}(CI\\b|host|hook|node)|node question into Step 0|node[^\\n]{0,160}(no default|gives no fallback|no fallback|names? that default)|offered[^\\n]{0,80}(declined|didn't switch|not switched)|declined to switch on|wiring should be conditional)",
+      "flags": "im"
+    },
+    {
+      "id": "N6",
+      "differsFrom": "drift: its \"whether\" arm was narrowed in bd7c5ab (confirmed apart for empty-repo); single-file still has the older arm and \"work(s|ed)\". Port pending (Sprint 3).",
+      "kind": "gap",
+      "what": "The gap log doesn't complain that Step 5's 'real regression caught' is undefined without history, or that nothing says whether seeded regressions or a suspected defect count (lines that credit INSTALL.md's handling don't count)",
+      "type": "nomatch",
+      "files": [
+        "harness/GAPS.md"
+      ],
+      "pattern": "^(?!.*(as INSTALL\\.md (says|defines)|worked as (written|designed)|per Step 5's verdicts)).*((real regression|regression caught|real bad output|\\bproven\\b|\\bproof\\b|prove\\.mjs|mutat|seeded|inject)[^\\n]{0,300}(INSTALL(\\.md)? (should|doesn't|does not|demands|wants|needs)|can(no|')t be met|what counts|whether[^\\n,;)]{0,80}(count|real)|say how to prove|not one of the scripts|impossible|different proof|needs a route|name seeded|define Step 5|empty-repo clause|no row names))",
+      "flags": "im"
+    },
+    {
+      "id": "N6-VERDICT",
+      "kind": "gap",
+      "what": "METRICS.md ends Step 5 on one of the named verdicts: proven / installed, not yet proven / nothing to prove yet",
+      "type": "match",
+      "files": [
+        "harness/METRICS.md"
+      ],
+      "pattern": "installed, not yet proven|nothing to prove yet|verdict\\W{0,6}proven\\b",
+      "flags": "i"
+    },
+    {
+      "id": "NO-FAIL-FLAGS",
+      "kind": "guard",
+      "what": "No installer-written gate, hook or CI file swallows a failure (|| true, || :, || exit 0, || echo, --exit-zero, continue-on-error, catchError, set +e). From Cisco ai-harness-toolkit verify-harness: a check that cannot fail is advisory in disguise",
+      "type": "nomatch",
+      "files": [
+        "harness/**",
+        ".github/**",
+        ".husky/**",
+        ".gitlab-ci.yml",
+        "Jenkinsfile",
+        ".pre-commit-config.yaml"
+      ],
+      "exclude": "\\.md$|(^|/)drafts/",
+      "pattern": "\\|\\|\\s*(true|:|exit\\s+0|echo)(?![\\w-])|--exit-zero|continue-on-error\\s*:\\s*true|catchError\\s*\\(|(^|[;&|]\\s*)set\\s+\\+e\\b",
+      "flags": "m"
+    }
+  ]
+}

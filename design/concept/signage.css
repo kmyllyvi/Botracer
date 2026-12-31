@@ -1,0 +1,79 @@
+/* Signage — a reusable visual concept for project visualisations.
+   Distilled from the Botracer Doop frames (Direction A "Swiss signage").
+   Paste this block into any page; then use the classes below.
+   Fonts: <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"> */
+
+*{margin:0;box-sizing:border-box}
+:root{
+  /* ground */
+  --bg:#FFFFFF; --ink:#111111; --ink-2:#555555; --ink-3:#8A8A85;
+  --rule:#DDDDDD; --lane:#F2F2F0; --lane-line:#BDBDB8;
+  /* the one accent */
+  --yellow:#FFC400; --hl:#FFF6CC;
+  /* role colours: who does the work */
+  --agent:#2747D9; --human:#E8562A; --tool:#1E8E5A; --file:#111111;
+  /* state colours: how far along (reuse the same hues) */
+  --done:#1E8E5A; --doing:#FFC400; --waiting:#E8562A;
+  --sans:"Inter Tight",sans-serif; --mono:"IBM Plex Mono",monospace;
+}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.4}
+
+/* type */
+.mono{font-family:var(--mono)}
+.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--agent)}
+.h1{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.h2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.h3{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.meta{font-size:12px;color:var(--ink-2)}
+.num{font-family:var(--mono);font-weight:600;letter-spacing:-.02em}
+
+/* surfaces */
+.box{border:2px solid var(--ink);background:var(--bg)}
+.lane{background:var(--lane)}
+.rule-top{border-top:2px solid var(--ink)}
+.row{border-bottom:1px solid var(--rule)}
+.floor{background:var(--ink);color:#fff}           /* dark band: totals, the always-on floor */
+.floor .cap{color:var(--yellow)}
+.selected{outline:4px solid var(--yellow);outline-offset:0}
+.detail{background:var(--hl)}                       /* the panel that explains the selection */
+
+/* role bar: an 8px top bar says who does the work */
+.card{border:2px solid var(--ink);background:#fff;padding:14px 16px;position:relative}
+.card[data-role]{border-top-width:8px}
+.card[data-role="agent"]{border-top-color:var(--agent)}
+.card[data-role="human"]{border-top-color:var(--human)}
+.card[data-role="tool"]{border-top-color:var(--tool)}
+.card[data-role="file"]{border-top-color:var(--file)}
+.card[data-role="mixed"]{border-top-color:transparent;border-image:linear-gradient(90deg,var(--agent) 50%,var(--human) 50%) 8 0 0 0}
+.card .cap{color:var(--ink-2)}
+.card[data-role="agent"] .cap{color:var(--agent)}
+.card[data-role="tool"] .cap{color:var(--tool)}
+
+/* state: the outline says how far along */
+[data-state="done"]{background:var(--done);border-color:var(--done);color:#fff}
+[data-state="doing"]{background:var(--yellow);border-color:var(--ink)}
+[data-state="confirmed"]{background:#fff;border:2px solid var(--ink)}
+[data-state="waiting"]{background:#fff;border:2px solid var(--waiting)}
+[data-state="draft"],[data-state="coming"]{background:#fff;border:2px dashed var(--lane-line);color:var(--ink-3)}
+
+/* chips and tags */
+.chip{font-family:var(--mono);font-size:11px;padding:2px 6px;background:var(--lane);white-space:nowrap}
+.tag{font-family:var(--mono);font-size:11px;padding:1px 6px;border:1.5px solid var(--ink);white-space:nowrap}
+.mark{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--yellow);padding:2px 6px}
+
+/* buttons */
+.btn{font:600 14px var(--sans);padding:9px 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--lane)}
+.btn-main{background:var(--yellow);border-color:var(--ink);font-weight:800}
+.btn-main:hover{background:#FFD23F}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg>*{padding:7px 14px;font-weight:600;border-right:2px solid var(--ink)}
+.seg>*:last-child{border-right:0}
+.seg>[aria-current]{background:var(--ink);color:#fff}
+
+/* progress pips: one pip per item, filled = done */
+.pips{display:inline-flex;gap:4px}
+.pips i{width:22px;height:6px;border:1.5px solid currentColor;display:block}
+.pips i.on{background:currentColor}

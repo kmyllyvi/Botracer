@@ -1,0 +1,10 @@
+{
+  "id": "empty-repo",
+  "input": "sim/run.sh empty-repo: the installer on an empty repo with nothing planned",
+  "expected": "every check in sim/fixtures/empty-repo/checks.json green (17/17)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-09-25: 17/17",
+  "replayCost": "$0.39",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

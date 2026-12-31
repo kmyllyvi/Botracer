@@ -1,0 +1,7 @@
+{
+  "customer": "Nordic Bikes",
+  "lines": [
+    { "item": "Service plan", "qty": 12, "unit": 35 },
+    { "item": "Brake kit", "qty": 4, "unit": 62.5 }
+  ]
+}

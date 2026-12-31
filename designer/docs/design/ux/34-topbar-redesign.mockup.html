@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ux/34 topbar redesign (rev 5, three rows) - mockup</title>
+<style>
+  /* Tokens copied verbatim from index.html :root (light) and the dark block. No new colour tokens. */
+  :root, [data-theme="light"]{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96; --accent-ink:#FFFFFF;
+    --good:#2F7350; --good-bg:#E4F2E9; --bad:#B0463E; --bad-bg:#F6E6E4;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+    --select-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232F6A96' stroke-width='1.5'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"]{
+    --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+    --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --accent-ink:#0C1119;
+    --good:#5FB98A; --good-bg:#1B2A22; --bad:#D97A72; --bad-bg:#2E1E1D;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    --select-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236CA6D9' stroke-width='1.5'/%3E%3C/svg%3E");
+  }
+  *{box-sizing:border-box;}
+  html{font-size:17px;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;padding:20px 24px 60px;}
+  button,select{font-family:inherit;color:inherit;}
+  button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* ---- mockup page chrome (not part of the spec) ---- */
+  .page-note{max-width:62rem;font-size:.85rem;color:var(--text-dim);line-height:1.5;margin:0 0 14px;}
+  .page-tools{display:flex;gap:18px;align-items:center;font-size:.8rem;margin-bottom:18px;color:var(--text-dim);}
+  .frame-title{font-size:.78rem;color:var(--text-dim);margin:22px 0 6px;font-weight:600;}
+  .frame{position:relative;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:6px;}
+  .canvas-stub{height:50px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:.8rem;}
+  .tall .canvas-stub{height:230px;}
+  .grid-overlay::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:99;
+    background:linear-gradient(to right, rgba(220,40,40,.55) 0 1px, transparent 1px) 20px 0/100% 100% no-repeat,
+               linear-gradient(to left, rgba(220,40,40,.55) 0 1px, transparent 1px) calc(100% - 20px) 0/100% 100% no-repeat;}
+
+  /* ================= SPEC CSS STARTS HERE ================= */
+  [hidden]{ display:none !important; }
+
+  /* THREE ROWS, ONE LEFT EDGE: every row (and the comparison row) has padding 0 20px.
+     Row 1 = loud (64px). Rows 2 and 3 = quiet (48px). Controls in rows 2-3 are all 32px. */
+  .topbar{ display:flex; flex-direction:column; background:var(--surface); border-bottom:1px solid var(--border); position:relative; z-index:20; }
+  .topbar-row{ display:flex; align-items:center; gap:8px; padding:0 20px; }
+  .topbar-row1{ height:64px; gap:24px; }
+  .topbar-row2, .topbar-row3{ height:48px; border-top:1px solid var(--border); }
+  .wf-only-controls{ display:contents; }
+  .topbar-row2.wf-only-controls, .topbar-row3.wf-only-controls{ display:flex; }
+  .topbar-spacer{ flex:1; }
+
+  /* ROW 1: brand + view tabs. The only place bigger type and bigger hit areas are used. */
+  .brand{ display:flex; flex-direction:column; justify-content:center; line-height:1.05; }
+  .brand-name{ font-weight:700; font-size:1.5rem; letter-spacing:-0.02em; white-space:nowrap; }
+  .brand-sub{ font-size:.75rem; color:var(--text-dim); margin-top:2px; }
+  .view-tabs{ display:flex; gap:4px; }
+  .view-tabs button{
+    height:40px; padding:0 22px; border:0; border-radius:8px; background:none;
+    font-size:1rem; font-weight:700; color:var(--text-dim); cursor:pointer; white-space:nowrap;
+  }
+  .view-tabs button:hover{ color:var(--text); background:var(--surface-2); }
+  .view-tabs button.active{ background:var(--accent); color:var(--accent-ink); }
+  .view-tabs button.active:hover{ background:var(--accent); color:var(--accent-ink); opacity:.92; }
+  .open-file-name{ font-size:.72rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+
+  /* ROW 3 buttons: THE button, 32px, grey family */
+  .icon-btn{
+    height:32px; min-height:32px; padding:0 12px; border-radius:6px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:.8rem; font-weight:600; line-height:1; white-space:nowrap; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .icon-btn:hover{ background:var(--surface-2); border-color:var(--accent); }
+  .icon-btn[aria-expanded="true"]{ background:var(--surface-2); border-color:var(--accent); }
+  .icon-btn:disabled{ opacity:.35; cursor:default; }
+  .icon-btn:disabled:hover{ background:var(--surface); border-color:var(--border); }
+  .icon-btn.square{ width:32px; padding:0; font-size:1rem; }
+  .icon-btn.menu-btn{ min-width:5.5rem; }
+  .caret{ font-size:.65rem; color:var(--text-dim); }
+
+  .menu-wrap{ position:relative; display:inline-flex; }
+  .menu{
+    position:absolute; top:calc(100% + 4px); right:0; min-width:13.5rem; z-index:60;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow); padding:4px;
+  }
+  .menu.left{ right:auto; left:0; }
+  .menu-sep{ height:1px; background:var(--border); margin:4px 0; }
+  .menu-item{
+    display:flex; align-items:center; width:100%; height:32px; padding:0 12px; text-align:left;
+    background:none; border:0; border-radius:5px; font-size:.8rem; font-weight:500; color:var(--text);
+    cursor:pointer; white-space:nowrap; position:relative;
+  }
+  .menu-item:hover, .menu-item:focus-visible{ background:var(--surface-2); outline:none; }
+  .menu-item:focus-visible{ box-shadow:inset 0 0 0 2px var(--accent); }
+  .menu-item.danger{ color:var(--bad); }
+  .menu-item.danger:hover{ background:var(--bad-bg); }
+  .menu-item.check{ padding-left:30px; }
+  .menu-item.check.active::before{ content:"\2713"; position:absolute; left:11px; color:var(--accent); font-weight:700; }
+
+  /* ROW 2: Project > Workflow > Level. Blue tint (rev 4), 32px, fixed readable widths, left-aligned, not stretched. */
+  .crumbs{ display:flex; align-items:center; gap:4px; }
+  .crumb{ position:relative; display:block; }
+  .crumb-cap{
+    position:absolute; top:50%; left:10px; transform:translateY(-50%); font-size:.72rem; line-height:1; pointer-events:none;
+    color:color-mix(in srgb, var(--accent) 70%, var(--text-dim));
+  }
+  .crumb select{
+    appearance:none; -webkit-appearance:none; height:32px; width:100%;
+    padding:0 26px 0 var(--cap-w); border:1px solid var(--accent); border-radius:6px;
+    background-color:color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color:var(--accent); font-size:.8rem; font-weight:600; text-overflow:ellipsis;
+    background-image:var(--select-chev); background-repeat:no-repeat; background-position:right 9px center; cursor:pointer;
+  }
+  .crumb select:hover{ background-color:color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+  .crumb select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .crumb select option{ color:var(--text); background:var(--surface); }
+  .crumb select.is-empty{ color:color-mix(in srgb, var(--accent) 70%, var(--text-dim)); font-weight:500; }
+  .crumb-project{ width:16rem; --cap-w:3.5rem; }
+  .crumb-workflow{ width:24rem; --cap-w:4.3rem; }
+  .crumb-level{ width:13rem; --cap-w:2.9rem; }
+  .crumb-sep{ color:var(--accent); font-size:1rem; padding:0 4px; user-select:none; opacity:.7; }
+
+  /* COMPARISON ROW (ux/35): same 20px padding, same left edge */
+  .baseline-row{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 20px; min-height:48px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .vr-ref{ height:32px; display:inline-flex; align-items:center; font-size:.8rem; color:var(--text-dim); white-space:nowrap; margin-right:4px; }
+  .vr-ref-short{ display:none; }
+  .vr-stat{ height:32px; display:inline-flex; align-items:center; padding:0 12px; border-radius:6px; background:var(--surface-2); color:var(--text); font-size:.8rem; font-weight:500; white-space:nowrap; }
+  .vr-stat b{ font-weight:700; margin-right:.3em; }
+  .vr-stat.good{ background:var(--good-bg); color:var(--good); }
+
+  /* narrow: in index.html @media (max-width:1000px) */
+  .narrow .brand-sub{ display:none; }
+  .narrow .open-file-name{ display:none !important; }
+  .narrow .view-tabs button{ padding:0 16px; }
+  .narrow .crumb-project{ width:11rem; } .narrow .crumb-workflow{ width:15rem; } .narrow .crumb-level{ width:9.5rem; }
+  .narrow .vr-ref-long{ display:none; } .narrow .vr-ref-short{ display:inline; }
+</style>
+</head>
+<body>
+
+<p class="page-note"><strong>ux/34, revision 5: three rows plus the comparison row.</strong> Row 1 (64px) is the loud one: big brand, big tabs, the active tab solid blue. Row 2 (48px) is only Project / Workflow / Level, blue-tinted. Row 3 (48px) is every other control, all 32px. The comparison row (ux/35) sits below on the same left edge. Header rows 1-3 = 162px at 1280px. Menus are live; the lower frames show each open; the dark frame is always dark. Tick "Alignment guides" for the shared 20px edges.</p>
+<div class="page-tools">
+  <label><input type="checkbox" id="optSave" checked> A file is open</label>
+  <label><input type="checkbox" id="optDark"> Dark theme (page)</label>
+  <label><input type="checkbox" id="optGrid"> Alignment guides</label>
+  <label><input type="checkbox" id="optTools"> Tools view (rows 2 and 3 hidden)</label>
+</div>
+
+<div class="frame-title">1280px, Canvas view, light</div>
+<div class="frame" style="width:1280px"></div>
+<div class="frame-title">1280px, Canvas view, dark</div>
+<div class="frame" data-theme="dark" style="width:1280px"></div>
+<div class="frame-title">900px, narrow rules</div>
+<div class="frame narrow" style="width:900px"></div>
+<div class="frame-title">File menu open</div>
+<div class="frame tall" style="width:1280px" data-open="file"></div>
+<div class="frame-title">Level menu open</div>
+<div class="frame tall" style="width:1280px" data-open="level"></div>
+<div class="frame-title">Layout menu open (Stage view ticked = on)</div>
+<div class="frame" style="width:1280px" data-open="layout"></div>
+
+<template id="tpl">
+  <header class="topbar">
+    <div class="topbar-row topbar-row1">
+      <div class="brand"><span class="brand-name">Botracer</span><span class="brand-sub">workflow designer</span></div>
+      <div class="view-tabs">
+        <button type="button" data-view="workflow" class="active">Canvas</button>
+        <button type="button" data-view="tools">Tools</button>
+        <button type="button" data-view="analysis">Analysis</button>
+        <button type="button" data-view="compare">Compare</button>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="open-file-name file-name wf-only-controls" title="Opened from scrum-sdlc-l1.json">scrum-sdlc-l1.json</span>
+    </div>
+
+    <div class="topbar-row topbar-row2 wf-only-controls row-wf">
+      <div class="crumbs">
+        <label class="crumb crumb-project"><span class="crumb-cap">Project</span>
+          <select aria-label="Project" title="The client, team or product these workflows belong to"><option>Example team</option><option>No project</option><option>New project&hellip;</option></select></label>
+        <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <label class="crumb crumb-workflow"><span class="crumb-cap">Workflow</span>
+          <select aria-label="Workflow" title="One real-world process. Its levels are separate versions of it"><option>Scrum SDLC</option><option>New workflow&hellip;</option></select></label>
+        <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <label class="crumb crumb-level"><span class="crumb-cap">Level</span>
+          <select aria-label="Level" title="How automated this workflow is. L0 is how it runs today; L1 to L3 automate more."><option>L0 &middot; baseline</option><option selected>L1 &middot; crawl</option><option>L2 &middot; walk</option><option>L3 &middot; run</option></select></label>
+      </div>
+    </div>
+
+    <div class="topbar-row topbar-row3 wf-only-controls row-wf">
+      <button class="icon-btn square" type="button" disabled aria-label="Undo" title="Undo (Cmd+Z)">&#8630;</button>
+      <button class="icon-btn square" type="button" disabled aria-label="Redo" title="Redo (Cmd+Shift+Z)">&#8631;</button>
+      <div class="menu-wrap" style="margin-left:8px">
+        <button class="icon-btn menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-menu="layout">Layout <span class="caret" aria-hidden="true">&#9662;</span></button>
+        <div class="menu left" role="menu" hidden>
+          <button class="menu-item check" role="menuitem" type="button">Tidy</button>
+          <button class="menu-item check stage-item active" role="menuitemcheckbox" aria-checked="true" type="button">Stage view</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="icon-btn menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-menu="level">Level <span class="caret" aria-hidden="true">&#9662;</span></button>
+        <div class="menu left" role="menu" hidden>
+          <button class="menu-item" role="menuitem" type="button">Duplicate level</button>
+          <button class="menu-item" role="menuitem" type="button">Copy level</button>
+          <button class="menu-item" role="menuitem" type="button">Export level</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" role="menuitem" type="button">Delete level&hellip;</button>
+        </div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="menu-wrap">
+        <button class="icon-btn menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-menu="file">File <span class="caret" aria-hidden="true">&#9662;</span></button>
+        <div class="menu" role="menu" hidden>
+          <button class="menu-item" role="menuitem" type="button">Copy workflow</button>
+          <button class="menu-item" role="menuitem" type="button">Export workflow</button>
+          <button class="menu-item save-item" role="menuitem" type="button">Save</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" type="button">Import file&hellip;</button>
+          <button class="menu-item" role="menuitem" type="button">Paste JSON&hellip;</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" type="button">About this file</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="baseline-row" role="list" aria-label="Comparison with the baseline">
+    <span class="vr-ref"><span class="vr-ref-long">Compared with L0 &middot; baseline</span><span class="vr-ref-short" title="Compared with L0 &middot; baseline">vs. L0</span></span>
+    <span class="vr-stat good" role="listitem"><b>88%</b>cheaper</span>
+    <span class="vr-stat" role="listitem"><b>62%</b>fewer human hours</span>
+    <span class="vr-stat" role="listitem"><b>58%</b>fewer human touchpoints</span>
+    <span class="vr-stat" role="listitem"><b>1</b>oversight gap &middot; 0 in the baseline</span>
+  </div>
+  <div class="canvas-stub">canvas</div>
+</template>
+
+<script>
+  var tpl = document.getElementById("tpl");
+  document.querySelectorAll(".frame").forEach(function(f){
+    f.appendChild(tpl.content.cloneNode(true));
+    var which = f.getAttribute("data-open");
+    if (which){
+      var t = f.querySelector('[data-menu="'+which+'"]');
+      t.setAttribute("aria-expanded","true"); t.parentElement.querySelector(".menu").hidden = false;
+    }
+  });
+
+  function menuOf(t){ return t.parentElement.querySelector(".menu"); }
+  function closeMenus(except){
+    document.querySelectorAll("[data-menu][aria-expanded=true]").forEach(function(t){
+      if (t === except) return;
+      t.setAttribute("aria-expanded","false"); menuOf(t).hidden = true;
+    });
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest("[data-menu]");
+    if (t){
+      var m = menuOf(t), open = t.getAttribute("aria-expanded") === "true";
+      closeMenus(t);
+      t.setAttribute("aria-expanded", String(!open)); m.hidden = open;
+      if (!open) m.querySelector("[role^=menuitem]").focus();
+      return;
+    }
+    var s = e.target.closest(".stage-item");
+    if (s){ var on = s.classList.toggle("active"); s.setAttribute("aria-checked", String(on)); }
+    closeMenus();
+    var tab = e.target.closest(".view-tabs button");
+    if (tab){ tab.parentElement.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b === tab); }); }
+  });
+  document.addEventListener("keydown", function(e){
+    var open = document.querySelector("[data-menu][aria-expanded=true]");
+    if (!open) return;
+    var items = Array.prototype.slice.call(menuOf(open).querySelectorAll("[role^=menuitem]")).filter(function(i){ return !i.hidden; });
+    var i = items.indexOf(document.activeElement);
+    if (e.key === "Escape"){ closeMenus(); open.focus(); e.preventDefault(); }
+    else if (e.key === "ArrowDown"){ items[(i+1)%items.length].focus(); e.preventDefault(); }
+    else if (e.key === "ArrowUp"){ items[(i-1+items.length)%items.length].focus(); e.preventDefault(); }
+    else if (e.key === "Home"){ items[0].focus(); e.preventDefault(); }
+    else if (e.key === "End"){ items[items.length-1].focus(); e.preventDefault(); }
+    else if (e.key === "Tab"){ closeMenus(); }
+  });
+  document.getElementById("optSave").addEventListener("change", function(e){
+    document.querySelectorAll(".save-item, .file-name").forEach(function(el){ el.hidden = !e.target.checked; });
+  });
+  document.getElementById("optDark").addEventListener("change", function(e){
+    document.documentElement.setAttribute("data-theme", e.target.checked ? "dark" : "light");
+  });
+  document.getElementById("optGrid").addEventListener("change", function(e){
+    document.querySelectorAll(".frame").forEach(function(f){ f.classList.toggle("grid-overlay", e.target.checked); });
+  });
+  document.getElementById("optTools").addEventListener("change", function(e){
+    document.querySelectorAll(".row-wf, .file-name").forEach(function(el){ el.hidden = e.target.checked; });
+  });
+</script>
+</body>
+</html>

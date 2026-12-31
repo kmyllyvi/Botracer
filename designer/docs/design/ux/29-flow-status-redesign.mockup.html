@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Flow, status first, with time in the stage boxes (ux/29, revised)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from index.html :root so the mockup reads in the product's own palette. */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96;
+    --stage-plan-bg:#E7EBF6; --stage-build-bg:#EFF2E1; --stage-test-bg:#F7F0DA;
+    --stage-deploy-bg:#DFF0F6; --stage-operate-bg:#EDE9F5;
+    --stage-plan:#3E5C9A; --stage-build:#748A2F; --stage-test:#A98A1F; --stage-deploy:#1E7FA8; --stage-operate:#6A5B8C;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9;
+      --stage-plan-bg:#1E2636; --stage-build-bg:#262B18; --stage-test-bg:#2E2717;
+      --stage-deploy-bg:#16262C; --stage-operate-bg:#26212E;
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:20px; }
+  .mock-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:28px 0 8px; }
+  .node-link{ all:unset; cursor:pointer; color:var(--accent); font-weight:500; }
+  .icon-btn{ font:inherit; font-size:.8rem; padding:6px 12px; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:8px; cursor:pointer; }
+  .icon-btn.primary{ background:var(--text); color:var(--surface); border-color:var(--text); }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  /* NEW: step labels are the title, clamped to one line (ux/29 §2.5) */
+  .step-lbl{ display:inline-block; max-width:44ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
+  .risk-cell .step-lbl{ max-width:100%; display:block; }
+
+  /* ---- section chrome (as index.html .analysis-sec) ---- */
+  details.analysis-sec{ background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  details.analysis-sec > summary{ list-style:none; cursor:pointer; padding:14px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  details.analysis-sec > summary::-webkit-details-marker{ display:none; }
+  details.analysis-sec > summary::before{ content:"▸"; color:var(--text-dim); width:12px; }
+  details.analysis-sec[open] > summary::before{ transform:rotate(90deg); }
+  details.analysis-sec > summary h3{ font-size:1.05rem; margin:0; font-weight:600; }
+  .sec-gist{ font-size:.8rem; color:var(--text-dim); display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .sec-body{ padding:0 16px 16px; }
+  .inner-details{ margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+  .inner-details > summary{ cursor:pointer; font-size:.8rem; color:var(--accent); }
+  .caveat{ font-size:.78rem; color:var(--text-dim); margin:6px 0; }
+
+  /* ---- shared with Risks (ux/28): badge, head, items, strip ---- */
+  .st-badge{ display:inline-flex; align-items:center; gap:6px; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:3px 9px 3px 7px; border-radius:6px; white-space:nowrap; }
+  .st-badge svg{ width:13px; height:13px; flex:none; }
+  .st-badge[data-level="alert"]{ background:var(--text); color:var(--surface); }
+  .st-badge[data-level="look"]{ border:2px solid var(--text); color:var(--text); background:transparent; padding:1px 7px 1px 5px; }
+  .st-badge[data-level="ok"]{ border:1px solid var(--border); color:var(--text-dim); background:transparent; font-weight:600; }
+  .risk-head{ display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+  .risk-head-line{ display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:600; flex-wrap:wrap; }
+  .risk-counts{ font-size:.82rem; }
+  .risk-cover{ font-size:.78rem; color:var(--text-dim); }
+  .shape{ font-size:.84rem; }
+  .shape-dim{ font-size:.78rem; color:var(--text-dim); }
+  .wait-line{ font-size:.84rem; }
+  .chain-list{ display:inline-block; margin-left:8px; }
+  .chain-list > summary{ cursor:pointer; font-size:.78rem; color:var(--accent); display:inline; }
+  .chain-list ol{ margin:6px 0 0; padding-left:20px; font-size:.8rem; }
+  .chain-list li svg{ width:11px; height:11px; vertical-align:-1px; margin-right:5px; }
+  .chain-list .chain-stop{ color:var(--text-dim); }
+  .finding-card{ border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:.84rem; background:var(--surface); }
+  .finding-card p{ margin:0; }
+  .s-formula{ font-size:.66rem; color:var(--text-dim); margin-top:3px; }
+
+  .risk-strip{ display:grid; grid-template-columns:repeat(5,minmax(150px,1fr)); gap:6px; margin-bottom:16px; }
+  .risk-cell{ padding:8px 10px; border-radius:10px; min-height:120px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .risk-cell[data-stage="plan"]{ background:var(--stage-plan-bg); }
+  .risk-cell[data-stage="build"]{ background:var(--stage-build-bg); }
+  .risk-cell[data-stage="test"]{ background:var(--stage-test-bg); }
+  .risk-cell[data-stage="deploy"]{ background:var(--stage-deploy-bg); }
+  .risk-cell[data-stage="operate"]{ background:var(--stage-operate-bg); }
+  .risk-cell-name{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+  .risk-cell .st-badge{ align-self:flex-start; }
+  .risk-cell-cov{ font-size:.7rem; color:var(--text-dim); }
+  /* NEW: the time lines in a stage box */
+  .flow-time{ font-size:.72rem; line-height:1.35; }
+  .flow-time b{ font-weight:600; color:var(--text-dim); }
+  .risk-cell ul{ list-style:none; margin:0; padding:0; font-size:.74rem; display:flex; flex-direction:column; gap:2px; }
+  .risk-cell li{ display:flex; gap:5px; align-items:flex-start; min-width:0; }
+  .risk-cell li svg{ width:11px; height:11px; margin-top:2px; flex:none; }
+  .risk-cell li > span{ min-width:0; flex:1; }
+  .risk-cell .none{ color:var(--text-dim); font-size:.72rem; }
+
+  .risk-variants{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; font-size:.78rem; margin:0 0 14px; }
+  .risk-variants-label{ color:var(--text-dim); }
+  .risk-variant{ display:inline-flex; align-items:center; gap:6px; }
+  .risk-variant svg{ width:12px; height:12px; }
+  .lvl-pill{ font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; border:1px solid var(--border); border-radius:999px; padding:1px 7px; color:var(--text-dim); }
+
+  .risk-group-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); margin:12px 0 2px; }
+  .risk-item{ padding:10px 0 10px 12px; border-bottom:1px solid var(--border); border-left:1px solid var(--border); }
+  .risk-item[data-level="alert"]{ border-left:4px solid var(--text); }
+  .risk-item[data-level="look"]{ border-left:2px solid var(--text); }
+  .risk-item-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; font-size:.9rem; }
+  .stage-chip{ font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; padding:1px 7px; border-radius:999px; font-weight:600; }
+  .stage-chip.plan{ background:var(--stage-plan-bg); color:var(--stage-plan); }
+  .stage-chip.build{ background:var(--stage-build-bg); color:var(--stage-build); }
+  .stage-chip.test{ background:var(--stage-test-bg); color:var(--stage-test); }
+  .stage-chip.deploy{ background:var(--stage-deploy-bg); color:var(--stage-deploy); }
+  .stage-chip.operate{ background:var(--stage-operate-bg); color:var(--stage-operate); }
+  .risk-item-fact{ font-size:.84rem; margin:4px 0 0; line-height:1.45; }
+  .flow-counts{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.72rem; color:var(--text-dim); margin:4px 0 0; }
+  .risk-how > summary{ font-size:.75rem; color:var(--accent); cursor:pointer; margin-top:6px; }
+  .risk-how dl{ font-size:.75rem; color:var(--text-dim); margin:6px 0 0; }
+  .risk-how dt{ font-weight:700; color:var(--text); margin-top:4px; }
+  .risk-how dd{ margin:0; }
+  .ok-group > summary{ cursor:pointer; font-size:.82rem; font-weight:600; color:var(--text-dim); margin-top:14px; }
+  .gap-line{ font-size:.8rem; color:var(--text-dim); }
+
+  .model-read{ border:1px dashed var(--border); border-radius:10px; padding:12px; margin-top:16px; }
+  .model-read h4{ margin:0 0 4px; font-size:.9rem; }
+  .model-read h4 .sub{ font-weight:400; color:var(--text-dim); font-size:.78rem; }
+  .model-read p{ font-size:.82rem; margin:4px 0 8px; }
+  .model-read .hint{ font-size:.74rem; color:var(--text-dim); margin:8px 0 0; }
+  .row-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 14 14"><path d="M7 1 13.2 12.2H0.8Z" fill="currentColor"/><rect x="6.2" y="5" width="1.6" height="4" rx=".6" fill="var(--surface)"/><rect x="6.2" y="9.8" width="1.6" height="1.6" rx=".6" fill="var(--surface)"/></symbol>
+  <symbol id="i-look" viewBox="0 0 14 14"><path d="M7 1.6 12.4 7 7 12.4 1.6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="mock-note">
+    Mockup for <code>ux/29-flow-status-redesign.md</code> (revised after Kimmo's review: Flow is only flow; each
+    stage box shows hands-on time and handover time). The Trial-A and Scrum results are hand-derived by tracing
+    the rules in <code>index.html</code> and summing minutes the way <code>analyzeProcessOf()</code> does; they are
+    <strong>not</strong> engine output, and I did not open the app. The all-clear, unstaged and nothing-in-the-flow
+    panels are invented. Step labels are the real titles, clamped to one line by CSS (hover shows the full title).
+    Nothing from a step's fields, reasoning or notes appears anywhere. Shape and word carry the level; no hue.
+  </div>
+
+  <!-- ================= 1. TRIAL-A, wait not set ================= -->
+  <div class="mock-label">1 · Trial-A platform development — baseline (as built), no wait per pickup set</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+        Bottleneck at Builder turns the ask into a pro… (+3 more) · 4 alerts · 3 attention</span></summary>
+    <div class="sec-body">
+
+      <div class="risk-head" data-level="alert">
+        <div class="risk-head-line"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span>Bottleneck at <span class="step-lbl" title="Builder turns the ask into a prompt — no backlog, no acceptance criteria">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></span></div>
+        <div class="risk-counts">4 alerts · 3 attention · 4 nothing flagged</div>
+        <div class="shape">The longest chain through this process is <strong>7</strong> steps, and the run stops for a person <strong>5</strong> times along it.
+          <details class="chain-list"><summary>Show the chain (7 steps)</summary>
+            <ol>
+              <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button><span class="chain-stop">, the run stops here</span></li>
+              <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button><span class="chain-stop">, the run stops here</span></li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span class="sr-only">Nothing flagged: </span><button class="node-link"><span class="step-lbl">Schema change applied straight to production Supabase</span></button></li>
+              <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button><span class="chain-stop">, the run stops here</span></li>
+              <li><svg aria-hidden="true"><use href="#i-look"/></svg><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">Claude reviews the code — advisory, never blocks</span></button><span class="chain-stop">, the run stops here</span></li>
+              <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Builder commits and pushes to main</span></button><span class="chain-stop">, the run stops here</span></li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg><span class="sr-only">Nothing flagged: </span><button class="node-link"><span class="step-lbl">Vercel builds main and deploys to production</span></button></li>
+            </ol></details></div>
+        <div class="shape-dim">12 pickups · 12 handoffs · 2 loops back (rework)</div>
+        <div class="wait-line"><strong>Waiting:</strong> not estimated.</div>
+        <div class="risk-cover">Read from 9 steps in the flow and 16 connections. 1 step runs on its own clock and is left out. Structure only: nothing here measures a delay.</div>
+      </div>
+
+      <!-- stage strip: slice 1 -->
+      <div class="risk-strip" role="list">
+        <div class="risk-cell" data-stage="plan" role="listitem">
+          <span class="risk-cell-name">Plan</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">1 step</span>
+          <span class="flow-time"><b>Hands-on</b> 10 min<br><b>Waiting</b> not estimated · 3 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl" title="Builder turns the ask into a prompt — no backlog, no acceptance criteria">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button></span></li></ul>
+          <span class="none">+1 on its own clock</span>
+        </div>
+        <div class="risk-cell" data-stage="build" role="listitem">
+          <span class="risk-cell-name">Build</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">3 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 2.9 h<br><b>Waiting</b> not estimated · 3 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl" title="Backend built by prompting in a fresh Cursor session">Backend built by prompting in a fresh Cursor session</span></button></span></li></ul>
+          <span class="none">+2 other steps</span>
+        </div>
+        <div class="risk-cell" data-stage="test" role="listitem">
+          <span class="risk-cell-name">Test</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">3 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 24 min<br><b>Waiting</b> not estimated · 4 pickups</span>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl" title="Builder eyeballs the result in the browser">Builder eyeballs the result in the browser</span></button></span></li>
+            <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl" title="Claude reviews the code — advisory, never blocks">Claude reviews the code — advisory, never blocks</span></button></span></li>
+            <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl" title="Aikido scans the commit (secrets, packages, code issues)">Aikido scans the commit (secrets, packages, code issues)</span></button></span></li>
+          </ul>
+        </div>
+        <div class="risk-cell" data-stage="deploy" role="listitem">
+          <span class="risk-cell-name">Deploy</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">2 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 5 min<br><b>Waiting</b> not estimated · 2 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl" title="Builder commits and pushes to main">Builder commits and pushes to main</span></button></span></li></ul>
+          <span class="none">+1 other step</span>
+        </div>
+        <div class="risk-cell" data-stage="operate" role="listitem">
+          <span class="risk-cell-name">Operate</span>
+          <span class="none">No steps</span>
+        </div>
+      </div>
+
+      <h4 class="risk-group-label">Alert</h4>
+
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip plan">Plan</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button> is fed directly by
+          <button class="node-link"><span class="step-lbl">Idea, bug or feedback arrives in conversation</span></button> and
+          <button class="node-link"><span class="step-lbl">Someone happens to notice a problem in production</span></button>, and, as a loop back, by
+          <button class="node-link"><span class="step-lbl">Aikido scans the commit (secrets, packages, code issues)</span></button>.
+          The run stops here for a person (3 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 3 · Pickups 3 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 10 min · Waiting into it: not estimated (3 pickups)</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Rule</dt><dd>A step in the flow is a bottleneck when 3 or more steps feed directly into it, or when it is on the longest chain, the run stops there for a person, and one more thing is true: 2 or more people are named on it, or 2 or more steps feed directly into it.</dd>
+            <dt>Counted on this step</dt><dd>Feeders: the two triggers and Aikido (a loop back). Pickups: 3. People: 1. On the longest chain: yes.</dd>
+            <dt>Pickups counted</dt><dd>From the first trigger: a trigger. From the second trigger: a trigger. From Aikido: a tool or agent step.</dd>
+            <dt>Cannot see</dt><dd>How long work waits there, how often the step runs, or whether the steps feeding it run at once. This is the shape of the wiring, not a measured delay.</dd>
+            <dt>This changes when</dt><dd>fewer than 3 steps feed directly into it, and also one of these: no pickup lands on it, it is no longer on the longest chain, or it has one person and at most one feeding step. A connection into a step marked Advisory is not a pickup. A step marked Off flow is left out altogether.</dd>
+          </dl></details>
+      </div>
+
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip build">Build</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Backend built by prompting in a fresh Cursor session</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button> is fed directly by
+          <button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button> and, as a loop back, by
+          <button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button>.
+          The run stops here for a person (2 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 2 · Pickups 2 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 1.6 h · Waiting into it: not estimated (2 pickups)</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Pickups counted</dt><dd>From the prompt step: a different Typical role. From the eyeball step: a different Typical role.</dd>
+            <dt>Rule, Cannot see, This changes when</dt><dd>(as above)</dd>
+          </dl></details>
+      </div>
+
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip test">Test</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Builder eyeballs the result in the browser</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button> is fed directly by
+          <button class="node-link"><span class="step-lbl">UI generated in v0 and synced to GitHub</span></button>,
+          <button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button> and
+          <button class="node-link"><span class="step-lbl">Schema change applied straight to production Supabase</span></button>.
+          The run stops here for a person (3 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 3 · Pickups 3 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 15 min · Waiting into it: not estimated (3 pickups)</p>
+        <details class="risk-how"><summary>How this was decided</summary><dl><dt>Rule</dt><dd>(as above)</dd></dl></details>
+      </div>
+
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip deploy">Deploy</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Builder commits and pushes to main</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Builder commits and pushes to main</span></button> is fed directly by
+          <button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button> and
+          <button class="node-link"><span class="step-lbl">Claude reviews the code — advisory, never blocks</span></button>.
+          The run stops here for a person (2 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 2 · Pickups 2 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 5 min · Waiting into it: not estimated (2 pickups)</p>
+        <details class="risk-how"><summary>How this was decided</summary><dl><dt>Rule</dt><dd>(as above)</dd></dl></details>
+      </div>
+
+      <h4 class="risk-group-label">Attention</h4>
+
+      <div class="risk-item" data-level="look">
+        <div class="risk-item-head"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="stage-chip test">Test</span> <span>Rework: <span class="step-lbl" style="max-width:30ch">Builder eyeballs the result in the browser</span> loops back to <span class="step-lbl" style="max-width:30ch">Backend built by prompting in a fresh Cursor session</span></span></div>
+        <p class="risk-item-fact">Work goes back from <button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button> to
+          <button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button>. The tool reads this as rework: the loop is left out of the longest chain, and its connection still counts once as a handoff and, where a person picks the work up, a pickup, as if it ran every time. Laps are not priced.</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Rule</dt><dd>A connection that returns to a step already reached earlier on the same path is read as rework. The closing connection is chosen by moving forward through the stages first, then by position, then the one drawn last.</dd>
+            <dt>Cannot see</dt><dd>How often the loop runs, or what a lap costs. A lap is neither priced nor timed.</dd>
+            <dt>This changes when</dt><dd>the connection is removed, or the steps are no longer in a cycle.</dd>
+          </dl></details>
+      </div>
+
+      <div class="risk-item" data-level="look">
+        <div class="risk-item-head"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="stage-chip test">Test</span> <span>The run stops for a person at <span class="step-lbl" style="max-width:34ch">Claude reviews the code — advisory, never blocks</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Claude reviews the code — advisory, never blocks</span></button> is fed directly by
+          <button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button>. The run stops here for a person (1 pickup). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 1 · Pickups 1 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 9 min · Waiting into it: not estimated (1 pickup)</p>
+        <details class="risk-how"><summary>How this was decided</summary>
+          <dl>
+            <dt>Rule</dt><dd>A step is on watch when it is not a bottleneck and the run stops there for a person on the longest chain, or 2 or more steps feed directly into it, or 2 or more people are named on it.</dd>
+            <dt>This changes when</dt><dd>no pickup lands on it or it leaves the longest chain, and fewer than 2 steps feed into it, and at most 1 person is named on it. Marking the step Advisory removes the pickup.</dd>
+          </dl></details>
+      </div>
+
+      <div class="risk-item" data-level="look">
+        <div class="risk-item-head"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="stage-chip test">Test</span> <span>Rework: <span class="step-lbl" style="max-width:30ch">Aikido scans the commit (secrets, packages, code issues)</span> loops back to <span class="step-lbl" style="max-width:30ch">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></span></div>
+        <p class="risk-item-fact">Work goes back from <button class="node-link"><span class="step-lbl">Aikido scans the commit (secrets, packages, code issues)</span></button> to
+          <button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button>. The tool reads this as rework: the loop is left out of the longest chain, and its connection still counts once as a handoff and, where a person picks the work up, a pickup, as if it ran every time. Laps are not priced.</p>
+        <details class="risk-how"><summary>How this was decided</summary><dl><dt>Rule</dt><dd>(as above)</dd></dl></details>
+      </div>
+
+      <details class="ok-group">
+        <summary>Nothing flagged (4)</summary>
+        <div class="risk-item" data-level="ok">
+          <div class="risk-item-head"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+            <span class="stage-chip build">Build</span> <span><span class="step-lbl" style="max-width:34ch">UI generated in v0 and synced to GitHub</span>: nothing compounds it</span></div>
+          <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">UI generated in v0 and synced to GitHub</span></button> is fed directly by <button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button>. A pickup lands here, but it is not on the longest chain.</p>
+          <p class="flow-counts">Feeds in 1 · Pickups 1 · People 1 · Not on the longest chain</p>
+          <p class="flow-counts">Hands-on 1 h · Waiting into it: not estimated (1 pickup)</p>
+        </div>
+        <div class="risk-item" data-level="ok">
+          <div class="risk-item-head"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+            <span class="stage-chip build">Build</span> <span><span class="step-lbl" style="max-width:34ch">Schema change applied straight to production Supabase</span>: nothing compounds it</span></div>
+          <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Schema change applied straight to production Supabase</span></button> is fed directly by <button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button>. No pickup lands here.</p>
+          <p class="flow-counts">Feeds in 1 · Pickups 0 · People 1 · On the longest chain</p>
+          <p class="flow-counts">Hands-on 15 min · No pickups land here</p>
+        </div>
+        <p class="gap-line">+ Aikido scans the commit, Vercel builds main and deploys to production (same block; both read “No hands-on time · No pickups land here”).</p>
+      </details>
+
+      <div class="model-read">
+        <h4>Model read <span class="sub">· not part of the status</span></h4>
+        <p>A model can read what these checks can’t: where work really waits and for whom, which pickups aren’t real handovers, and what could run at the same time. It never changes the status above.</p>
+        <div class="row-btns"><button class="icon-btn primary">Copy flow-review prompt</button><button class="icon-btn">Paste the answer</button></div>
+        <p class="hint">Copy this, paste it into any chat model, then paste the answer back here. The prompt already includes the workflow and the findings above.</p>
+      </div>
+
+      <details class="inner-details"><summary>Evidence: steps and cost by stage, every version</summary>
+        <p class="gap-line">The existing lane chart, unchanged (dots, euro bars, Seats column, caption, legend). Moved here from the top of the section. It holds the only money left in Flow.</p></details>
+      <details class="inner-details"><summary>How this section is read</summary>
+        <p class="caveat">This section reads how the steps are connected: which steps feed which, where a person has to pick work up, which steps make up the longest chain, and which connections loop back. It reads the human minutes you recorded and the wait per pickup you set, if any. It measures no delay and does not know how often a step runs.</p>
+        <p class="caveat">A step is a bottleneck when 3 or more steps (FLOW_FANIN_BOTTLENECK) feed directly into it, or when it is on the longest chain, the run stops there for a person, and 2 or more people (FLOW_PEOPLE_WATCH) or 2 or more feeding steps (FLOW_FANIN_WATCH) compound it. It is on watch when it falls short of that but one of those holds on its own.</p>
+        <p class="caveat">Hands-on time is a person’s minutes per run (a human share for Augmented steps), per person. Waiting is the pickups that land on a stage’s steps times the wait you set. Neither changes a status.</p>
+        <p class="caveat">A step marked Off flow is left out of every count here. A step marked Advisory stays in the flow, but a connection into it is not a pickup and its time is not counted. Two human steps count as different people when their Typical role text is not identical.</p>
+        <p class="caveat">A step that runs less often than the steps feeding it isn’t checked here. What the document hasn’t said (missing reasoning, dead ends, a missing wait) is listed under Risks, Document gaps.</p>
+        <p class="caveat">Alert, Attention and Nothing flagged are the tool’s own checks. A model’s read never changes them. Items run in flow order, so the first place the run stops comes first. That is an order, not a ranking.</p></details>
+    </div>
+  </details>
+
+  <!-- ================= 1b. TRIAL-A, wait set ================= -->
+  <div class="mock-label">1b · the same document with a wait of 2 h per pickup set — head, strip and two items (status does not move)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+        Bottleneck at Builder turns the ask into a pro… (+3 more) · 4 alerts · 3 attention · 24 h waiting per run</span></summary>
+    <div class="sec-body">
+      <div class="risk-head">
+        <div class="risk-head-line"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span>Bottleneck at <span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></span></div>
+        <div class="risk-counts">4 alerts · 3 attention · 4 nothing flagged</div>
+        <div class="shape">The longest chain through this process is <strong>7</strong> steps, and the run stops for a person <strong>5</strong> times along it.
+          <details class="chain-list"><summary>Show the chain (7 steps)</summary></details></div>
+        <div class="shape-dim">12 pickups · 12 handoffs · 2 loops back (rework)</div>
+        <div class="finding-card" style="margin-top:4px">
+          <p>The process has <strong>12 pickups</strong>, places where work waits for a person to take it up. At <strong>2 h</strong> per pickup, work waits <strong>24 h</strong> per run. Hands-on time is at least <strong>3.5 h</strong> per run. Flow efficiency: <strong>13%</strong>.</p>
+          <div class="s-formula mono">3.5 ÷ (3.5 + 24) = 13%</div>
+          <div class="s-formula">Per run means one item passing through once, not per month.</div>
+        </div>
+        <details class="inner-details" style="margin-top:2px"><summary>How waiting and flow efficiency are computed</summary><p class="caveat">(unchanged, ux/26 §5.3)</p></details>
+        <div class="risk-cover">Read from 9 steps in the flow and 16 connections. 1 step runs on its own clock and is left out. Structure only: nothing here measures a delay.</div>
+      </div>
+
+      <div class="risk-strip" role="list">
+        <div class="risk-cell" data-stage="plan" role="listitem"><span class="risk-cell-name">Plan</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">1 step</span>
+          <span class="flow-time"><b>Hands-on</b> 10 min<br><b>Waiting</b> 6 h · 3 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><button class="node-link"><span class="step-lbl">Builder turns the ask into a prompt — no backlog, no acceptance criteria</span></button></span></li></ul>
+          <span class="none">+1 on its own clock</span></div>
+        <div class="risk-cell" data-stage="build" role="listitem"><span class="risk-cell-name">Build</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">3 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 2.9 h<br><b>Waiting</b> 6 h · 3 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button></span></li></ul>
+          <span class="none">+2 other steps</span></div>
+        <div class="risk-cell" data-stage="test" role="listitem"><span class="risk-cell-name">Test</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">3 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 24 min<br><b>Waiting</b> 8 h · 4 pickups</span>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button></span></li>
+            <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><button class="node-link"><span class="step-lbl">Claude reviews the code — advisory, never blocks</span></button></span></li>
+            <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><button class="node-link"><span class="step-lbl">Aikido scans the commit (secrets, packages, code issues)</span></button></span></li>
+          </ul></div>
+        <div class="risk-cell" data-stage="deploy" role="listitem"><span class="risk-cell-name">Deploy</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">2 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 5 min<br><b>Waiting</b> 4 h · 2 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><button class="node-link"><span class="step-lbl">Builder commits and pushes to main</span></button></span></li></ul>
+          <span class="none">+1 other step</span></div>
+        <div class="risk-cell" data-stage="operate" role="listitem"><span class="risk-cell-name">Operate</span><span class="none">No steps</span></div>
+      </div>
+      <p class="gap-line">Stage figures add up to the head: hands-on 10 + 171 + 24 + 5 = 210 min = 3.5 h; waiting 6 + 6 + 8 + 4 = 24 h = 12 pickups × 2 h.</p>
+
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip test">Test</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Builder eyeballs the result in the browser</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Builder eyeballs the result in the browser</span></button> is fed directly by v0, Cursor and the migration step. The run stops here for a person (3 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 3 · Pickups 3 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 15 min · Waiting into it 6 h (3 pickups × 2 h)</p>
+      </div>
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip build">Build</span> <span>Bottleneck: <span class="step-lbl" style="max-width:52ch">Backend built by prompting in a fresh Cursor session</span></span></div>
+        <p class="risk-item-fact"><button class="node-link"><span class="step-lbl">Backend built by prompting in a fresh Cursor session</span></button> is fed directly by the prompt step and, as a loop back, by the eyeball step. The run stops here for a person (2 pickups). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 2 · Pickups 2 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 1.6 h · Waiting into it 4 h (2 pickups × 2 h)</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ================= 2. SCRUM SEED, 8 h ================= -->
+  <div class="mock-label">2 · Scrum SDLC — baseline (no AI), the seeded example, with a wait of 8 h per pickup set</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+        Bottleneck at Manual regression pass before re… (+1 more) · 2 alerts · 5 attention · 56 h waiting per run</span></summary>
+    <div class="sec-body">
+      <div class="risk-head">
+        <div class="risk-head-line"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span>Bottleneck at <span class="step-lbl">Manual regression pass before release</span></span></div>
+        <div class="risk-counts">2 alerts · 5 attention · 5 nothing flagged</div>
+        <div class="shape">The longest chain through this process is <strong>12</strong> steps, and the run stops for a person <strong>7</strong> times along it.
+          <details class="chain-list"><summary>Show the chain (12 steps)</summary></details></div>
+        <div class="shape-dim">7 pickups · 9 handoffs</div>
+        <div class="finding-card" style="margin-top:4px">
+          <p>The process has <strong>7 pickups</strong>, places where work waits for a person to take it up. At <strong>8 h</strong> per pickup, work waits <strong>56 h</strong> per run. Hands-on time is at least <strong>24.7 h</strong> per run. Flow efficiency: <strong>31%</strong>.</p>
+          <div class="s-formula mono">24.7 ÷ (24.7 + 56) = 31%</div>
+          <div class="s-formula">Per run means one item passing through once, not per sprint.</div>
+        </div>
+        <div class="risk-cover">Read from 12 steps in the flow and 14 connections. 5 steps run on their own clock and are left out. Structure only: nothing here measures a delay.</div>
+      </div>
+
+      <div class="risk-variants"><span class="risk-variants-label">Other versions of this process</span>
+        <span class="risk-variant"><span class="lvl-pill">crawl</span><button class="node-link">Scrum SDLC — crawl</button><span class="gap-line"><svg aria-hidden="true"><use href="#i-look"/></svg> Attention · 0 alerts · 3 attention (illustrative)</span></span>
+        <span class="risk-variant"><span class="lvl-pill">walk</span><button class="node-link">Scrum SDLC — walk</button><span class="gap-line"><svg aria-hidden="true"><use href="#i-ok"/></svg> Nothing flagged · 0 alerts · 0 attention (illustrative)</span></span>
+      </div>
+
+      <div class="risk-strip" role="list">
+        <div class="risk-cell" data-stage="plan" role="listitem"><span class="risk-cell-name">Plan</span>
+          <span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="risk-cell-cov">1 step</span>
+          <span class="flow-time"><b>Hands-on</b> 40 min<br><b>Waiting</b> 8 h · 1 pickup</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">PO writes and scopes the story</span></button></span></li></ul>
+          <span class="none">+2 on their own clock</span></div>
+        <div class="risk-cell" data-stage="build" role="listitem"><span class="risk-cell-name">Build</span>
+          <span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="risk-cell-cov">3 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 16.8 h<br><b>Waiting</b> 16 h · 2 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">Implement the story</span></button></span></li>
+              <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">Peer code review</span></button></span></li></ul>
+          <span class="none">+1 other step · +1 on its own clock</span></div>
+        <div class="risk-cell" data-stage="test" role="listitem"><span class="risk-cell-name">Test</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">4 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 5.5 h<br><b>Waiting</b> 16 h · 2 pickups</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Manual regression pass before release</span></button></span></li>
+              <li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">QA verifies the story</span></button></span></li></ul>
+          <span class="none">+2 other steps</span></div>
+        <div class="risk-cell" data-stage="deploy" role="listitem"><span class="risk-cell-name">Deploy</span>
+          <span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="risk-cell-cov">2 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 45 min<br><b>Waiting</b> 8 h · 1 pickup</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-alert"/></svg><span><span class="sr-only">Alert: </span><button class="node-link"><span class="step-lbl">Release go/no-go</span></button></span></li></ul>
+          <span class="none">+1 other step</span></div>
+        <div class="risk-cell" data-stage="operate" role="listitem"><span class="risk-cell-name">Operate</span>
+          <span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="risk-cell-cov">2 steps</span>
+          <span class="flow-time"><b>Hands-on</b> 1 h<br><b>Waiting</b> 8 h · 1 pickup</span>
+          <ul><li><svg aria-hidden="true"><use href="#i-look"/></svg><span><span class="sr-only">Attention: </span><button class="node-link"><span class="step-lbl">On-call triage of production issues</span></button></span></li></ul>
+          <span class="none">+1 other step · +2 on their own clock</span></div>
+      </div>
+      <p class="gap-line">Stage figures add up to the head: hands-on 40 + 1,005 + 330 + 45 + 60 = 1,480 min = 24.7 h; waiting 8 + 16 + 16 + 8 + 8 = 56 h.</p>
+
+      <h4 class="risk-group-label">Alert</h4>
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip test">Test</span> <span>Bottleneck: Manual regression pass before release</span></div>
+        <p class="risk-item-fact"><button class="node-link">Manual regression pass before release</button> is fed directly by <button class="node-link">QA verifies the story</button>. The run stops here for a person (1 pickup). It is on the longest chain. 2 people are named on it.</p>
+        <p class="flow-counts">Feeds in 1 · Pickups 1 · People 2 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 4 h per person · Waiting into it 8 h (1 pickup × 8 h)</p>
+      </div>
+      <div class="risk-item" data-level="alert">
+        <div class="risk-item-head"><span class="st-badge" data-level="alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Alert</span>
+          <span class="stage-chip deploy">Deploy</span> <span>Bottleneck: Release go/no-go</span></div>
+        <p class="risk-item-fact"><button class="node-link">Release go/no-go</button> is fed directly by <button class="node-link">Manual regression pass before release</button>. The run stops here for a person (1 pickup). It is on the longest chain. 4 people are named on it.</p>
+        <p class="flow-counts">Feeds in 1 · Pickups 1 · People 4 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 45 min per person · Waiting into it 8 h (1 pickup × 8 h)</p>
+      </div>
+
+      <h4 class="risk-group-label">Attention</h4>
+      <div class="risk-item" data-level="look">
+        <div class="risk-item-head"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          <span class="stage-chip build">Build</span> <span>The run stops for a person at Implement the story</span></div>
+        <p class="risk-item-fact"><button class="node-link">Implement the story</button> is fed directly by <button class="node-link">Ticket system: board and transitions</button>. The run stops here for a person (1 pickup). It is on the longest chain.</p>
+        <p class="flow-counts">Feeds in 1 · Pickups 1 · People 1 · On the longest chain</p>
+        <p class="flow-counts">Hands-on 16 h · Waiting into it 8 h (1 pickup × 8 h)</p>
+      </div>
+      <p class="gap-line" style="margin:8px 0 0 12px">+ PO writes and scopes the story (40 min · 8 h), Peer code review (45 min · 8 h), QA verifies the story (1.5 h · 8 h), On-call triage of production issues (1 h · 8 h): same block.</p>
+
+      <details class="ok-group"><summary>Nothing flagged (5)</summary>
+        <p class="gap-line">Ticket system, CI, Auto-deploy to staging, Promote build to production, Alerting and dashboards. Each reads, for example: “Promote build to production: nothing compounds it. … Feeds in 1 · Pickups 0 · People 1 · On the longest chain / No hands-on time · No pickups land here.”</p></details>
+      <details class="inner-details"><summary>Evidence: steps and cost by stage, every version</summary></details>
+      <details class="inner-details"><summary>How this section is read</summary>
+        <p class="caveat">…“A step that runs less often than the steps feeding it isn’t checked here.” Here that is the release train: regression and release run 0.5 times a sprint against stories at 12. What the document hasn’t said is listed under Risks, Document gaps.</p></details>
+    </div>
+  </details>
+
+  <!-- ================= 3. ALL-CLEAR ================= -->
+  <div class="mock-label">3 · An all-clear document (invented: a tool checks policy, a tool sends, a person samples replies on an Advisory branch)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+        read from 4 steps in the flow</span></summary>
+    <div class="sec-body">
+      <div class="risk-head">
+        <div class="risk-head-line"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          Nothing flagged on how the steps connect</div>
+        <div class="risk-counts">0 alerts · 0 attention · 4 nothing flagged</div>
+        <div class="shape">The longest chain through this process is <strong>3</strong> steps, and the run stops for a person <strong>0</strong> times along it.
+          <details class="chain-list"><summary>Show the chain (3 steps)</summary></details></div>
+        <div class="shape-dim">0 pickups · 1 handoff</div>
+        <!-- no waiting block: no pickups and no wait set -->
+        <div class="risk-cover">Read from 4 steps in the flow and 5 connections. 0 steps run on their own clock. 1 holds nothing up: nothing downstream waits for its result. Structure only: nothing here measures a delay.</div>
+      </div>
+      <div class="risk-strip" role="list">
+        <div class="risk-cell" data-stage="plan" role="listitem"><span class="risk-cell-name">Plan</span><span class="none">No steps</span></div>
+        <div class="risk-cell" data-stage="build" role="listitem"><span class="risk-cell-name">Build</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cov">2 steps</span>
+          <span class="flow-time"><b>Hands-on</b> No hands-on time<br><b>Waiting</b> No pickups</span>
+          <span class="none">+2 other steps</span></div>
+        <div class="risk-cell" data-stage="test" role="listitem"><span class="risk-cell-name">Test</span><span class="none">No steps</span></div>
+        <div class="risk-cell" data-stage="deploy" role="listitem"><span class="risk-cell-name">Deploy</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cov">1 step</span>
+          <span class="flow-time"><b>Hands-on</b> No hands-on time<br><b>Waiting</b> No pickups</span>
+          <span class="none">+1 other step</span></div>
+        <div class="risk-cell" data-stage="operate" role="listitem"><span class="risk-cell-name">Operate</span>
+          <span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          <span class="risk-cell-cov">1 step</span>
+          <span class="flow-time"><b>Hands-on</b> No hands-on time<br><b>Waiting</b> No pickups</span>
+          <span class="none">+1 holds nothing up (not counted)</span></div>
+      </div>
+      <details class="ok-group"><summary>Nothing flagged (4)</summary>
+        <p class="gap-line">Check against policy, Send the reply, Draft the reply, Spot-check a sample. Each reads, for example: “Spot-check a sample: nothing compounds it. Fed directly by Draft the reply. No pickup lands here. Feeds in 1 · Pickups 0 · People 1 · Not on the longest chain. No hands-on time · No pickups land here.” (An Advisory step’s minutes are not counted, as in the head.)</p></details>
+    </div>
+  </details>
+
+  <!-- ================= 4. UNSTAGED ================= -->
+  <div class="mock-label">4 · An unstaged document (invented): no stage strip, the chain list opens by default</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+        The run stops for a person at Approve the quote · 0 alerts · 1 attention</span></summary>
+    <div class="sec-body">
+      <div class="risk-head">
+        <div class="risk-head-line"><span class="st-badge" data-level="look"><svg aria-hidden="true"><use href="#i-look"/></svg>Attention</span>
+          The run stops for a person at Approve the quote</div>
+        <div class="risk-counts">0 alerts · 1 attention · 4 nothing flagged</div>
+        <div class="shape">The longest chain through this process is <strong>5</strong> steps, and the run stops for a person <strong>1</strong> time along it.</div>
+        <ol style="margin:4px 0 6px; padding-left:22px; font-size:.8rem">
+          <li><svg width="11" height="11" aria-hidden="true"><use href="#i-ok"/></svg> <span class="sr-only">Nothing flagged: </span><button class="node-link">Parse the request</button></li>
+          <li><svg width="11" height="11" aria-hidden="true"><use href="#i-ok"/></svg> <span class="sr-only">Nothing flagged: </span><button class="node-link">Price the quote</button></li>
+          <li><svg width="11" height="11" aria-hidden="true"><use href="#i-look"/></svg> <span class="sr-only">Attention: </span><button class="node-link">Approve the quote</button><span style="color:var(--text-dim)">, the run stops here</span></li>
+          <li><svg width="11" height="11" aria-hidden="true"><use href="#i-ok"/></svg> <span class="sr-only">Nothing flagged: </span><button class="node-link">Send the quote</button></li>
+          <li><svg width="11" height="11" aria-hidden="true"><use href="#i-ok"/></svg> <span class="sr-only">Nothing flagged: </span><button class="node-link">Log the quote</button></li>
+        </ol>
+        <div class="shape-dim">1 pickup · 2 handoffs</div>
+        <div class="wait-line"><strong>Waiting:</strong> not estimated.</div>
+        <div class="risk-cover">Read from 5 steps in the flow and 6 connections. 0 steps run on their own clock. Structure only: nothing here measures a delay.</div>
+      </div>
+      <p class="gap-line">(Stage strip hidden: no step is placed in a stage. Hands-on time and waiting stay on each item, as in panel 1: “Approve the quote … Hands-on 20 min · Waiting into it: not estimated (1 pickup)”.)</p>
+    </div>
+  </details>
+
+  <!-- ================= 5. NOTHING IN THE FLOW ================= -->
+  <div class="mock-label">5 · Every work step is marked Off flow (invented)</div>
+  <details class="analysis-sec" open>
+    <summary><h3>Flow</h3>
+      <span class="sec-gist"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+        no step is in the flow</span></summary>
+    <div class="sec-body">
+      <div class="risk-head">
+        <div class="risk-head-line"><span class="st-badge" data-level="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>Nothing flagged</span>
+          No step is in the flow</div>
+        <div class="risk-counts">0 alerts · 0 attention · 0 nothing flagged</div>
+        <div class="risk-cover">Read from 0 steps in the flow. 4 steps run on their own clock and are left out. Structure only: nothing here measures a delay.</div>
+      </div>
+    </div>
+  </details>
+</div>
+</body>
+</html>

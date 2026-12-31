@@ -1,0 +1,97 @@
+{
+  "id": "insight",
+  "name": "Insight",
+  "state": "built",
+  "sentence": "Shows how the work is going: numbers, trends, what each sprint delivered.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "kpis",
+      "name": "KPI dashboard",
+      "state": "v1",
+      "kind": "monitoring",
+      "phase": "LEARN",
+      "sentence": "A page that shows how the work is going. The measure agent refreshes it."
+    },
+    {
+      "id": "report",
+      "name": "Weekly report",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN · LEARN",
+      "sentence": "Once a week: what ran, what broke and what moved, in plain words.",
+      "note": "moved here from the Alerts card (M-A); reads the run log Alerts writes, so it needs Alerts (PM, 2026-11-14)",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence report",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "A monthly before-and-after of cost, errors, effort, catches and bypasses, each with its source.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "miss-rate",
+      "name": "Miss rate per gate",
+      "state": "v1",
+      "kind": "script",
+      "phase": "LEARN",
+      "sentence": "For each check, how often it let a bug through."
+    },
+    {
+      "id": "rates",
+      "name": "Backlog rates",
+      "state": "v1",
+      "kind": "script",
+      "phase": "LEARN",
+      "sentence": "Items opened and closed per week, flagged when the backlog grows three weeks running.",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "retro",
+      "name": "Review and retro",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "LEARN",
+      "sentence": "Closes each sprint, cycle or week: what moved, what didn't, and lessons the PM adopts or drops (the owner may overturn them).",
+      "needs": [
+        "backlog"
+      ]
+    },
+    {
+      "id": "sprint-close",
+      "name": "Sprint close",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "LEARN",
+      "sentence": "Close sprint drafts the review for the owner to accept; Merge and close merges it, tidies up and lists what is left to decide.",
+      "needs": [
+        "backlog"
+      ]
+    }
+  ],
+  "parts": [
+    "dashboard",
+    "report",
+    "evidence",
+    "miss-rate",
+    "rates",
+    "retro",
+    "sprint-close"
+  ],
+  "claims": [
+    "G15"
+  ],
+  "sections": [
+    "Step 2.5's KPI dashboard (no G-step of its own)"
+  ],
+  "coming": []
+}

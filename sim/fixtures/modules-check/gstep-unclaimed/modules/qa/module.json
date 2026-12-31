@@ -1,0 +1,26 @@
+{
+  "id": "qa",
+  "name": "QA",
+  "state": "coming",
+  "sentence": "Tries to break the product from outside, without reading the code.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "blackbox",
+      "name": "Black-box tester",
+      "state": "coming",
+      "rule": "never sees the code"
+    }
+  ],
+  "parts": [
+    "blackbox",
+    "coldreader",
+    "escaped"
+  ],
+  "claims": [],
+  "coming": [
+    "Black-box tester",
+    "cold reader",
+    "escaped defects"
+  ]
+}

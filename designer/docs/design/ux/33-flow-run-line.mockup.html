@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Flow as a drawn run line, two rows, heat overlay with pale green (ux/33, revised 2026-10-19)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from index.html :root so the mockup reads in the product's own palette.
+     NEW for Flow: --heat-yellow, --heat-red, --heat-green (light and dark). Nothing else is new. */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96; --bad:#B0463E;
+    --type-agent:#6B46C7;     --type-agent-bg:#EFEAFC;
+    --type-tool:#0B6E77;      --type-tool-bg:#E2F4F5;
+    --type-gate:#9C5209;      --type-gate-bg:#FCEEDD;
+    --type-augmented:#8A4B93; --type-augmented-bg:#F2EAF5;
+    --heat-yellow:#F2C230;    --heat-red:#E2432F;    --heat-green:#7ED3A0;
+    --flag:var(--text);        /* barrier, Alert ring, pickup gap: always ink, so it reads without colour */
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --bad:#D97A72;
+      --type-agent:#A98FE0;     --type-agent-bg:#241C36;
+      --type-tool:#4FC2C9;      --type-tool-bg:#16292A;
+      --type-gate:#E0A059;      --type-gate-bg:#2E2113;
+      --type-augmented:#C79BD6; --type-augmented-bg:#2A1E30;
+      --heat-yellow:#D9A91F;    --heat-red:#E5604F;    --heat-green:#4FB27F;
+    }
+  }
+  body[data-heat="off"] .glow{ display:none; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px; }
+  .mock-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:30px 0 8px; }
+  .ctl{ position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0; border-bottom:1px solid var(--border); font-size:.8rem; display:flex; gap:22px; flex-wrap:wrap; align-items:center; }
+  .ctl label{ margin-right:10px; white-space:nowrap; }
+  .ctl b{ font-weight:600; }
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px 16px; }
+  .panel h3{ margin:0 0 8px; font-size:1.05rem; font-weight:600; }
+  .caveat{ font-size:.78rem; color:var(--text-dim); margin:8px 0 0; }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+
+  /* status head (reused from ux/28 / ux/29, unchanged) */
+  .st-badge{ display:inline-flex; align-items:center; gap:6px; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:3px 9px 3px 7px; border-radius:6px; white-space:nowrap; }
+  .st-badge svg{ width:13px; height:13px; flex:none; }
+  .st-badge[data-level="alert"]{ background:var(--text); color:var(--surface); }
+  .st-badge[data-level="look"]{ border:2px solid var(--text); color:var(--text); background:transparent; padding:1px 7px 1px 5px; }
+  .st-badge[data-level="ok"]{ border:1px solid var(--border); color:var(--text-dim); background:transparent; font-weight:600; }
+  .risk-head{ display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+  .risk-head-line{ display:flex; align-items:center; gap:10px; font-size:1.02rem; font-weight:600; flex-wrap:wrap; }
+  .risk-counts{ font-size:.82rem; }
+  .shape{ font-size:.84rem; }
+  .shape-dim{ font-size:.78rem; color:var(--text-dim); }
+  .wait-line{ font-size:.84rem; }
+
+  /* the run line */
+  .scroll{ overflow-x:auto; }
+  .rl-svg{ display:block; font-family:inherit; }
+  .rl-svg g.st{ cursor:pointer; outline:none; }
+  .rl-svg g.st:focus-visible rect:first-of-type, .rl-svg g.st:focus-visible circle:first-of-type{ stroke:var(--accent); stroke-width:3; }
+  .rl-svg.hov .edge{ opacity:.2; }
+  .rl-svg.hov .edge.hl{ opacity:1; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.74rem; color:var(--text-dim); margin-top:10px; align-items:center; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend svg{ flex:none; }
+
+  /* stacked versions */
+  .stack-row{ display:grid; grid-template-columns:168px 1fr; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); }
+  .stack-row:first-of-type{ border-top:none; }
+  .stack-cap{ font-size:.78rem; display:flex; flex-direction:column; gap:3px; }
+  .stack-cap .lvl{ font-weight:600; font-size:.86rem; }
+  .stack-cap .open{ font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; border:1px solid var(--border); border-radius:999px; padding:0 6px; color:var(--text-dim); margin-left:6px; font-weight:600; }
+  .stack-cap .dim{ color:var(--text-dim); }
+  .err{ color:var(--bad); font-size:.85rem; border:1px solid var(--bad); border-radius:8px; padding:8px 10px; margin-top:12px; display:none; }
+  table.cmp{ border-collapse:collapse; font-size:.8rem; margin-top:10px; width:100%; }
+  table.cmp th, table.cmp td{ text-align:left; padding:4px 10px 4px 0; border-bottom:1px solid var(--border); }
+  table.cmp th{ font-weight:600; color:var(--text-dim); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body data-heat="on">
+<div class="wrap">
+
+<div class="mock-note">
+  <b>Mockup for <code>ux/33-flow-run-line.md</code> (revised 2026-10-19: two rows, yellow-to-red heat, pale green).</b> Static, self-contained, no network except the font link. Open from <code>file://</code>.<br>
+  <b>Hand-derived vs computed.</b> Every <i>fact about the documents</i> (which steps are Alert or Attention, which connections are pickups or loop-backs,
+  people counts, hands-on minutes, the head's counts) was traced by hand from <code>pipelines/02</code>, <code>05</code>, <code>10</code> against
+  <code>classifyFlowStep</code>, <code>computeHandoffsPickups</code>, <code>findBackEdgeKeys</code>, <code>flowFanIn</code> and typed in as data; the engine was not run.
+  What this page's script <i>computes</i> is the layout (ranks, longest chain, rows, positions), the heat value of each flagged step
+  (spec §5.3) and which connections get the pale green band (spec §5.4: no pickup, neither end Attention or Alert). That is the algorithm in spec §4, written so <code>data</code> can port it.
+  The fourth document (an all-agent weekly digest) is <b>invented</b>. The 8 h wait is <b>illustrative</b>: none of the Scrum files sets one.<br>
+  <b>Rendering.</b> The coordinator confirmed panels 1 and 2 of the previous version render. The pale green is new in this version and I could not open it myself; a red error box means a bug in the mockup.
+</div>
+
+<div class="ctl">
+  <span><b>Wait per pickup</b>
+    <label><input type="radio" name="wait" value="none" checked> not estimated</label>
+    <label><input type="radio" name="wait" value="8"> 8 h (illustrative)</label>
+  </span>
+  <span><b>Heat overlay (yellow, red and pale green)</b>
+    <label><input type="radio" name="heat" value="on" checked> on</label>
+    <label><input type="radio" name="heat" value="off"> off (what a greyscale reader sees)</label>
+  </span>
+</div>
+<div class="err" id="err"></div>
+
+<div class="mock-label">Panel 1 — Scrum SDLC baseline (L0), full size. The one to read first.</div>
+<div class="panel">
+  <div class="risk-head" id="h1"></div>
+  <div class="scroll" id="p1"></div>
+  <div class="legend" id="lg1"></div>
+  <p class="caveat">Two rows: People above, Automated below (a square is an agent, a round dot is a tool). Left to right is the order steps are reached, not time; the only thing that stretches is the gap at a pickup, and only when a wait is set.
+  Hover or focus a step to light up its own connections. The items list (ux/29 §4, unchanged) sits directly under this drawing.</p>
+</div>
+
+<div class="mock-label">Panel 2 — the same process at three levels, stacked at one scale (L0, L2, L3). Rows are never joined.</div>
+<div class="panel">
+  <h3>Other versions of this process</h3>
+  <div id="stack"></div>
+  <p class="caveat">Same pixels per column and per hour in every row. No line joins two rows and no step is matched to a step in another row (decision 33): each row is its own document, drawn alone.
+  Read it as three silhouettes: how far the path dips into the People row, how many times it breaks to get there, where it is hot and how much of it is pale green.</p>
+  <table class="cmp" id="cmp"></table>
+</div>
+
+<div class="mock-label">Panel 3 — Scrum SDLC run (L3), full size. Two loops back, an escalation branch, three steps on their own clock.</div>
+<div class="panel">
+  <div class="risk-head" id="h3"></div>
+  <div class="scroll" id="p3"></div>
+  <div class="legend" id="lg3"></div>
+</div>
+
+<div class="mock-label">Panel 4 — an all-agent run (invented): weekly market digest. No person on the path.</div>
+<div class="panel">
+  <div class="risk-head" id="h4"></div>
+  <div class="scroll" id="p4"></div>
+  <div class="legend" id="lg4"></div>
+  <p class="caveat">The People row is empty and says so. That is a fact about the drawing, not a verdict: nothing here says an all-agent path is better, safer or cheaper. The Alert is the tool that three collectors feed into; the glow there is "several things converge", not "a queue forms".</p>
+</div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- hand-derived documents (see the note at the top) ---------- */
+  var STOP = "the run stops here for a person (1 pickup) · on the longest chain";
+  function N(id, t, title, x){
+    var n = { id:id, t:t, title:title, lvl:"ok", people:1, mins:0, off:false, adv:false, why:"" };
+    if (x){ for (var k in x){ if (x.hasOwnProperty(k)) n[k] = x[k]; } }
+    return n;
+  }
+  function Ed(list){
+    return list.map(function(a){ return { f:a[0], t:a[1], pk:/p/.test(a[2]||""), bk:/k/.test(a[2]||"") }; });
+  }
+
+  var L0 = {
+    label:"L0 · baseline", alt:"Scrum SDLC baseline",
+    nodes:[
+      N("sprint-start","trigger","Sprint boundary / story raised"),
+      N("story-write","gate","PO writes and scopes the story",{mins:40,lvl:"watch",why:STOP}),
+      N("ticket-board","tool","Ticket system: board and transitions"),
+      N("implement","gate","Implement the story",{mins:960,lvl:"watch",why:STOP}),
+      N("review","gate","Peer code review",{mins:45,lvl:"watch",why:STOP}),
+      N("ci","tool","CI: build, unit tests, lint, SAST"),
+      N("staging-deploy","tool","Auto-deploy to staging on merge"),
+      N("qa-test","gate","QA verifies the story",{mins:90,lvl:"watch",why:STOP}),
+      N("regression","gate","Manual regression pass before release",{mins:240,people:2,lvl:"alert",why:"2 people named · the run stops here for a person · on the longest chain"}),
+      N("release-gate","gate","Release go/no-go",{mins:45,people:4,lvl:"alert",why:"4 people named · the run stops here for a person · on the longest chain"}),
+      N("prod-deploy","tool","Promote build to production"),
+      N("alerting","tool","Alerting and dashboards"),
+      N("support","gate","On-call triage of production issues",{mins:60,lvl:"watch",why:STOP}),
+      N("increment","output","Increment in production"),
+      N("refinement","gate","Backlog refinement session",{off:true,people:7}),
+      N("planning","gate","Sprint planning",{off:true,people:8}),
+      N("standup","gate","Daily standup",{off:true,people:8}),
+      N("sprint-review","gate","Sprint review / demo",{off:true,people:10}),
+      N("retro","gate","Sprint retrospective",{off:true,people:8})
+    ],
+    edges:Ed([
+      ["sprint-start","story-write","p"],["story-write","ticket-board"],["ticket-board","implement","p"],
+      ["implement","review","p"],["review","ci"],["ci","staging-deploy"],["staging-deploy","qa-test","p"],
+      ["qa-test","regression","p"],["regression","release-gate","p"],["release-gate","prod-deploy"],
+      ["prod-deploy","alerting"],["alerting","support","p"],["support","increment"],["prod-deploy","increment"]
+    ]),
+    head:{ lead:"Manual regression pass before release", more:1, alerts:2, attn:5, ok:5, steps:12, stops:7, P:7, HO:9, loops:0, own:5, H:1480 }
+  };
+
+  var L2 = {
+    label:"L2 · walk", alt:"Scrum SDLC walk",
+    nodes:[
+      N("sprint-start","trigger","Sprint boundary / story raised"),
+      N("story-write","agent","Agent drafts, sizes and splits the story"),
+      N("story-approve","gate","PO approves and ranks the drafted story",{mins:20,lvl:"watch",why:STOP}),
+      N("test-write","agent","Agent writes the acceptance tests first"),
+      N("ticket-board","tool","Ticket system: board and transitions"),
+      N("implement","agent","Coding agent implements the story against the tests",{lvl:"watch",why:"2 steps feed directly into it (one is a loop back)"}),
+      N("pr-prereview","agent","Agent pre-reviews the pull request"),
+      N("pr-review","gate","Developer reviews, corrects and merges the agent's PR",{mins:300,lvl:"watch",why:STOP}),
+      N("ci","tool","CI: build, unit and acceptance tests, lint, SAST"),
+      N("staging-deploy","tool","Auto-deploy to staging on merge"),
+      N("qa-test","agent","Agent tests the story on staging"),
+      N("qa-issue","gate","Developer handles a failed acceptance check",{mins:60}),
+      N("regression","agent","Agent executes the scripted regression pass"),
+      N("release-brief","agent","Agent compiles the release brief"),
+      N("release-gate","gate","Release go/no-go, including the regression result",{mins:50,people:3,lvl:"alert",why:"3 people named · the run stops here for a person · on the longest chain"}),
+      N("prod-deploy","tool","Promote build to production"),
+      N("alerting","tool","Alerting and dashboards"),
+      N("support","agent","Agent triages the production incident"),
+      N("incident-decision","gate","On-call developer decides hotfix or rollback",{mins:45,lvl:"watch",why:STOP}),
+      N("increment","output","Increment in production"),
+      N("standup-digest","agent","Agent posts the daily status digest",{off:true}),
+      N("standup","gate","Daily: blockers and coordination",{off:true,people:5}),
+      N("qa-explore","gate","QA explores what landed on staging",{off:true}),
+      N("agent-upkeep","gate","Tech lead keeps the agents working",{off:true})
+    ],
+    edges:Ed([
+      ["sprint-start","story-write"],["story-write","story-approve","p"],["story-approve","test-write"],
+      ["test-write","ticket-board"],["ticket-board","implement"],["implement","pr-prereview"],
+      ["pr-prereview","pr-review","p"],["pr-review","ci"],["ci","staging-deploy"],["staging-deploy","qa-test"],
+      ["qa-test","regression"],["qa-test","qa-issue","p"],["qa-issue","implement","k"],
+      ["regression","release-brief"],["release-brief","release-gate","p"],["release-gate","prod-deploy"],
+      ["prod-deploy","increment"],["prod-deploy","alerting"],["alerting","support"],
+      ["support","incident-decision","p"],["support","increment"],["incident-decision","increment"]
+    ]),
+    head:{ lead:"Release go/no-go, including the regression result", more:0, alerts:1, attn:5, ok:13, steps:17, stops:4, P:5, HO:9, loops:1, own:4, H:475 }
+  };
+
+  var L3 = {
+    label:"L3 · run", alt:"Scrum SDLC run",
+    nodes:[
+      N("sprint-start","trigger","Sprint boundary / intent raised"),
+      N("spec-write","agent","Agent writes the spec from the PO's intent",{lvl:"watch",why:"2 steps feed directly into it (one is a loop back)"}),
+      N("intent-accept","gate","PO approves the acceptance intent",{mins:45,lvl:"watch",why:STOP}),
+      N("test-write","agent","Agent writes the acceptance tests first"),
+      N("ticket-board","tool","Ticket system: board and transitions"),
+      N("implement","agent","Coding agent implements the story end to end"),
+      N("ci","tool","CI: build, unit and acceptance tests, lint, SAST",{lvl:"watch",why:"2 steps feed directly into it (one is a loop back)"}),
+      N("ai-review","agent","Second-vendor agent reviews every PR"),
+      N("rework","agent","Coding agent fixes review and CI findings (AUTOFIX)"),
+      N("merge-queue","tool","Merge queue: auto-merge when every required check is green"),
+      N("staging-deploy","tool","Auto-deploy to staging on merge"),
+      N("qa-test","agent","Agent tests the story on staging"),
+      N("regression","agent","Agent runs regression before every deploy"),
+      N("release-check","agent","Agent decides go/no-go for each deploy"),
+      N("prod-deploy","tool","Progressive rollout to production"),
+      N("alerting","tool","Alerting and dashboards"),
+      N("support","agent","Agent triages the production incident"),
+      N("incident-fix","agent","Agent fixes the incident (AUTOFIX)"),
+      N("prod-escalation","gate","Factory owner handles what the agents couldn't",{mins:60,lvl:"alert",why:"2 steps feed directly into it · the run stops here for a person (2 pickups) · on the longest chain"}),
+      N("intent-query","gate","PO answers when the factory can't meet an intent",{mins:20,lvl:"watch",why:"2 steps feed directly into it"}),
+      N("increment","output","Increment in production"),
+      N("factory-digest","agent","Agent posts the daily factory digest",{off:true}),
+      N("daily","gate","Daily: PO and factory owner",{off:true,people:2}),
+      N("factory-upkeep","gate","Factory owner keeps the agents working",{off:true})
+    ],
+    edges:Ed([
+      ["sprint-start","spec-write"],["spec-write","intent-accept","p"],["intent-accept","test-write"],
+      ["test-write","ticket-board"],["ticket-board","implement"],["implement","ci"],["ci","ai-review"],
+      ["ai-review","merge-queue"],["ai-review","rework"],["rework","ci","k"],["rework","intent-query","p"],
+      ["merge-queue","staging-deploy"],["staging-deploy","qa-test"],["qa-test","regression"],
+      ["qa-test","intent-query","p"],["intent-query","spec-write","k"],["regression","release-check"],
+      ["release-check","prod-deploy"],["prod-deploy","increment"],["prod-deploy","alerting"],
+      ["alerting","support"],["support","incident-fix"],["support","prod-escalation","p"],
+      ["incident-fix","increment"],["incident-fix","prod-escalation","p"],["prod-escalation","increment"]
+    ]),
+    head:{ lead:"Factory owner handles what the agents couldn't", more:0, alerts:1, attn:6, ok:14, steps:17, stops:2, P:5, HO:7, loops:2, own:3, H:125 }
+  };
+
+  var AA = {
+    label:"Weekly market digest (invented, all agents)", alt:"all-agent weekly digest",
+    nodes:[
+      N("t1","trigger","Monday 06:00"),
+      N("c1","agent","Collect news"),
+      N("c2","tool","Fetch the filings feed"),
+      N("c3","agent","Collect social posts"),
+      N("dedupe","tool","Deduplicate and rank items",{lvl:"alert",why:"3 steps feed directly into it · on the longest chain"}),
+      N("draft","agent","Draft the digest",{lvl:"watch",why:"2 steps feed directly into it (one is a loop back)"}),
+      N("check","agent","Fact-check the draft"),
+      N("lint","tool","Tone and policy lint",{adv:true}),
+      N("post","tool","Post to the team channel"),
+      N("out","output","Digest in the channel"),
+      N("audit","agent","Weekly source-quality audit",{off:true})
+    ],
+    edges:Ed([
+      ["t1","c1"],["t1","c2"],["t1","c3"],["c1","dedupe"],["c2","dedupe"],["c3","dedupe"],
+      ["dedupe","draft"],["draft","check"],["check","draft","k"],["draft","lint"],["check","post"],["post","out"]
+    ]),
+    head:{ lead:"Deduplicate and rank items", more:0, alerts:1, attn:2, ok:6, steps:5, stops:0, P:0, HO:0, loops:1, own:1, adv:1, H:0 }
+  };
+
+  /* ---------- scale parameters (viewBox units). Two rows: 0 = People, 1 = Automated. ---------- */
+  var FULL = { full:true,  pitch:50, x0:78, stO:22, stW:28, stA:36, tO:14, tW:22, tA:30, lz:26, laneBase:[92,68], subH:40, gutterH:34,
+               trackStep:14, shelfPitch:150, shelfH:84, gapDef:22, gapPerH:4, gapMin:4, gapMax:80, sw1:2.6, sw2:1.4, glowRy:46, bandW:24, blur:3 };
+  var COMP = { full:false, pitch:42, x0:18, stO:14, stW:18, stA:24, tO:9,  tW:14, tA:20, lz:0,  laneBase:[34,28],  subH:20, gutterH:18,
+               trackStep:9,  shelfPitch:34,  shelfH:28, gapDef:14, gapPerH:3, gapMin:3, gapMax:60, sw1:2,   sw2:1.1, glowRy:24, bandW:13, blur:2 };
+  var LANE_NAME = ["PEOPLE","AUTOMATED"];
+  var TYPEVAR = { gate:"gate", agent:"agent", tool:"tool", aug:"augmented" };
+
+  /* ---------- small helpers ---------- */
+  var NS = "http://www.w3.org/2000/svg", uid = 0;
+  function E(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs){ if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function T(text, attrs, parent){ var e = E("text", attrs, parent); e.textContent = text; return e; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function fh(x){ var v = Math.round(x*10)/10; return v + " h"; }
+  function fm(mins){ return mins < 60 ? Math.round(mins) + " min" : fh(mins/60); }
+  function wrap(s, max){
+    var w = s.split(" "), lines = [], cur = "", i, t;
+    for (i = 0; i < w.length; i++){
+      t = cur ? cur + " " + w[i] : w[i];
+      if (t.length <= max || !cur){ cur = t; } else { lines.push(cur); cur = w[i]; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > 2){ lines = [lines[0], lines[1] + "…"]; }
+    return lines.map(function(l){ return l.length > max + 2 ? l.slice(0, max) + "…" : l; });
+  }
+  function relax(list, links, rev){
+    var r = {}, p;
+    list.forEach(function(n){ r[n.id] = 0; });
+    for (p = 0; p < list.length; p++){
+      var moved = false;
+      links.forEach(function(e){
+        var a = rev ? e.t : e.f, c = rev ? e.f : e.t;
+        if (r[c] < r[a] + 1){ r[c] = r[a] + 1; moved = true; }
+      });
+      if (!moved) break;
+    }
+    return r;
+  }
+  function gapPx(S, wait){ return wait === null ? S.gapDef : Math.max(S.gapMin, Math.min(S.gapMax, wait * S.gapPerH)); }
+
+  /* ---------- layout + drawing (this is the algorithm of spec section 4) ---------- */
+  function build(docIn, S, wait){
+    var doc = clone(docIn);               // never share node objects between builds
+    var byId = {}, i, r;
+    doc.nodes.forEach(function(n, idx){ n._i = idx; byId[n.id] = n; });
+    var live  = doc.nodes.filter(function(n){ return !n.off; });
+    var shelf = doc.nodes.filter(function(n){ return n.off; });
+    shelf.forEach(function(n){ n.shelf = true; n.lvl = "ok"; });
+    var edges = doc.edges.filter(function(e){ return !byId[e.f].off && !byId[e.t].off; });
+    var fwd   = edges.filter(function(e){ return !e.bk; });
+    var backs = edges.filter(function(e){ return e.bk; });
+
+    // 1. ranks and longest chain (rankNodes / longestChainMembership, back-edges excluded)
+    var fr = relax(live, fwd, false), br = relax(live, fwd, true), L = 0;
+    live.forEach(function(n){ if (fr[n.id] > L) L = fr[n.id]; });
+    live.forEach(function(n){ n.rank = fr[n.id]; n.chain = (fr[n.id] + br[n.id] === L); });
+
+    // 2. rows: People = gate/augmented; Automated = agent and tool. A trigger takes the row of its first target.
+    live.forEach(function(n){
+      n.lane = (n.t === "gate" || n.t === "aug") ? 0 : (n.t === "agent" || n.t === "tool") ? 1 : -1;
+    });
+    live.forEach(function(n){
+      if (n.t !== "trigger") return;
+      n.lane = 1;
+      for (i = 0; i < fwd.length; i++){
+        if (fwd[i].f === n.id){ var tl = byId[fwd[i].t].lane; n.lane = tl >= 0 ? tl : 1; break; }
+      }
+    });
+    // outputs (lane -1) sit in the top gutter
+
+    // 3. sub-rows when two steps share a row and a rank: longest-chain steps take the first slot
+    var groups = {}, subMax = [1, 1], has = [false, false];
+    live.slice().sort(function(a, b){ return ((b.chain ? 1 : 0) - (a.chain ? 1 : 0)) || (a._i - b._i); }).forEach(function(n){
+      if (n.lane < 0) return;
+      var key = n.lane + "|" + n.rank;
+      groups[key] = groups[key] || 0;
+      n.sub = groups[key]; groups[key]++;
+      if (groups[key] > subMax[n.lane]) subMax[n.lane] = groups[key];
+      has[n.lane] = true;
+    });
+
+    // 4. column x: one pitch per rank, plus the gap where a pickup lands
+    var g = gapPx(S, wait), gapBefore = {};
+    fwd.forEach(function(e){ if (e.pk) gapBefore[byId[e.t].rank] = g; });
+    var X = [], cur = S.x0;
+    for (r = 0; r <= L; r++){ if (r > 0) cur += S.pitch + (gapBefore[r] || 0); X[r] = cur; }
+
+    // 5. row tops and heights
+    var laneTop = [], laneH = [], y = S.gutterH;
+    for (i = 0; i < 2; i++){
+      var base = (has[i] || !S.full) ? S.laneBase[i] : 40;
+      laneH[i] = base + (subMax[i] - 1) * S.subH;
+      laneTop[i] = y; y += laneH[i];
+    }
+    var lanesBottom = y;
+    var stOff = S.lz + S.stA / 2 + 3;
+    live.forEach(function(n){
+      n.cx = X[n.rank];
+      n.cy = n.lane < 0 ? S.gutterH / 2 : laneTop[n.lane] + stOff + n.sub * S.subH;
+    });
+
+    // 6. loop tracks below the rows, shortest loop nearest
+    backs.sort(function(a, b){ return Math.abs(byId[a.f].cx - byId[a.t].cx) - Math.abs(byId[b.f].cx - byId[b.t].cx); });
+    var trackY = backs.map(function(e, k){ return lanesBottom + 12 + k * S.trackStep; });
+    var loopsBottom = backs.length ? lanesBottom + 12 + backs.length * S.trackStep : lanesBottom;
+
+    // 7. the shelf: steps marked off flow, no connections drawn
+    var shelfTop = loopsBottom + 10;
+    shelf.forEach(function(n, k){ n.cx = S.x0 + k * S.shelfPitch; n.cy = shelfTop + (S.full ? 18 : 13); });
+    var H = shelf.length ? shelfTop + S.shelfH : loopsBottom + 8;
+    var W = X[L] + (S.full ? 44 : 22);
+    if (shelf.length) W = Math.max(W, S.x0 + shelf.length * S.shelfPitch);
+
+    // 8. heat: structural only (fan-in, people, pickups; plus the wait when set). Never cost.
+    var fanSrc = {}, pkInto = {};
+    edges.forEach(function(e){
+      fanSrc[e.t] = fanSrc[e.t] || {}; fanSrc[e.t][e.f] = true;
+      if (e.pk) pkInto[e.t] = (pkInto[e.t] || 0) + 1;
+    });
+    function heatOf(n){
+      if (n.shelf || n.adv || n.lvl === "ok") return null;
+      var fi = fanSrc[n.id] ? Object.keys(fanSrc[n.id]).length : 0;
+      var raw = 0.1 * Math.max(0, fi - 1) + 0.1 * (Math.min(n.people || 1, 5) - 1);
+      if (wait !== null) raw += Math.min(0.15, (pkInto[n.id] || 0) * wait / 100);
+      return n.lvl === "alert" ? 0.6 + Math.min(0.4, raw) : 0.15 + Math.min(0.3, raw);
+    }
+    // 9. pale green: a forward connection into a step (not an output) with no pickup and no flagged end.
+    //    Reads only level, pickup and advisory; sets no status.
+    function isClear(e){
+      var s = byId[e.f], t = byId[e.t];
+      if (t.t === "output" || e.pk) return false;
+      if (s.lvl !== "ok" || t.lvl !== "ok") return false;
+      if (s.adv || t.adv) return false;
+      return true;
+    }
+    var clearEdges = fwd.filter(isClear);
+
+    function sizeOf(n){
+      if (n.t === "trigger") return 14;
+      if (n.t === "output") return 16;
+      if (n.shelf || n.adv) return n.t === "tool" ? S.tO : Math.round(S.stO * 0.85);
+      if (n.t === "tool") return n.lvl === "alert" ? S.tA : n.lvl === "watch" ? S.tW : S.tO;
+      return n.lvl === "alert" ? S.stA : n.lvl === "watch" ? S.stW : S.stO;
+    }
+    function hw(n){ return sizeOf(n) / 2; }
+    function inX(n){ return n.cx - hw(n) - (n.lvl === "alert" ? 9 : 0); }
+    function outX(n){ return n.cx + hw(n); }
+    function tip(n){
+      if (n.t === "trigger" || n.t === "output") return n.title;
+      if (n.shelf) return n.title + " — runs on its own clock, off the flow";
+      if (n.adv)   return n.title + " — advisory: it runs every time, nothing downstream waits for it";
+      if (n.lvl === "alert") return n.title + " — Alert, expected bottleneck (from the wiring): " + n.why;
+      if (n.lvl === "watch") return n.title + " — Attention, on watch (from the wiring): " + n.why;
+      return n.title;
+    }
+
+    function draw(vbW){
+      var svg = E("svg", { viewBox:"0 0 " + vbW + " " + H, "class":"rl-svg", role:"img",
+                           "aria-label":doc.label + " — " + doc.alt + ", drawn as a run line", preserveAspectRatio:"xMinYMin meet" });
+      svg.style.width = "100%"; svg.style.height = "auto";
+      svg.style.minWidth = Math.round(vbW * (S.full ? 0.8 : 0.6)) + "px";
+      var defs = E("defs", {}, svg), pid = "hatch" + (++uid);
+      var pat = E("pattern", { id:pid, width:4, height:4, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)" }, defs);
+      E("line", { x1:0, y1:0, x2:0, y2:4, style:"stroke:var(--flag);stroke-width:1.4;opacity:.8" }, pat);
+      // soft edge for the pale green band
+      var flt = E("filter", { id:pid + "b", filterUnits:"userSpaceOnUse", x:-10, y:-10, width:vbW + 20, height:H + 20 }, defs);
+      E("feGaussianBlur", { stdDeviation:S.blur }, flt);
+      // two shared glow gradients; each flagged step blends them by its heat (yellow share 1-h, red share h)
+      [["y","var(--heat-yellow)"],["r","var(--heat-red)"]].forEach(function(p){
+        var rg = E("radialGradient", { id:pid + p[0] }, defs);
+        E("stop", { offset:"0%",   style:"stop-color:" + p[1] + ";stop-opacity:1" }, rg);
+        E("stop", { offset:"55%",  style:"stop-color:" + p[1] + ";stop-opacity:.55" }, rg);
+        E("stop", { offset:"100%", style:"stop-color:" + p[1] + ";stop-opacity:0" }, rg);
+      });
+      var parts = [];
+      function part(el, f, t){ el.setAttribute("class", "edge"); parts.push({ el:el, f:f, t:t }); }
+      var dim9 = "font-size:9.5px;fill:var(--text-dim)";
+      var mono9 = 'font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:9.5px;fill:var(--text-dim)';
+
+      // row bands and captions
+      [0, 1].forEach(function(k){
+        if (k === 0) E("rect", { x:0, y:laneTop[k], width:vbW, height:laneH[k], style:"fill:var(--surface-2);opacity:.55" }, svg);
+        if (S.full) T(LANE_NAME[k], { x:8, y:laneTop[k] + 15, style:"font-size:9.5px;letter-spacing:.06em;fill:var(--text-dim);font-weight:600" }, svg);
+      });
+      if (S.full && !has[0]) T("No step in the flow is done by a person.", { x:S.x0, y:laneTop[0] + 24, style:"font-size:11px;fill:var(--text-dim);font-style:italic" }, svg);
+
+      // pale green band behind clear connections, centre to centre, quieter than the glows (drawn first)
+      var gbands = E("g", { "class":"glow", style:"filter:url(#" + pid + "b);opacity:.34" }, svg);
+      clearEdges.forEach(function(e){
+        var s = byId[e.f], t = byId[e.t], d;
+        if (Math.abs(s.cy - t.cy) < 1){ d = "M" + s.cx + "," + s.cy + " H" + t.cx; }
+        else {
+          var xe = Math.max(s.cx + 6, inX(t) - 12);
+          d = "M" + s.cx + "," + s.cy + " H" + xe + " V" + t.cy + " H" + t.cx;
+        }
+        E("path", { d:d, style:"fill:none;stroke:var(--heat-green);stroke-width:" + S.bandW + ";stroke-linejoin:round" }, gbands);
+      });
+
+      // heat overlay: a soft glow behind the line around each flagged step (under connections and steps)
+      live.forEach(function(n){
+        var h = heatOf(n);
+        if (h === null) return;
+        var gl = gapBefore[n.rank] || 0, gg2 = E("g", { "class":"glow" }, svg);
+        var rx = S.pitch * 0.95 + gl / 2, cx = n.cx - gl / 2;
+        E("ellipse", { cx:cx, cy:n.cy, rx:rx, ry:S.glowRy, opacity:(0.8 * (1 - h)).toFixed(2), style:"fill:url(#" + pid + "y)" }, gg2);
+        E("ellipse", { cx:cx, cy:n.cy, rx:rx, ry:S.glowRy, opacity:(0.8 * h).toFixed(2),       style:"fill:url(#" + pid + "r)" }, gg2);
+      });
+
+      // connections (under the steps)
+      fwd.forEach(function(e){
+        var s = byId[e.f], t = byId[e.t];
+        var spine = s.chain && t.chain && (t.rank - s.rank === 1);
+        var st = "fill:none;stroke:" + (spine ? "var(--text)" : "var(--text-dim)") + ";stroke-width:" + (spine ? S.sw1 : S.sw2) + ";stroke-linejoin:round";
+        var sx = outX(s), sy = s.cy, d, rr = 6;
+        if (t.t === "output"){
+          var xv = sx + 8, ty0 = t.cy, tx0 = t.cx - 9;
+          d = "M" + sx + "," + sy + " H" + (xv - rr) + " Q" + xv + "," + sy + " " + xv + "," + (sy - rr) +
+              " V" + (ty0 + rr) + " Q" + xv + "," + ty0 + " " + (xv + rr) + "," + ty0 + " H" + tx0;
+          part(E("path", { d:d, style:st }, svg), e.f, e.t);
+          return;
+        }
+        var tx = inX(t), ty = t.cy, gp = e.pk ? g : 0, xe = tx - gp - 12;
+        if (xe < sx + 6) xe = sx + 6;
+        var endSolid = e.pk ? xe + 6 : tx;
+        if (Math.abs(sy - ty) < 1){
+          d = "M" + sx + "," + sy + " H" + endSolid;
+        } else {
+          var dir = ty > sy ? 1 : -1, r2 = Math.max(0, Math.min(6, Math.abs(ty - sy) / 2, xe - sx));
+          d = "M" + sx + "," + sy + " H" + (xe - r2) + " Q" + xe + "," + sy + " " + xe + "," + (sy + dir * r2) +
+              " V" + (ty - dir * r2) + " Q" + xe + "," + ty + " " + (xe + r2) + "," + ty + " H" + endSolid;
+        }
+        part(E("path", { d:d, style:st }, svg), e.f, e.t);
+        if (e.pk){
+          var bx = xe + 6, gg = E("g", {}, svg);
+          E("rect", { x:bx, y:ty - 5, width:gp, height:10, style:"fill:url(#" + pid + ")" }, gg);
+          E("line", { x1:bx,      y1:ty - 8, x2:bx,      y2:ty + 8, style:"stroke:var(--flag);stroke-width:2" }, gg);
+          E("line", { x1:bx + gp, y1:ty - 8, x2:bx + gp, y2:ty + 8, style:"stroke:var(--flag);stroke-width:2" }, gg);
+          part(gg, e.f, e.t);
+          part(E("path", { d:"M" + (bx + gp) + "," + ty + " H" + tx, style:st }, svg), e.f, e.t);
+          if (wait !== null && S.full && wait > 0){
+            T(fh(wait), { x:bx + gp / 2, y:ty - 11, "text-anchor":"middle", style:mono9 }, svg);
+          }
+        }
+      });
+
+      // loops back (rework), on tracks under the rows
+      backs.forEach(function(e, k){
+        var s = byId[e.f], t = byId[e.t], ty = trackY[k], rr = 6;
+        var ox = outX(s), xs = ox + 7, xt = t.cx, endY = t.cy + hw(t) + 9;
+        var d = "M" + ox + "," + s.cy + " H" + xs + " V" + (ty - rr) + " Q" + xs + "," + ty + " " + (xs - rr) + "," + ty +
+                " H" + (xt + rr) + " Q" + xt + "," + ty + " " + xt + "," + (ty - rr) + " V" + endY;
+        part(E("path", { d:d, style:"fill:none;stroke:var(--text);stroke-width:" + (S.full ? 1.6 : 1.2) + ";stroke-dasharray:5 3" }, svg), e.f, e.t);
+        part(E("polygon", { points:xt + "," + endY + " " + (xt - 4) + "," + (endY + 7) + " " + (xt + 4) + "," + (endY + 7), style:"fill:var(--text)" }, svg), e.f, e.t);
+        if (S.full){
+          T("↺ rework", { x:(xs + xt) / 2, y:ty - 4, "text-anchor":"middle",
+                           style:"font-size:10px;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3px" }, svg);
+        }
+      });
+
+      // shelf caption
+      if (shelf.length){
+        E("line", { x1:0, y1:shelfTop - 4, x2:vbW, y2:shelfTop - 4, style:"stroke:var(--border);stroke-dasharray:3 3" }, svg);
+        if (S.full){
+          T("ON THEIR", { x:8, y:shelfTop + 15, style:"font-size:9.5px;letter-spacing:.06em;fill:var(--text-dim);font-weight:600" }, svg);
+          T("OWN CLOCK", { x:8, y:shelfTop + 27, style:"font-size:9.5px;letter-spacing:.06em;fill:var(--text-dim);font-weight:600" }, svg);
+        }
+      }
+
+      // steps
+      function station(n){
+        var g_ = E("g", { "class":"st", tabindex:0, "aria-label":tip(n) }, svg);
+        E("title", {}, g_).textContent = tip(n);
+        var s = sizeOf(n);
+        if (n.t === "trigger"){
+          E("circle", { cx:n.cx, cy:n.cy, r:7, style:"fill:var(--surface);stroke:var(--text-dim);stroke-width:1.6" }, g_);
+          if (S.full) T("start", { x:n.cx, y:n.cy + 21, "text-anchor":"middle", style:dim9 }, g_);
+        } else if (n.t === "output"){
+          E("circle", { cx:n.cx, cy:n.cy, r:8, style:"fill:var(--surface);stroke:var(--text-dim);stroke-width:1.6" }, g_);
+          E("circle", { cx:n.cx, cy:n.cy, r:4, style:"fill:var(--text-dim)" }, g_);
+          if (S.full) T("done", { x:n.cx + 14, y:n.cy + 3, style:dim9 }, g_);
+        } else {
+          var tv = TYPEVAR[n.t], col = "var(--type-" + tv + ")", bg = "var(--type-" + tv + "-bg)", style;
+          if (n.shelf || n.adv) style = "fill:var(--surface);stroke:" + col + ";stroke-width:1.6;stroke-dasharray:3 2";
+          else if (n.lvl === "alert") style = "fill:" + col + ";stroke:var(--flag);stroke-width:3.4";
+          else if (n.lvl === "watch") style = "fill:" + bg + ";stroke:var(--text);stroke-width:2.6";
+          else style = "fill:" + bg + ";stroke:" + col + ";stroke-width:1.6";
+          var x = n.cx - s / 2, yy = n.cy - s / 2, rx = S.full ? 6 : 4;
+          if (n.t === "tool") E("circle", { cx:n.cx, cy:n.cy, r:s / 2, style:style }, g_);   // a tool is a round dot on the line
+          else E("rect", { x:x, y:yy, width:s, height:s, rx:rx, style:style }, g_);          // a person or an agent is a square
+          if (n.t === "aug") E("rect", { x:x, y:yy, width:s / 2, height:s, rx:rx, style:"fill:" + col + ";opacity:.55" }, g_);
+          if (n.lvl === "alert" && !n.shelf) E("rect", { x:n.cx - s / 2 - 8, y:n.cy - s / 2 - 7, width:4, height:s + 14, rx:1, style:"fill:var(--flag)" }, g_);
+          if (S.full){
+            var below = n.cy + s / 2, pc = n.people || 1, k2;
+            if (pc > 1){
+              if (pc <= 4){ for (k2 = 0; k2 < pc; k2++) E("circle", { cx:n.cx + (k2 - (pc - 1) / 2) * 7, cy:below + 8, r:2.4, style:"fill:var(--text)" }, g_); }
+              else T("×" + pc, { x:n.cx, y:below + 11, "text-anchor":"middle", style:mono9 }, g_);
+            }
+            if (n.mins > 0 && !n.shelf) T(fm(n.mins), { x:n.cx, y:below + (pc > 1 ? 22 : 13), "text-anchor":"middle", style:mono9 }, g_);
+            if (n.adv) T("holds nothing up", { x:n.cx, y:below + 12, "text-anchor":"middle", style:dim9 }, g_);
+            if (!n.shelf && (n.lvl !== "ok" || n.lane === 0)){
+              var lines = wrap(n.title, 13), baseY = n.cy - s / 2 - (n.lvl === "alert" ? 11 : 5), li;
+              for (li = lines.length - 1; li >= 0; li--){
+                T(lines[li], { x:n.cx, y:baseY - (lines.length - 1 - li) * 12, "text-anchor":"middle",
+                               style:"font-size:10.5px;fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:2.5px;stroke-opacity:.7;font-weight:" + (n.lvl === "alert" ? 700 : 500) }, g_);
+              }
+            }
+            if (n.shelf){
+              var sl = wrap(n.title, 22), sj;
+              for (sj = 0; sj < sl.length; sj++) T(sl[sj], { x:n.cx, y:below + 26 + sj * 12, "text-anchor":"middle", style:"font-size:10.5px;fill:var(--text)" }, g_);
+            }
+          }
+        }
+        var onIn = function(){
+          svg.classList.add("hov");
+          parts.forEach(function(p){ if (p.f === n.id || p.t === n.id) p.el.classList.add("hl"); });
+        };
+        var onOut = function(){
+          svg.classList.remove("hov");
+          parts.forEach(function(p){ p.el.classList.remove("hl"); });
+        };
+        g_.addEventListener("mouseenter", onIn); g_.addEventListener("mouseleave", onOut);
+        g_.addEventListener("focus", onIn);      g_.addEventListener("blur", onOut);
+      }
+      live.forEach(station);
+      shelf.forEach(station);
+      return svg;
+    }
+    return { W:W, H:H, draw:draw, clear:clearEdges.length, total:edges.length };
+  }
+
+  /* ---------- status head (text from ux/29, unchanged in shape) ---------- */
+  var SIL = {
+    alert:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 13 12.5H1Z" fill="currentColor"/></svg>',
+    look:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.3 12.7 7 7 12.7 1.3 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    ok:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'
+  };
+  var WORD = { alert:"Alert", look:"Attention", ok:"Nothing flagged" };
+  function waitHtml(h, wait){
+    if (wait === null) return h.P > 0 ? "Waiting: not estimated." : "";
+    if (h.P === 0) return "The process has no pickups, so there is no wait per pickup to add up.";
+    var W = h.P * wait, Hh = h.H / 60;
+    var s = "At <b>" + fh(wait) + "</b> per pickup, work waits <b>" + fh(W) + "</b> per run.";
+    if (Hh > 0) s += " Hands-on at least <b>" + fh(Hh) + "</b>. Flow efficiency <b>" + Math.round(100 * Hh / (Hh + W)) + "%</b>.";
+    return s;
+  }
+  function headHtml(d, wait){
+    var h = d.head, lv = h.alerts > 0 ? "alert" : h.attn > 0 ? "look" : "ok";
+    var shape = [h.P + " pickup" + (h.P === 1 ? "" : "s"), h.HO + " handoff" + (h.HO === 1 ? "" : "s")];
+    if (h.loops) shape.push(h.loops + " loop" + (h.loops === 1 ? "" : "s") + " back (rework)");
+    if (h.own) shape.push(h.own + " step" + (h.own === 1 ? "" : "s") + " on " + (h.own === 1 ? "its" : "their") + " own clock");
+    if (h.adv) shape.push(h.adv + " holds nothing up");
+    var w = waitHtml(h, wait);
+    return '<div class="risk-head-line"><span class="st-badge" data-level="' + lv + '">' + SIL[lv] + WORD[lv] + '</span>' +
+      '<span>Expected bottleneck: ' + esc(h.lead) + (h.more ? " (+" + h.more + " more)" : "") + '</span></div>' +
+      '<div class="risk-counts">' + h.alerts + ' alert' + (h.alerts === 1 ? "" : "s") + ' · ' + h.attn + ' attention · ' + h.ok + ' nothing flagged</div>' +
+      '<div class="shape">Longest chain: ' + h.steps + ' steps, and the run stops for a person ' + h.stops + ' time' + (h.stops === 1 ? "" : "s") + ' along it.</div>' +
+      '<div class="shape-dim">' + shape.join(" · ") + '</div>' +
+      (w ? '<div class="wait-line">' + w + '</div>' : "");
+  }
+
+  /* ---------- legend (tiny hand-written samples, same marks as the drawing) ---------- */
+  function legendHtml(){
+    var lid = "lgh" + (++uid);
+    function sw(inner, w){ return '<svg width="' + (w || 24) + '" height="22" viewBox="0 0 ' + (w || 24) + ' 22" aria-hidden="true">' + inner + '</svg>'; }
+    var agent = sw('<rect x="4" y="5" width="16" height="12" rx="4" style="fill:var(--type-agent-bg);stroke:var(--type-agent);stroke-width:1.6"/>');
+    var tool  = sw('<circle cx="12" cy="11" r="5" style="fill:var(--type-tool-bg);stroke:var(--type-tool);stroke-width:1.6"/>');
+    var attn  = sw('<rect x="3" y="3" width="18" height="16" rx="5" style="fill:var(--type-agent-bg);stroke:var(--text);stroke-width:2.6"/>');
+    var alert = sw('<rect x="1" y="2" width="3" height="18" rx="1" style="fill:var(--flag)"/><rect x="7" y="2" width="16" height="18" rx="5" style="fill:var(--type-agent);stroke:var(--flag);stroke-width:3"/>', 26);
+    var heat  = sw('<defs><linearGradient id="' + lid + '"><stop offset="0" style="stop-color:var(--heat-yellow)"/><stop offset="1" style="stop-color:var(--heat-red)"/></linearGradient></defs><rect x="1" y="5" width="40" height="12" rx="6" style="fill:url(#' + lid + ');opacity:.8"/>', 42);
+    var green = sw('<rect x="1" y="5" width="40" height="12" rx="6" style="fill:var(--heat-green);opacity:.4"/><line x1="0" y1="11" x2="42" y2="11" style="stroke:var(--text-dim);stroke-width:1.4"/>', 42);
+    var brk   = sw('<line x1="0" y1="11" x2="6" y2="11" style="stroke:var(--text);stroke-width:2"/><rect x="8" y="6" width="14" height="10" style="fill:var(--text-dim);opacity:.25"/><line x1="8" y1="3" x2="8" y2="19" style="stroke:var(--flag);stroke-width:2"/><line x1="22" y1="3" x2="22" y2="19" style="stroke:var(--flag);stroke-width:2"/><line x1="24" y1="11" x2="32" y2="11" style="stroke:var(--text);stroke-width:2"/>', 34);
+    var loop  = sw('<path d="M18 4 V14 Q18 18 14 18 H8 Q4 18 4 14 V8" style="fill:none;stroke:var(--text);stroke-width:1.6;stroke-dasharray:4 2"/><polygon points="4,3 0,10 8,10" style="fill:var(--text)"/>', 22);
+    var own   = sw('<rect x="5" y="6" width="14" height="12" rx="4" style="fill:var(--surface);stroke:var(--type-gate);stroke-width:1.6;stroke-dasharray:3 2"/>');
+    var chain = sw('<line x1="0" y1="11" x2="12" y2="11" style="stroke:var(--text);stroke-width:2.6"/><line x1="12" y1="11" x2="24" y2="11" style="stroke:var(--text-dim);stroke-width:1.4"/>', 26);
+    return '<span>' + agent + 'Square: a person or an agent</span>' +
+      '<span>' + tool + 'Dot: a tool</span>' +
+      '<span>' + attn + 'Attention: heavier ring</span>' +
+      '<span>' + alert + 'Alert: bigger, filled, barrier in front</span>' +
+      '<span>' + heat + 'Glow: expected bottleneck, from the wiring (yellow on watch, red where several steps converge or several people). Not a measured queue.</span>' +
+      '<span>' + green + 'Pale green: moves without a person picking it up (from the wiring)</span>' +
+      '<span>' + brk + 'A person picks up here; the gap is the wait you set</span>' +
+      '<span>' + loop + 'Loops back (rework)</span>' +
+      '<span>' + chain + 'Heavy line: the longest chain</span>' +
+      '<span>' + own + 'Dashed, on the shelf: runs on its own clock</span>';
+  }
+
+  /* ---------- render ---------- */
+  var state = { wait:null, heat:"on" };
+  function fullInto(hostId, headId, legId, doc){
+    var S = FULL, lay = build(doc, S, state.wait), host = document.getElementById(hostId);
+    host.innerHTML = ""; host.appendChild(lay.draw(lay.W));
+    if (headId) document.getElementById(headId).innerHTML = headHtml(doc, state.wait);
+    if (legId) document.getElementById(legId).innerHTML = legendHtml();
+  }
+  function renderStack(){
+    var S = COMP, docs = [L0, L2, L3], lays = docs.map(function(d){ return build(d, S, state.wait); }), maxW = 0;
+    lays.forEach(function(l){ if (l.W > maxW) maxW = l.W; });
+    var host = document.getElementById("stack"); host.innerHTML = "";
+    docs.forEach(function(d, i){
+      var h = d.head, row = document.createElement("div"); row.className = "stack-row";
+      var cap = document.createElement("div"); cap.className = "stack-cap";
+      var wt = (state.wait !== null && h.P > 0) ? ' · <b>' + fh(h.P * state.wait) + '</b> waiting' : "";
+      cap.innerHTML = '<span class="lvl">' + esc(d.label) + (i === 0 ? '<span class="open">open</span>' : "") + '</span>' +
+        '<span>' + h.P + ' pickups' + wt + '</span>' +
+        '<span class="dim">the run stops for a person ' + h.stops + '× along the longest chain</span>';
+      var sc = document.createElement("div"); sc.className = "scroll";
+      sc.appendChild(lays[i].draw(maxW));
+      row.appendChild(cap); row.appendChild(sc); host.appendChild(row);
+    });
+    var rows = [["", "L0 · baseline", "L2 · walk", "L3 · run"],
+      ["Pickups (breaks, all connections)", L0.head.P, L2.head.P, L3.head.P],
+      ["Stops along the longest chain", L0.head.stops, L2.head.stops, L3.head.stops],
+      ["Loops back", L0.head.loops, L2.head.loops, L3.head.loops],
+      ["Steps in the People row", 7, 5, 3],
+      ["Connections drawn pale green (moves without a person picking it up)",
+        lays[0].clear + " of " + lays[0].total, lays[1].clear + " of " + lays[1].total, lays[2].clear + " of " + lays[2].total]];
+    var html = "", r, c;
+    for (r = 0; r < rows.length; r++){
+      html += "<tr>";
+      for (c = 0; c < 4; c++) html += (r === 0 ? "<th>" : "<td>") + esc(rows[r][c]) + (r === 0 ? "</th>" : "</td>");
+      html += "</tr>";
+    }
+    document.getElementById("cmp").innerHTML = html;
+  }
+  function renderAll(){
+    var err = document.getElementById("err");
+    err.style.display = "none";
+    try {
+      document.body.setAttribute("data-heat", state.heat);
+      fullInto("p1", "h1", "lg1", L0);
+      renderStack();
+      fullInto("p3", "h3", "lg3", L3);
+      fullInto("p4", "h4", "lg4", AA);
+    } catch (ex){
+      err.style.display = "block";
+      err.textContent = "Mockup script error: " + ex.message;
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="wait"]'), function(el){
+    el.addEventListener("change", function(){ state.wait = el.value === "none" ? null : parseFloat(el.value); renderAll(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="heat"]'), function(el){
+    el.addEventListener("change", function(){ state.heat = el.value; renderAll(); });
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>

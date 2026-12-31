@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botracer Installer</title>
+<!-- IN-7 (docs/WIZARD.md → Walk, Q37): stages 3–4 of the install wizard. No AI here: Claude Code in the
+     terminal wrote harness/assessment.json and a pre-ticked harness/choices.json; this page shows them,
+     lets the owner tick, and on Install writes harness/choices.json back through server.mjs.
+     Look: Direction A (design/direction-a), drawn page design/installer/01-pick-and-confirm.png. -->
+<style>
+:root{--ink:#111;--paper:#fff;--rule:#d9d9d9;--lane:#f2f2f2;--mute:#666;--yellow:#ffc800;--cobalt:#2340d8;--orange:#ea5a2a;--green:#1e7a46;--hl:#fff3b0;
+  --sans:"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 var(--sans)}
+button{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:6px 12px;cursor:pointer;font-weight:600}
+button:disabled{cursor:not-allowed}
+input,textarea{font:inherit;border:2px solid var(--ink);border-radius:0;padding:5px 8px;width:100%}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.mono{font-family:var(--mono);font-size:12px}
+.mute{color:var(--mute)}
+header{display:flex;align-items:center;gap:20px;padding:12px 24px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;line-height:1}
+.brand i{display:inline-block;width:26px;height:26px;background:var(--yellow);border:2px solid var(--ink);position:relative}
+.brand i:after{content:"";position:absolute;inset:5px;border:2px solid var(--ink)}
+.brand small{display:block;font-size:10px;letter-spacing:.1em;font-weight:700;margin-top:3px}
+.mode{background:var(--ink);color:var(--paper);padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+header .ro{margin-left:auto;font-size:13px}
+nav.stages{display:flex;border-bottom:1px solid var(--rule);align-items:stretch;flex-wrap:wrap}
+nav.stages span{padding:14px 18px;font-size:14px;font-weight:600;color:#999}
+nav.stages span.done{color:var(--ink)}
+nav.stages span.done:before{content:"✓ ";font-weight:800}
+nav.stages span.cur{background:var(--yellow);color:var(--ink)}
+nav.stages .eng{margin-left:auto;color:var(--mute);font-weight:400;font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+main{padding:28px 24px;border-right:2px solid var(--ink);min-width:0}
+aside{padding:28px 22px}
+h1{font-size:34px;letter-spacing:-.03em;margin:4px 0 6px;line-height:1.05}
+.lead{max-width:640px;margin:0;color:#333}
+.top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.presets{display:flex;border:2px solid var(--ink)}
+.presets button{border:0;border-right:2px solid var(--ink)}
+.presets button:last-child{border-right:0}
+.presets button.on{background:var(--ink);color:var(--paper)}
+.yours{font-size:12px;margin-top:6px;text-align:right}
+section.found{background:var(--lane);padding:16px;margin:24px 0}
+.found .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.fcard{background:var(--paper);border:2px solid var(--ink);padding:10px 12px}
+.fcard.ask{border-color:var(--yellow);box-shadow:inset 0 0 0 2px var(--yellow)}
+.fcard b{display:block;font-size:16px;margin:2px 0}
+.fcard .ok{color:var(--green);font-weight:600;font-size:13px;margin-top:6px}
+.fcard .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.fcard .acts button{padding:3px 8px;font-size:13px}
+.count{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:8px 0 12px}
+.count .big{font-family:var(--mono);font-size:22px;font-weight:700}
+.legend{font-size:12px;text-align:right}
+.legend i{display:inline-block;width:9px;height:9px;margin:0 4px 0 10px}
+.tile{border:2px solid var(--ink);margin-bottom:14px}
+.tile.coming{border-style:dashed;border-color:#aaa;color:#888}
+.thead{display:flex;gap:14px;padding:14px 16px;align-items:flex-start}
+.thead h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.thead .meta{margin-left:auto;text-align:right;font-size:13px}
+.needed{background:var(--yellow);font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 6px;margin-right:6px}
+.chip{background:var(--lane);font-family:var(--mono);font-size:11px;padding:2px 6px;margin-left:4px;display:inline-block}
+.tick{width:22px;height:22px;border:2px solid var(--ink);display:inline-grid;place-items:center;flex:none;background:var(--paper);padding:0;font-size:14px;line-height:1;font-weight:800}
+.tick.on{background:var(--ink);color:var(--paper)}
+.tick:disabled{border-color:#bbb;background:var(--paper)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;background:var(--lane);padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.card{background:var(--paper);border:2px solid var(--ink);border-top-width:5px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card.off{border-style:dashed;border-top-width:2px}
+.card.coming{border-style:dashed;border-color:#bbb;color:#999;border-top-width:2px}
+.card.k-agent{border-top-color:var(--cobalt)} .card.k-script,.card.k-monitoring{border-top-color:var(--green)}
+.card .row{display:flex;gap:8px;align-items:center}
+.card .kind{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.k-agent .kind{color:var(--cobalt)} .k-script .kind,.k-monitoring .kind{color:var(--green)}
+.card .ph{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.card b{font-size:16px}
+.card .why{background:var(--lane);font-family:var(--mono);font-size:11px;padding:4px 6px}
+.card .why.needs{background:var(--hl)}
+.waiver{border:2px solid var(--orange);padding:8px;display:grid;gap:6px;background:#fff8f4}
+.waiver label{font-size:12px;font-weight:600;display:grid;gap:2px}
+.waiver .bad{color:var(--orange);font-size:12px}
+.core{background:var(--ink);color:var(--paper);padding:16px 20px;margin-top:20px}
+.core .cap{color:var(--yellow)}
+.core .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 24px;margin-top:12px}
+.core .it b{display:block}
+.core .it span{font-size:12px;color:#bbb}
+.core .it.lead2{border-left:3px solid var(--cobalt);padding-left:10px}
+.added{background:var(--yellow);color:var(--ink);font-size:10px;font-weight:700;padding:1px 5px;margin-left:6px}
+.core .coming{border-top:1px solid #444;margin-top:14px;padding-top:10px;font-size:13px;color:#aaa}
+aside h3{margin:0 0 10px}
+.notes{border:2px solid var(--ink);padding:10px 12px;min-height:60px;font-size:14px;margin-bottom:24px}
+.notes p{margin:0 0 6px}
+dl.five{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;margin:12px 0 18px;font-size:14px}
+dl.five dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding-top:2px}
+dl.five dd{margin:0}
+#install{width:100%;background:var(--yellow);font-size:18px;font-weight:800;padding:14px}
+#install:disabled{background:var(--lane);color:#999;border-color:#bbb}
+#blockers{font-size:12px;color:var(--mute);margin-top:8px;text-align:center}
+#saved{display:none;border:2px solid var(--green);padding:12px;margin-top:14px;font-size:14px}
+#saved.err{border-color:var(--orange)}
+#saved pre{white-space:pre-wrap;font-family:var(--mono);font-size:11px;margin:6px 0 0}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}main{border-right:0;border-bottom:2px solid var(--ink)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i><div>Botracer<small>INSTALLER</small></div></div>
+  <span class="mute">Target ›</span> <span class="mono" id="target">…</span> <span class="mode" id="mode"></span>
+  <span class="ro">🔒 Read-only until you press Install. This page writes only <span class="mono">harness/choices.json</span>.</span>
+</header>
+<nav class="stages">
+  <span class="done">01 Get to know the project</span><span class="done">02 Suggest</span>
+  <span class="cur" id="st3">03 Pick</span><span id="st4">04 Confirm</span>
+  <span>05 Install</span><span>06 Prove and hand over</span>
+  <span class="eng">Stages 1–2 and 5–6 run in your terminal with Claude Code</span>
+</nav>
+<div class="wrap">
+<main>
+  <div class="top">
+    <div>
+      <div class="cap" style="color:var(--cobalt)">Step 3 of 6 · Pick</div>
+      <h1>Pick what goes into your repo</h1>
+      <p class="lead">Each module is a job. Tick a module for its parts, or tick parts one by one. The core underneath comes with all of them.</p>
+    </div>
+    <div>
+      <div class="cap" style="text-align:right;margin-bottom:6px">Start from</div>
+      <div class="presets" id="presets">
+        <button data-preset="floor">Core only</button><button data-preset="recommended">Recommended</button><button data-preset="all">Everything in v1</button>
+      </div>
+      <div class="yours" id="yours"></div>
+    </div>
+  </div>
+
+  <section class="found" id="foundSec">
+    <div class="count" style="margin:0"><span class="cap">What Claude Code found in your repo</span><span class="mute" style="font-size:13px" id="foundCount"></span></div>
+    <div class="grid" id="found"></div>
+  </section>
+
+  <div class="count">
+    <div><span class="big" id="countBig"></span> <span class="mute">picked</span></div>
+    <div class="legend"><span class="cap">Who does the work</span><i style="background:var(--cobalt)"></i>AI agent<i style="background:var(--green)"></i>Script or service<i style="background:var(--ink)"></i>File or connector</div>
+  </div>
+  <div id="tiles"></div>
+  <div class="core" id="core"></div>
+</main>
+<aside>
+  <h3 class="cap">What your picks pull in</h3>
+  <div class="notes" id="notes"><p class="mute">Tick or untick a part. If it needs another part, or another part needs it, that shows here.</p></div>
+
+  <h3 class="cap" id="confirmHead">04 Before you install <span class="mono mute" style="text-transform:none;letter-spacing:0;font-weight:400">harness/choices.json · v2</span></h3>
+  <dl class="five" id="five"></dl>
+  <button id="install" disabled>Install</button>
+  <div id="blockers"></div>
+  <div id="saved"></div>
+</aside>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FLOOR = {
+  off: ['Off switch + runbook', 'how to stop it, and who does'],
+  checks: ['Commit checks', 'the rules, enforced before a merge'],
+  cases: ['Examples + proof', 'real cases the layer must keep passing'],
+  status: ['Status ledger', 'a measured record of how it is going'],
+  replay: ['Replay on model changes', 'every model change re-runs the cases'],
+  tripwire: ['Tripwires', 'warn when something new starts to run'],
+  approval: ['Approval before money moves', 'coming'],
+};
+const DEFAULT_SAFETY = { off: 'on', checks: 'on', cases: 'on', status: 'on', replay: 'on', tripwire: 'on', approval: 'notInV1' };
+
+let S; // server state: modules, assessment, choices (Claude Code's pre-ticks), today, target
+const on = new Map();       // card id -> true/false, for built (v1) tile cards
+const waivers = new Map();  // card id -> { by, reason, revisit }
+const answers = new Map();  // finding id -> { ok: true } | { correction }
+let notes = [];
+let preset = null;
+let saved = false;
+
+// The order a request travels (docs/MODULES.md → What changes on the installer board); unknown modules go last.
+const ORDER = ['intake', 'build', 'qa', 'watch', 'insight'];
+const rank = (m) => (ORDER.includes(m.id) ? ORDER.indexOf(m.id) : 99);
+const tiles = () => S.modules.filter((m) => !m.floor).sort((a, b) => rank(a) - rank(b));
+const core = () => S.modules.find((m) => m.floor);
+const cardOf = (id) => { for (const m of S.modules) { const c = m.cards.find((x) => x.id === id); if (c) return { c, m }; } return null; };
+const builtCards = () => tiles().flatMap((m) => m.cards.filter((c) => c.state === 'v1').map((c) => c.id));
+const rows = () => S.assessment?.rows || [];
+const neededRows = (id) => (cardOf(id)?.c.neededBy || []).filter((r) => rows().includes(r));
+const isNeeded = (id) => !!cardOf(id)?.c.needed || neededRows(id).length > 0;
+const owner = () => S.assessment?.owner || S.choices?.decidedBy || '';
+const name = (id) => cardOf(id)?.c.name || id;
+const dependents = (id) => builtCards().filter((x) => (cardOf(x).c.needs || []).includes(id));
+
+function tick(id, added = []) {
+  if (on.get(id)) return added;
+  on.set(id, true); waivers.delete(id);
+  for (const n of cardOf(id).c.needs || []) if (!on.get(n)) { added.push(n); tick(n, added); }
+  return added;
+}
+function untick(id, removed = []) {
+  if (!on.get(id)) return removed;
+  on.set(id, false);
+  if (isNeeded(id) && !waivers.has(id)) waivers.set(id, { by: owner(), reason: '', revisit: '' });
+  for (const d of dependents(id)) if (on.get(d)) { removed.push(d); untick(d, removed); }
+  return removed;
+}
+function setCard(id, value) {
+  saved = false; preset = null;
+  if (value) {
+    const added = tick(id);
+    notes = [`<b>${esc(name(id))}</b> ticked.` + (added.length ? ` It needs ${added.map((x) => `<b>${esc(name(x))}</b>`).join(', ')}, so ${added.length > 1 ? 'they were' : 'it was'} ticked too.` : '')];
+    const adds = cardOf(id).c.adds || [];
+    if (adds.length) notes.push(`It also turns on ${adds.map((a) => `<b>${esc(FLOOR[a]?.[0] || a)}</b>`).join(', ')} in the core.`);
+  } else {
+    const removed = untick(id);
+    notes = [`<b>${esc(name(id))}</b> unticked.` + (removed.length ? ` ${removed.map((x) => `<b>${esc(name(x))}</b>`).join(', ')} need${removed.length > 1 ? '' : 's'} it, so ${removed.length > 1 ? 'they went' : 'it went'} too.` : '')];
+    for (const x of [id, ...removed]) if (isNeeded(x)) notes.push(`<b>${esc(name(x))}</b> is needed ${neededRows(x).length ? `by your design (rows ${neededRows(x).join(', ')})` : `(${esc(cardOf(x).c.needed)})`}. Leaving it off is a waiver: who, why, and a date to look again.`);
+  }
+  render();
+}
+function presetIds(p) {
+  if (p === 'floor') return [];
+  if (p === 'all') return builtCards();
+  // MODULES.md → What the owner ticks: Recommended = Intake (Backlog, PM), Build (Developer, Reviewer),
+  // Watch's Alerts when rows F or G fire, Insight (KPI dashboard).
+  return ['backlog', 'pm', 'dev', 'reviewer', 'kpis', ...(rows().some((r) => r === 'F' || r === 'G') ? ['alerts'] : [])];
+}
+function applyPreset(p) {
+  saved = false;
+  for (const id of builtCards()) on.set(id, false);
+  waivers.clear();
+  for (const id of presetIds(p)) tick(id);
+  for (const id of builtCards()) if (!on.get(id) && isNeeded(id)) waivers.set(id, { by: owner(), reason: '', revisit: '' });
+  preset = p;
+  notes = [`Started from <b>${{ floor: 'Core only', recommended: 'Recommended', all: 'Everything in v1' }[p]}</b>.`];
+  render();
+}
+function matchesPreset(p) { const want = new Set(presetIds(p)); return builtCards().every((id) => !!on.get(id) === want.has(id)); }
+
+function waiverOk(w) {
+  return w && w.by.trim() && w.reason.trim() && /^\d{4}-\d{2}-\d{2}$/.test(w.revisit) && w.revisit > S.today;
+}
+function blockers() {
+  const b = [];
+  const open = (S.assessment?.findings || []).filter((f) => !answers.has(f.id));
+  if (open.length) b.push(`confirm or correct ${open.length} finding${open.length > 1 ? 's' : ''} (${open.map((f) => f.label).join(', ')})`);
+  for (const [id, w] of waivers) if (!on.get(id) && !waiverOk(w)) b.push(`finish the waiver for ${name(id)}: who, why, and a revisit date after ${S.today}`);
+  if (!owner().trim()) b.push('name the owner');
+  return b;
+}
+
+function picked() { return builtCards().filter((id) => on.get(id)); }
+function pickedModules() { return tiles().filter((m) => m.cards.some((c) => on.get(c.id))); }
+
+function render() {
+  $('#target').textContent = S.assessment?.target || S.target;
+  $('#mode').textContent = (S.assessment?.mode || S.choices?.mode || '') === 'greenfield' ? 'New repo' : 'Existing code';
+  for (const b of document.querySelectorAll('#presets button')) b.classList.toggle('on', matchesPreset(b.dataset.preset));
+  const base = ['recommended', 'all', 'floor'].find(matchesPreset);
+  const rec = new Set(presetIds('recommended'));
+  const extra = picked().filter((id) => !rec.has(id)), less = [...rec].filter((id) => !on.get(id));
+  $('#yours').innerHTML = base ? `Yours: ${{ floor: 'Core only', recommended: 'Recommended', all: 'Everything in v1' }[base]}`
+    : `Yours: Recommended${extra.map((x) => ' + ' + esc(name(x))).join('')}${less.map((x) => ' − ' + esc(name(x))).join('')}`;
+
+  // Findings (stage 1, from harness/assessment.json).
+  const F = S.assessment?.findings || [];
+  $('#foundSec').hidden = !F.length;
+  $('#foundCount').textContent = `${F.filter((f) => answers.has(f.id)).length} of ${F.length} confirmed · correct anything that's wrong`;
+  $('#found').innerHTML = F.map((f) => {
+    const a = answers.get(f.id);
+    return `<div class="fcard${a ? '' : ' ask'}" data-finding="${esc(f.id)}"><div class="cap">${esc(f.label)}</div><b>${esc(f.title)}</b>
+      <div class="mono mute">${esc(f.detail || '')}</div>
+      ${a?.ok ? `<div class="ok">✓ Confirmed</div>` : a?.correction != null ? `<div class="ok" style="color:var(--orange)">Corrected: ${esc(a.correction)}</div>`
+        : `<div class="acts"><button data-act="ok">${f.id === 'owner' ? "Yes, that's me" : "That's right"}</button><button data-act="fix">Correct it</button></div>`}</div>`;
+  }).join('');
+
+  const nMods = pickedModules().length, nParts = picked().length;
+  $('#countBig').textContent = `${nMods} module${nMods === 1 ? '' : 's'} · ${nParts} part${nParts === 1 ? '' : 's'}`;
+
+  $('#tiles').innerHTML = tiles().map((m) => {
+    if (m.state === 'coming') return `<div class="tile coming" data-module="${m.id}"><div class="thead"><span class="tick" aria-hidden="true"></span><div><h2>${esc(m.name)} <span class="cap">coming</span></h2><div>${esc(m.sentence)}</div></div><div class="meta mono">0 of 0 parts</div></div></div>`;
+    const built = m.cards.filter((c) => c.state === 'v1');
+    const n = built.filter((c) => on.get(c.id)).length;
+    const state = n === 0 ? 'none' : n === built.length ? 'all' : 'some';
+    const need = built.filter((c) => neededRows(c.id).length > 0);
+    const ext = [...new Set(built.flatMap((c) => (c.needs || []).map((x) => cardOf(x).m)).filter((x) => x.id !== m.id).map((x) => x.name))];
+    return `<div class="tile" data-module="${m.id}"><div class="thead">
+      <button class="tick ${state === 'none' ? '' : 'on'}" data-tile="${m.id}" aria-label="${esc(m.name)}: ${state}">${state === 'all' ? '✓' : state === 'some' ? '−' : ''}</button>
+      <div><h2>${esc(m.name)}</h2><div>${esc(m.sentence)}</div></div>
+      <div class="meta">${need.length ? `<span class="needed">NEEDED · ROWS ${esc([...new Set(need.flatMap((c) => neededRows(c.id)))].join(', '))}</span>` : ''}<span class="mono"><b>${n} of ${built.length} parts</b></span>
+        ${ext.length ? `<div style="margin-top:4px">needs ${ext.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}</div>
+    </div><div class="cards">${m.cards.map(cardHtml).join('')}</div></div>`;
+  }).join('');
+
+  const workflowOn = !!on.get('workflow');
+  const cm = core();
+  $('#core').innerHTML = `<div class="count" style="margin:0"><span class="cap">🔒 Core · always included</span><span style="font-size:13px">${esc(cm.sentence)} Never ticked.</span></div>
+    <div class="grid">${cm.cards.filter((c) => c.state === 'v1').map((c) => `<div class="it lead2" data-core="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.sentence || '')}</span></div>`).join('')}
+    ${cm.floorItems.filter((k) => k !== 'approval').map((k) => `<div class="it" data-floor="${k}"><b>${esc(FLOOR[k]?.[0] || k)}${k === 'replay' && workflowOn ? '<span class="added">ADDED</span>' : ''}</b><span>${k === 'replay' && workflowOn ? 'pulled in by the dev session workflow' : esc(FLOOR[k]?.[1] || '')}</span></div>`).join('')}</div>
+    <div class="coming"><span class="cap" style="color:#888">Coming</span> &nbsp; ${[...cm.cards.filter((c) => c.state === 'coming').map((c) => c.name), ...(cm.coming || [])].map(esc).join(' · ')}</div>`;
+
+  $('#notes').innerHTML = notes.map((n) => `<p>${n}</p>`).join('') || '<p class="mute">Tick or untick a part.</p>';
+
+  const off = [...waivers.keys()].filter((id) => !on.get(id));
+  const pm = pickedModules().map((m) => m.name);
+  $('#five').innerHTML = `
+    <dt>Happens</dt><dd>Back in your terminal, Claude Code writes the core${nParts ? ` and ${nParts} part${nParts > 1 ? 's' : ''} in ${pm.join(', ')}` : ''} into your repo, from <span class="mono">harness/choices.json</span>. Existing backlog and goal files are added to, not replaced.</dd>
+    <dt>Could go wrong</dt><dd>${on.get('workflow') ? 'An agent merges something that breaks a case that used to pass.' : 'A change slips past a check nobody runs.'}</dd>
+    <dt>Checks it</dt><dd>Commit checks${workflowOn ? ' and replay on every model change' : ''}${on.get('alerts') ? `; alerts reach ${esc(owner() || 'the owner')}` : ''}.</dd>
+    <dt>Waivers</dt><dd>${off.length ? off.map((id) => `${esc(name(id))} (${esc(waivers.get(id).by || '?')}, look again ${esc(waivers.get(id).revisit || '?')})`).join('; ') : 'none'}</dd>
+    <dt>Undo</dt><dd>Remove a module and the rest still runs. Lines added to your backlog stay.</dd>`;
+  const b = blockers();
+  const btn = $('#install');
+  btn.disabled = b.length > 0 || saved;
+  btn.textContent = saved ? 'Saved' : `Install ${nParts} part${nParts === 1 ? '' : 's'} →`;
+  $('#blockers').textContent = saved ? '' : b.length ? `Off until you ${b.join('; ')}.` : `Decided by ${owner()}. Saves harness/choices.json; Claude Code installs from it.`;
+  $('#st4').className = b.length ? '' : 'cur';
+}
+
+function cardHtml(c) {
+  const coming = c.state === 'coming';
+  const isOn = !coming && !!on.get(c.id);
+  const w = waivers.get(c.id);
+  const needs = (c.needs || []).map((x) => `<span class="chip">${esc(name(x))}</span>`).join('');
+  const nr = neededRows(c.id);
+  const pre = S.choices?.modules?.[cardOf(c.id).m.id]?.[c.id];
+  let why = '';
+  if (coming) why = `<div class="why">coming · not in v1</div>`;
+  else if (nr.length) why = `<div class="why needs">needed: rows ${esc(nr.join(' and '))}${isOn ? ' · unticking asks for a waiver' : ''}</div>`;
+  else if (c.needed) why = `<div class="why needs">needed: ${esc(c.needed)}${isOn ? ' · unticking asks for a waiver' : ''}</div>`;
+  else if (pre?.why && !isOn) why = `<div class="why">off · ${esc(pre.why)}</div>`;
+  else if (pre?.why) why = `<div class="why">${esc(pre.why)}</div>`;
+  if (c.id === 'workflow' && isOn) why += `<div class="why needs">installs paused · turns on replay</div>`;
+  const waiver = !coming && !isOn && w ? `<div class="waiver" data-waiver="${c.id}">
+      <div class="cap" style="color:var(--orange)">Waiver · leaving it off</div>
+      <label>Who accepts it<input data-w="by" value="${esc(w.by)}"></label>
+      <label>Why<input data-w="reason" value="${esc(w.reason)}" placeholder="e.g. nothing deployed until v2"></label>
+      <label>Look again on<input data-w="revisit" type="date" value="${esc(w.revisit)}" min="${esc(S.today)}"></label>
+      ${waiverOk(w) ? '' : '<div class="bad">Install stays off until who, why and a later date are filled in.</div>'}</div>` : '';
+  return `<div class="card k-${esc(c.kind || 'file')} ${coming ? 'coming' : isOn ? '' : 'off'}" data-card="${c.id}">
+    <div class="row"><button class="tick ${isOn ? 'on' : ''}" data-card-tick="${c.id}" ${coming ? 'disabled' : ''} aria-label="${esc(c.name)}">${isOn ? '✓' : ''}</button>
+      <span class="kind">${esc(c.kind || '')}${coming ? ' · coming' : ''}</span><span class="ph">${esc(c.phase || '')}</span></div>
+    <b>${esc(c.name)}</b><div style="font-size:14px">${esc(c.sentence || '')}</div>
+    ${needs ? `<div style="font-size:13px">Needs ${needs}</div>` : ''}${why}${waiver}</div>`;
+}
+
+function buildChoices() {
+  const d = S.choices || {};
+  const coreOut = { ...(d.core || {}) };
+  for (const c of core().cards) coreOut[c.id] = c.state === 'v1' ? { ...(d.core?.[c.id] || {}), on: true, why: 'always' } : { on: false, notInV1: true };
+  coreOut.safety = { ...DEFAULT_SAFETY, ...(d.core?.safety || {}) };
+  if (on.get('workflow')) coreOut.safety.replay = 'on';
+  delete coreOut.on;
+  const modules = {};
+  for (const m of tiles()) {
+    modules[m.id] = {};
+    for (const c of m.cards) {
+      const base = { ...(d.modules?.[m.id]?.[c.id] || {}) };
+      delete base.waiver;
+      if (c.state !== 'v1') { modules[m.id][c.id] = { ...base, on: false, notInV1: true }; continue; }
+      const e = { ...base, on: !!on.get(c.id) };
+      const nr = neededRows(c.id);
+      if (nr.length) e.why = `design: row${nr.length > 1 ? 's' : ''} ${nr.join(' and ')}`;
+      if (!e.on && waivers.has(c.id)) { const w = waivers.get(c.id); e.waiver = { by: w.by.trim(), reason: w.reason.trim(), revisit: w.revisit }; }
+      if (c.id === 'workflow' && e.on) e.paused = true;
+      modules[m.id][c.id] = e;
+    }
+  }
+  const findings = {};
+  for (const [id, a] of answers) findings[id] = a;
+  return {
+    version: 2,
+    mode: d.mode || S.assessment?.mode || 'brownfield',
+    decidedBy: owner().trim(),
+    decidedOn: S.today,
+    via: 'wizard page (IN-7)',
+    ...(Object.keys(findings).length ? { findings } : {}),
+    core: coreOut,
+    modules,
+  };
+}
+
+async function install() {
+  const btn = $('#install'); btn.disabled = true;
+  const r = await fetch('/api/choices', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(buildChoices()) });
+  const j = await r.json().catch(() => ({ ok: false, out: 'no answer' }));
+  const box = $('#saved'); box.style.display = 'block';
+  if (j.ok) {
+    saved = true;
+    box.className = '';
+    box.innerHTML = `<b>Saved harness/choices.json.</b> Go back to your terminal and tell Claude Code <i>"choices are saved"</i>. It installs from the file (stages 5 and 6).<pre>${esc(j.out)}</pre>`;
+  } else {
+    box.className = 'err';
+    box.innerHTML = `<b>Not saved.</b> The file didn't pass the check, so nothing was written.<pre>${esc(j.out || j.error)}</pre>`;
+  }
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.preset) applyPreset(t.dataset.preset);
+  else if (t.dataset.cardTick) setCard(t.dataset.cardTick, !on.get(t.dataset.cardTick));
+  else if (t.dataset.tile) {
+    const m = tiles().find((x) => x.id === t.dataset.tile);
+    const built = m.cards.filter((c) => c.state === 'v1');
+    const all = built.every((c) => on.get(c.id));
+    for (const c of built) if (!!on.get(c.id) === all) setCard(c.id, !all);
+  } else if (t.dataset.act) {
+    const id = t.closest('[data-finding]').dataset.finding;
+    if (t.dataset.act === 'ok') answers.set(id, { ok: true });
+    else { const v = prompt('What is right instead?'); if (v == null) return; answers.set(id, { correction: v }); if (id === 'owner' && v.trim()) S.assessment.owner = v.trim(); }
+    saved = false; render();
+  } else if (t.id === 'install') install();
+});
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.w; if (!k) return;
+  const id = e.target.closest('[data-waiver]').dataset.waiver;
+  waivers.get(id)[k] = e.target.value; saved = false;
+  // Re-render without losing focus: update only what depends on the waiver.
+  const pos = e.target.selectionStart;
+  render();
+  const again = document.querySelector(`[data-waiver="${id}"] [data-w="${k}"]`);
+  if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} }
+});
+
+(async () => {
+  S = await (await fetch('/api/state')).json();
+  for (const id of builtCards()) {
+    const m = cardOf(id).m.id;
+    const pre = S.choices?.modules?.[m]?.[id];
+    on.set(id, !!pre?.on);
+    if (pre?.waiver) waivers.set(id, { by: pre.waiver.by || '', reason: pre.waiver.reason || '', revisit: pre.waiver.revisit || '' });
+    else if (!pre?.on && isNeeded(id)) waivers.set(id, { by: owner(), reason: '', revisit: '' });
+  }
+  for (const [id, a] of Object.entries(S.choices?.findings || {})) answers.set(id, a);
+  if (!S.choices) notes = ['<b>No pre-ticks yet.</b> Claude Code writes <span class="mono">harness/choices.json</span> first; pick a preset to start.'];
+  else notes = [`Claude Code pre-ticked ${picked().length} parts from what it found. Change anything.`];
+  render();
+})();
+</script>
+</body>
+</html>

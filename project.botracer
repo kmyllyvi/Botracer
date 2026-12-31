@@ -1,0 +1,238 @@
+{
+  "format": "botracer-project/1",
+  "project": "Botracer",
+  "botracer": {
+    "install": "harness/choices.json",
+    "createdWith": "installer-v0.1-108-g49b58c3"
+  },
+  "legend": {
+    "about": "A 'gate-and-ledger' workflow document: a designed (not executed) sequence of typed steps with a cost estimate. Edit this JSON and re-import it, or hand it to a model to redesign — then import what it returns.",
+    "nodeTypes": {
+      "trigger": "What starts a run — a schedule, a webhook, or a person kicking it off.",
+      "agent": "Priced either on the workflow's subscription seats or per run on the API.",
+      "augmented": "A person and AI share the step (copilot). Costs both ways: the model, plus config.humanShare (0–1, default 0.5) of config.manualMinutes as human time. You may also write type:\"copilot\" or \"human+ai\". Head count (config.people) multiplies the human part only.",
+      "tool": "A deterministic call — script, API, MCP. No model cost.",
+      "gate": "A named human does or approves work here; costs its config.manualMinutes (a person's time) in the design. Shown as 'Human actor' in the UI; you may also write type:\"human\".",
+      "output": "What the workflow hands off, and to whom."
+    },
+    "node": "Each node is { id, type, title, config }. x/y are optional — omit them and the canvas lays the graph out.",
+    "level": "level is how automated this whole process is: baseline, crawl, walk or run (the page labels them L0, L1, L2 and L3). A checkpoint is a gate or augmented step without config.offFlow or config.advisory; an approval is a checkpoint every item passes. baseline: the process as it runs today — today's steps and who does them, an agent only where one already runs; it reports cost and structure only, never a savings figure, because it names no design to compare against. crawl: agents are in play in loops (an agent does the step, a person approves, the work moves on); every agent's output is approved before it moves on to another agent or an output; steps may be added or retyped, not removed or merged; the most approvals. walk: steps may be removed or merged and some agent output moves on unapproved; fewer approvals than crawl, kept where the author judges the real risk is. run: agents work the ordinary path end to end and report issues to a named person on a side branch; every gate or augmented step left carries config.mustStayHuman; the fewest approvals. By default an agent that finds a problem reports it rather than fixing it; a fix is its own step whose reasoning says AUTOFIX. In every variant of one process, the human time the design pays (manualMinutes on gate steps, manualMinutes × humanShare on augmented steps, minus declared EXTRA minutes priced the same way, × people × count) is at most the baseline's: human time leaves people's hands when an agent or tool takes the work, and comes back only as declared EXTRA. EXTRA minutes are human time a design adds on any gate or augmented step, off-flow ones included, such as reading an agent's output: they are included in that step's manualMinutes so they are priced, never negative, and declared in a config.fields entry labelled EXTRA minutes. riskMarks are facts about the work and never set the level. An unrecognised value is ignored on import. Two variants of one process may share a level, and a process need not have a baseline.",
+    "iteration": "Optional { name, weeks }: the period the team plans and counts work in, e.g. { \"name\": \"sprint\", \"weeks\": 2 }. Every count and every money figure is per iteration. Omitted means one calendar month, labelled 'month'. Seats are priced per month and converted using weeks: seats per iteration = seat total ÷ ((52/12) ÷ weeks).",
+    "runs": "Default number of times each step happens per iteration (per month if there is no iteration). A step's config.perIteration overrides it for that step.",
+    "fields": "config.fields is a list of { label, value } free-text pairs. Agent and augmented nodes also use config.model, config.mode ('subscription' | 'api'; default 'api' if omitted), config.api (per-run price override); augmented nodes additionally use config.humanShare (0-1, default 0.5). config.manualMinutes (gate and augmented only) is a person's time on this step, per person, each time it happens. A gate's design pays all of it; on an augmented step it is the whole step's time and the design pays humanShare of it. Agent and tool steps carry none: say what an agent takes over in its reasoning. There is no per-step subscription price. config.stage (optional, any node type) tags a step with the lane it belongs to — one of the ids in the document's top-level stages, or, when stages is absent, one of the default software-delivery lanes plan, build, test, deploy, operate. stages (optional, top level) is a list of 1 to 8 lanes, each { id, label }: the canvas columns, in order. They can be phases (Prepare, Make, Check, Approve, Release) or roles (one lane per person or team). A label can change freely; the id is what steps point at. Unset config.stage is valid and means unstaged; unrecognized values are ignored on import. config.mustStayHuman (optional, gate and augmented only; default false) records a decision that a named person must stay in this step. It changes no cost. The analysis never suggests automating a marked step. Only true counts; any other value is ignored on import. config.perIteration (optional; agent, augmented, tool, gate) is how many times this step happens per iteration, overriding runs; 0 means it doesn't happen, and fractions are allowed (0.5 = every other iteration). Omitted means the step happens runs times. config.people (optional; gate and augmented only; whole number, default 1; a fraction is rounded up on import) is how many people take part each time; it multiplies the step's human time, but not model cost and not the touchpoint count. config.riskMarks (optional; agent, augmented, tool and gate steps) is a list of zero or more of money, customer-facing, irreversible, personal-data — facts about what this step touches, judged by the author. money: the step moves, commits or prices money (not: the step is expensive). customer-facing: its output reaches someone outside the team without another person reading it first. irreversible: undoing its effect takes more than an edit inside this workflow. personal-data: it reads, stores or transmits data about an identifiable person. The marks change no cost and no touchpoint count; they record how much checking a step needs, which is a separate question from how automated the process is (level). Nothing is inferred from a step's type, stage or cost, and an unmarked step means \"not stated\", not \"safe\". Unknown marks are ignored on import. Money, irreversible and personal data take effect when the step runs; customer-facing when its result reaches an output. config.offFlow (optional; agent, augmented, tool and gate steps; default absent) records that this step runs on its own clock rather than in the flow: nothing downstream waits for its result and it waits for nothing upstream — a standup, a retro, a recurring report. It changes no cost and no touchpoint count; it only stops the analysis counting this step's connections as handoffs or pickups, and stops it reporting the step as orphaned or as a dead end. A marked step may still have connections drawn to it; they are ignored for those counts. Nothing is inferred from a step having no connections — an unconnected step with no marker is treated as an unfinished wiring, not as cadence. Only true counts; any other value is ignored on import. config.advisory (optional; agent, augmented, tool and gate steps; default absent) records that this step runs in the flow, every time the work reaches it, but nothing downstream waits for its result: a review that comments but can't stop a merge, a scan that doesn't block a deploy. Draw it as a branch off the step it checks, with no connection out. It changes no cost, no touchpoint and no handoff; it stops the analysis counting the run as stopping there, stops it reporting the step as a dead end, and stops it counting the step as a checkpoint. Never inferred from a step having no connection out — an unmarked step with no connection out is still reported as a dead end. Only true counts; any other value is ignored on import. A step cannot be both advisory and off-flow: if both are set, advisory is dropped and off-flow is kept, since nothing already waits for an off-flow step. config.toolKind (optional; tool, agent and augmented steps; default absent) names which tool in the stack this step runs on, chosen from a fixed list — slack, linear, github, sentry, claude, codex, cursor, copilot (GitHub Copilot), v0, windsurf, lovable, gdrive, ci, selfhosted_llm, or custom for anything else. On a tool step, custom's name is config.toolName if given, else the step's title. config.toolModel and config.toolRuntime (optional; only on a step whose toolKind is selfhosted_llm) name the open-weight model and the runtime it runs on — llama/qwen/deepseek and ollama/vllm/goose. It changes no cost, no touchpoint count and no analysis figure; it only lets the tool-stack view group steps that run on the same thing, in whichever stage lane the step's own stage puts them. Absent means the author has not said — nothing is guessed from the step's title or text, and an unidentified step simply does not appear on that view. On agent and augmented steps, config.toolKind names the product the work is done in — claude, codex, cursor, copilot (GitHub Copilot), v0, windsurf, lovable, or custom with config.toolName for anything else — and config.model, which is optional, names the model only when it is known. The two are different facts (Cursor can run a Claude model); the tool-stack view shows the tool, and falls back to the model's vendor only when no tool is named. Neither is ever guessed from titles or text. config.modelReasoning (optional; agent and augmented steps) is how much model reasoning the step needs: low, med or high (medium is accepted); absent means not stated. It changes no cost and is never guessed from the model or the title. Cost comes from config.mode and config.api, never from the tool or model name: with no model and no api, an api step is priced at a placeholder and the import says so.",
+    "subscriptions": "Workflow-level AI seats: list of { plan, seatPrice (per seat, per month), seats }. Charged once per workflow, whether or not steps use them, however many steps they cover.",
+    "currency": "Display symbol for every money figure in this document (rate, seatPrice, api, totals); no conversion.",
+    "cost": "Money model, per iteration (per month if there is no iteration). count = config.perIteration if set, else runs. people = config.people on gate/augmented, else 1. H(m) = rate × m × people / 60 × count. seatTotal = Σ subscriptions (seatPrice × seats) per month, charged once; per iteration it is seatTotal ÷ ((52/12) ÷ iteration.weeks). A step in mode \"api\" costs config.api × count; in mode \"subscription\", 0 marginal. A gate costs H(manualMinutes); an augmented step costs its model cost plus H(manualMinutes × humanShare). Design = seats per iteration + Σ step costs. No document carries its own saving: a design's saving is its cost against the baseline document of the same process (same project and process values, level \"baseline\"), as shown in Compare. Per month = per iteration × (52/12) ÷ weeks. Waiting is time, not money: pickupWaitHours is in no cost figure.",
+    "conns": "conns is a list of { from, to }, each referencing a node id.",
+    "process": "process (optional) names the real-world process this document is a design of; the page calls it the Workflow. Every variant of one workflow — the baseline and its crawl, walk and run designs — writes the same project and process values, so they can be read side by side; level says which of those this one is. It is a name, not an id: matching ignores case, spacing and punctuation, and a document that omits it simply stands alone. It changes no cost and no count. purpose is what the process is for; process is which process this is a design of.",
+    "project": "project (optional) names the client, team or product the workflow belongs to, e.g. \"Customer care\". A workflow is identified by project and process together: two projects that each have a \"Bug fixing\" process are two separate workflows. Matching ignores case, spacing and punctuation. Omit it and the document sits under 'No project'. It changes no cost and no count.",
+    "name": "name is a label the page derives: Project › Workflow › L{n}, where L0 = baseline, L1 = crawl, L2 = walk and L3 = run (the first part is dropped when there is no project). Write it that way when you author a document. A document with no process or no level keeps whatever name it states.",
+    "pickupWaitHours": "Optional. The average time, in clock hours (nights and weekends included), that work sits before a person picks it up, applied at every pickup: each place the run stops for a person. 0 means picked up at once; absent means not estimated, never zero. It changes no cost and no count. The analysis multiplies it by the number of pickups to show waiting per run beside hands-on time, and never prices it. Never inferred from the steps."
+  },
+  "services": {},
+  "workflows": [
+    {
+      "format": "gate-and-ledger/v3",
+      "name": "One sprint item — idea to merge (level 2, person reviews)",
+      "purpose": "How one idea becomes merged code in this repo today: the PM agent shapes it, the owner confirms, the dev session workflow builds it test first inside the checks, the Reviewer reads it, and a person says yes before merge.",
+      "process": "Sprint item",
+      "level": "walk",
+      "iteration": {
+        "name": "sprint",
+        "weeks": 2
+      },
+      "runs": 6,
+      "rate": 72,
+      "currency": "€",
+      "subscriptions": [],
+      "nodes": [
+        {
+          "id": "idea",
+          "type": "trigger",
+          "title": "Idea or request arrives",
+          "config": {
+            "stage": "plan",
+            "fields": [
+              {
+                "label": "Where from",
+                "value": "The owner, Slack, or a lesson. Team of 1-2."
+              },
+              {
+                "label": "Figures",
+                "value": "ASSUMED: 6 items per sprint, €72/h. Placeholders for the owner to correct."
+              }
+            ]
+          }
+        },
+        {
+          "id": "pm-draft",
+          "type": "agent",
+          "title": "PM agent drafts the backlog item",
+          "config": {
+            "stage": "plan",
+            "model": "Claude — Sonnet-class",
+            "mode": "subscription",
+            "fields": [
+              {
+                "label": "What the agent does",
+                "value": "Writes the item into backlog.md with a done-when; asks rather than guesses."
+              }
+            ],
+            "reasoning": "ASSUMED cost: covered by the owner's Claude plan."
+          }
+        },
+        {
+          "id": "confirm",
+          "type": "gate",
+          "title": "Owner confirms the item",
+          "config": {
+            "stage": "plan",
+            "manualMinutes": 10,
+            "fields": [
+              {
+                "label": "Task description",
+                "value": "Read the draft, fix the done-when, mark it ready."
+              },
+              {
+                "label": "Waits here",
+                "value": "Likely bottleneck: items sit until the owner has a moment."
+              }
+            ]
+          }
+        },
+        {
+          "id": "build",
+          "type": "agent",
+          "title": "Dev session workflow builds it, test first",
+          "config": {
+            "stage": "build",
+            "model": "Claude — Sonnet-class",
+            "mode": "subscription",
+            "fields": [
+              {
+                "label": "What the agent does",
+                "value": "Failing tests first, then code. Caps: 3 tries of 60 minutes, 180 for the whole ticket."
+              }
+            ],
+            "reasoning": "ASSUMED: covered by the owner's plan."
+          }
+        },
+        {
+          "id": "checks",
+          "type": "tool",
+          "title": "Guard, commit checks and tripwires",
+          "config": {
+            "stage": "verify",
+            "fields": [
+              {
+                "label": "What it does",
+                "value": "Blocks deleted tests, protected files, new packages, secrets. Red sends it back to build or parks it."
+              }
+            ]
+          }
+        },
+        {
+          "id": "review-agent",
+          "type": "agent",
+          "title": "Reviewer agent reads the diff",
+          "config": {
+            "stage": "verify",
+            "model": "Claude — Sonnet-class",
+            "mode": "subscription",
+            "fields": [
+              {
+                "label": "Reports, doesn't fix",
+                "value": "Never the author. Findings go to a Harden backlog item."
+              }
+            ]
+          }
+        },
+        {
+          "id": "human-review",
+          "type": "gate",
+          "title": "Person approves the pull request",
+          "config": {
+            "stage": "verify",
+            "manualMinutes": 20,
+            "fields": [
+              {
+                "label": "Task description",
+                "value": "Read the change and the Reviewer's notes; merge or send back."
+              },
+              {
+                "label": "Waits here",
+                "value": "Second likely bottleneck: with 1-2 people, PRs queue for the same person who confirms items."
+              }
+            ]
+          }
+        },
+        {
+          "id": "merged",
+          "type": "output",
+          "title": "Merged to develop; status ledger recorded",
+          "config": {
+            "stage": "run",
+            "fields": [
+              {
+                "label": "Then",
+                "value": "Lesson agent picks up any correction."
+              }
+            ]
+          }
+        }
+      ],
+      "conns": [
+        {
+          "from": "idea",
+          "to": "pm-draft"
+        },
+        {
+          "from": "pm-draft",
+          "to": "confirm"
+        },
+        {
+          "from": "confirm",
+          "to": "build"
+        },
+        {
+          "from": "build",
+          "to": "checks"
+        },
+        {
+          "from": "checks",
+          "to": "review-agent"
+        },
+        {
+          "from": "review-agent",
+          "to": "human-review"
+        },
+        {
+          "from": "human-review",
+          "to": "merged"
+        }
+      ],
+      "id": "p-sprint-item-v1",
+      "updatedAt": 1796809391078,
+      "project": "Botracer"
+    },
+    {
+      "id": "pmxdigph1yohlj",
+      "name": "Botracer › Sprint item › L0",
+      "purpose": "How one idea becomes merged code in this repo today: the PM agent shapes it, the owner confirms, the dev session workflow builds it test first inside the checks, the Reviewer reads it, and a person says yes before merge.",
+      "level": "baseline",
+      "runs": 6,
+      "rate": 72,
+      "currency": "€",
+      "subscriptions": [],
+      "updatedAt": 1796809388683,
+      "nodes": [],
+      "conns": [],
+      "project": "Botracer",
+      "process": "Sprint item",
+      "iteration": {
+        "name": "sprint",
+        "weeks": 2
+      }
+    }
+  ]
+}

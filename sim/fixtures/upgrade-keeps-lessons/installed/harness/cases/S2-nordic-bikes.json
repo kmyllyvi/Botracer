@@ -1,0 +1,29 @@
+{
+  "id": "S2-nordic-bikes",
+  "step": "S2",
+  "input": {
+    "customer": "Nordic Bikes",
+    "lines": [
+      {
+        "item": "Service plan",
+        "qty": 12,
+        "unit": 35
+      },
+      {
+        "item": "Brake kit",
+        "qty": 4,
+        "unit": 62.5
+      }
+    ]
+  },
+  "expected": {
+    "total": "€789.26",
+    "discount": "−€33.50",
+    "vat": "€152.76"
+  },
+  "why": "12×35 + 4×62.50 = 670.00; 5% discount (≥ €500) = 33.50; net 636.50; VAT 24% = 152.76; total 789.26",
+  "source": "docs/pricing.md (Nordic Bikes); input examples/case-a.json",
+  "confirmedBy": "Sam Rivera",
+  "confirmedOn": "2026-11-15",
+  "note": "Sam: checked by hand against the calculator 2026-08-02, confirmed correct to the installer 2026-11-15"
+}

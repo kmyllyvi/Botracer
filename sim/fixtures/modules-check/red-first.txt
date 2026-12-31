@@ -1,0 +1,71 @@
+RED   modules: no manifests folder at plugin/modules
+RED   modules: part intent is in no module
+RED   modules: part pm is in no module
+RED   modules: part backlog is in no module
+RED   modules: part decisions is in no module
+RED   modules: part levels is in no module
+RED   modules: part wfd-import is in no module
+RED   modules: part chat-intent is in no module
+RED   modules: part transcripts is in no module
+RED   modules: part rules is in no module
+RED   modules: part loop is in no module
+RED   modules: part guard is in no module
+RED   modules: part gates is in no module
+RED   modules: part ratchet is in no module
+RED   modules: part tripwire is in no module
+RED   modules: part approval is in no module
+RED   modules: part cases is in no module
+RED   modules: part hook is in no module
+RED   modules: part ci is in no module
+RED   modules: part reviewer is in no module
+RED   modules: part helpers is in no module
+RED   modules: part gateway is in no module
+RED   modules: part readback is in no module
+RED   modules: part chat-approval is in no module
+RED   modules: part blackbox is in no module
+RED   modules: part replay-ci is in no module
+RED   modules: part surfaces is in no module
+RED   modules: part ops is in no module
+RED   modules: part triage is in no module
+RED   modules: part report is in no module
+RED   modules: part runbook is in no module
+RED   modules: part wiring is in no module
+RED   modules: part traces is in no module
+RED   modules: part evidence is in no module
+RED   modules: part runagents is in no module
+RED   modules: part audit is in no module
+RED   modules: part cost-loop is in no module
+RED   modules: part lessons is in no module
+RED   modules: part prove is in no module
+RED   modules: part status is in no module
+RED   modules: part dashboard is in no module
+RED   modules: part coldreader is in no module
+RED   modules: part escaped is in no module
+RED   modules: part miss-rate is in no module
+RED   modules: part earned is in no module
+RED   modules: G-step G1 is claimed by no module
+RED   modules: G-step G2 is claimed by no module
+RED   modules: G-step G3 is claimed by no module
+RED   modules: G-step G4 is claimed by no module
+RED   modules: G-step G5 is claimed by no module
+RED   modules: G-step G6 is claimed by no module
+RED   modules: G-step G7 is claimed by no module
+RED   modules: G-step G8 is claimed by no module
+RED   modules: G-step G9 is claimed by no module
+RED   modules: G-step G10 is claimed by no module
+RED   modules: G-step G11 is claimed by no module
+RED   modules: G-step G12 is claimed by no module
+RED   modules: card backlog (a v1 picker card) is in no module
+RED   modules: card pm (a v1 picker card) is in no module
+RED   modules: card rules (a v1 picker card) is in no module
+RED   modules: card dev (a v1 picker card) is in no module
+RED   modules: card reviewer (a v1 picker card) is in no module
+RED   modules: card workflow (a v1 picker card) is in no module
+RED   modules: card alerts (a v1 picker card) is in no module
+RED   modules: card tracker (a v1 picker card) is in no module
+RED   modules: card triage (a v1 picker card) is in no module
+RED   modules: card kpis (a v1 picker card) is in no module
+RED   modules: card lesson (a v1 picker card) is in no module
+RED   modules: card slack (a v1 picker card) is in no module
+modules: 69 red
+exit 1

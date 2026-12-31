@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ux/35 baseline comparison row - mockup</title>
+<style>
+  /* Tokens copied verbatim from index.html. No new tokens. */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96;
+    --good:#2F7350; --good-bg:#E4F2E9; --bad:#B0463E;
+  }
+  :root[data-theme="dark"]{
+    --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+    --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9;
+    --good:#5FB98A; --good-bg:#1B2A22; --bad:#D97A72;
+  }
+  *{box-sizing:border-box;}
+  html{font-size:17px;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;padding:20px 24px 60px;}
+
+  /* ---- mockup page chrome (not part of the spec) ---- */
+  .page-note{max-width:62rem;font-size:.85rem;color:var(--text-dim);line-height:1.5;margin:0 0 14px;}
+  .page-tools{display:flex;gap:18px;font-size:.8rem;margin-bottom:12px;color:var(--text-dim);}
+  .st-title{font-size:.8rem;font-weight:600;margin:24px 0 3px;}
+  .st-sub{font-size:.75rem;color:var(--text-dim);margin:0 0 6px;max-width:62rem;line-height:1.4;}
+  .frame{border:1px solid var(--border);background:var(--bg);}
+  /* placeholder for ux/34 rev 5: row 1 = 64px, rows 2 and 3 = 48px each, 1px hairlines */
+  .hdr{background:var(--surface);border-bottom:1px solid var(--border);font-size:.72rem;color:var(--text-dim);}
+  .hdr div{padding:0 20px;display:flex;align-items:center;}
+  .hdr .r1{height:64px;}
+  .hdr .r2,.hdr .r3{height:48px;border-top:1px solid var(--border);}
+  .canvas-stub{height:36px;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--text-dim);}
+
+  /* ================= SPEC CSS STARTS HERE ================= */
+  /* The row continues the ux/34 grid: 20px side padding (same left edge as rows 1-3), 8px gap, 32px controls, centred. */
+  .baseline-row{
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 20px; min-height:48px;
+    background:var(--surface); border-bottom:1px solid var(--border);
+  }
+  .vr-ref{ height:32px; display:inline-flex; align-items:center; font-size:.8rem; color:var(--text-dim); white-space:nowrap; margin-right:4px; }
+  .vr-ref-short{ display:none; }
+  .vr-stat{
+    height:32px; display:inline-flex; align-items:center; padding:0 12px; border-radius:6px;
+    background:var(--surface-2); color:var(--text); font-size:.8rem; font-weight:500; white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .vr-stat b{ font-weight:700; margin-right:.3em; }
+  .vr-stat.good{ background:var(--good-bg); color:var(--good); }      /* cost statement only, only when cheaper */
+  .vr-stat.muted{ background:none; border:1px dashed var(--border); color:var(--text-dim); }
+  .vr-stat.plain{ background:none; padding:0 4px; color:var(--text-dim); }
+  .baseline-note{ padding:0 20px 8px; font-size:.72rem; color:var(--text-dim); background:var(--surface); border-bottom:1px solid var(--border); margin-top:-1px; }
+  .baseline-note:empty{ display:none; }
+
+  /* narrow: in index.html @media (max-width:1000px) */
+  .narrow .vr-ref-long{ display:none; }
+  .narrow .vr-ref-short{ display:inline; }
+</style>
+</head>
+<body>
+
+<p class="page-note"><strong>ux/35 - Baseline comparison row.</strong> Replaces the verdict bar's money blocks and chips. Statements and percentages only, no prices in the row. The sample numbers are invented; the wording and rounding come from the rules in the spec and are computed live below. Every statement is 32px high on the ux/34 grid. The grey block above each row stands in for the three-row header of ux/34 (64 + 48 + 48px); the row's left edge matches theirs.</p>
+<div class="page-tools">
+  <label><input type="checkbox" id="optDark"> Dark theme</label>
+</div>
+<div id="out"></div>
+
+<script>
+  /* ---------- the spec's rules, as code ---------- */
+  function pctNum(x){                     // x = magnitude in percent, >= 0
+    if (x < 0.5) return "<1";
+    var r = Math.round(x);
+    if (x < 100 && r >= 100) r = 99;      // never print 100% for something that is not exactly 100%
+    return String(r);
+  }
+  function mag(val, ref){ return Math.abs(val - ref) / ref * 100; }
+  function same(val, ref){ return Math.abs(val - ref) < 1e-9 * Math.max(1, Math.abs(ref)); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function stat(cls, html, title){ return '<span class="vr-stat '+cls+'" role="listitem" title="'+esc(title||"")+'">'+html+'</span>'; }
+
+  function costStat(c){
+    if (c.blocked) return stat("muted","Cost: not compared (different currencies)", "No currency conversion is done.");
+    if (!(c.ref > 0)) return stat("muted","Cost: the baseline has no cost to compare", "");
+    var t = c.title;
+    if (same(c.val, c.ref)) return stat("", "<b>Same</b>cost as the baseline", t);
+    var n = pctNum(mag(c.val, c.ref));
+    return c.val < c.ref ? stat("good","<b>"+n+"%</b>cheaper", t) : stat("","<b>"+n+"%</b>dearer", t);
+  }
+  function hoursStat(h){
+    if (!(h.ref > 0)) return stat("muted","Human hours: no minutes entered in the baseline", "");
+    if (same(h.val, h.ref)) return stat("","<b>Same</b>human hours", h.title);
+    var n = pctNum(mag(h.val, h.ref));
+    return h.val < h.ref ? stat("","<b>"+n+"%</b>fewer human hours", h.title) : stat("","<b>"+n+"%</b>more human hours", h.title);
+  }
+  function touchStat(t){
+    if (!(t.ref > 0)) return stat("muted","Touchpoints: the baseline has none", "");
+    if (same(t.val, t.ref)) return stat("","<b>Same</b>human touchpoints", t.title);
+    var n = pctNum(mag(t.val, t.ref));
+    return t.val < t.ref ? stat("","<b>"+n+"%</b>fewer human touchpoints", t.title) : stat("","<b>"+n+"%</b>more human touchpoints", t.title);
+  }
+  function overStat(o){
+    if (!o) return "";
+    var g = o.gaps, g0 = o.refGaps;
+    return stat("", "<b>"+g+"</b>oversight gap"+(g===1?"":"s")+" &middot; "+g0+" in the baseline", o.title);
+  }
+
+  function row(s, narrow){
+    var h = '<div class="frame'+(narrow?' narrow':'')+'" style="width:'+(narrow?900:1280)+'px"><div class="hdr"><div class="r1">header row 1 (64px): brand and tabs</div><div class="r2">row 2 (48px): Project / Workflow / Level</div><div class="r3">row 3 (48px): Undo, Redo, Layout, Level, File</div></div>';
+    h += '<div class="baseline-row" role="list" aria-label="Comparison with the baseline">';
+    if (s.kind === "stats"){
+      h += '<span class="vr-ref"><span class="vr-ref-long">Compared with '+s.ref+'</span><span class="vr-ref-short" title="Compared with '+s.ref+'">vs. L0</span></span>';
+      h += costStat(s.cost) + hoursStat(s.hours) + touchStat(s.touch) + overStat(s.over);
+    } else {
+      h += s.html;
+    }
+    h += '</div><div class="baseline-note">'+(s.note||"")+'</div><div class="canvas-stub">canvas</div></div>';
+    return h;
+  }
+
+  var T_COST = "EUR 2,815 per sprint against EUR 23,040 in L0 · baseline. Seats included. The full figures stay in the right-hand panel.";
+  var T_HRS  = "40 person-hours per sprint against 105 in the baseline. Hands-on time of human and augmented steps × people × times. Hands-on effort, not elapsed time.";
+  var T_TCH  = "5 human touchpoints against 12 in the baseline. Counts every human and augmented step, off-flow and advisory included.";
+  var T_OVR  = "1 of 3 risk-marked steps has no person where its mark needs one. Baseline: 0 of 4. Counts only steps that carry a risk mark.";
+
+  var STATES = [
+    { t:"1. Cheaper, fewer (the usual case)", sub:"Reference found, same currency, minutes and risk marks stated in both documents. Cost is the only tinted statement.",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{val:2815,ref:23040,title:T_COST}, hours:{val:40,ref:105,title:T_HRS}, touch:{val:5,ref:12,title:T_TCH}, over:{gaps:1,refGaps:0,title:T_OVR} } },
+    { t:"2. Direction flips: dearer, more", sub:"Wording changes with the sign; a rise is never printed with a minus, a fall never with 'more'. Tint is off (it is only ever used for 'cheaper'). Percentages above 100 are allowed for 'more' and 'dearer'.",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{val:26000,ref:23040,title:""}, hours:{val:130,ref:105,title:""}, touch:{val:14,ref:12,title:""}, over:{gaps:2,refGaps:0,title:""} } },
+    { t:"3. Edge cases in rounding", sub:"99.6% prints as 99%, never 100%. A real but tiny change prints '<1%'. Identical values print 'Same'. A design with no human time against a baseline with some is exactly '100% fewer'.",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{val:10.4,ref:2600,title:""}, hours:{val:0,ref:105,title:""}, touch:{val:12,ref:12,title:""}, over:{gaps:0,refGaps:0,title:""} } },
+    { t:"4. Different iteration, rate and runs", sub:"Row is unchanged; the quiet line under it says what to be careful with. Wording reuses the existing notes (iteration note reworded because the row shows no amounts).",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{val:2815,ref:23040,title:""}, hours:{val:40,ref:105,title:""}, touch:{val:5,ref:12,title:""}, over:{gaps:1,refGaps:0,title:""},
+        note:"These variants use different iterations — cost and human hours are compared per month. These variants price people differently: €60 and €90/h. These variants run at different volumes: 500 and 120 — some of this difference is workload, not automation." } },
+    { t:"5. Different currencies", sub:"Cost is not compared (no conversion), but hours, touchpoints and oversight do not involve currency, so they still show.",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{blocked:true}, hours:{val:40,ref:105,title:T_HRS}, touch:{val:5,ref:12,title:T_TCH}, over:{gaps:1,refGaps:0,title:T_OVR},
+        note:"These variants use different currencies (CHF and €) — no cost comparison is shown." } },
+    { t:"6. Baseline lacks minutes and risk marks", sub:"Hours cannot be stated (baseline human time is 0), so the slot says why instead of printing a number. The oversight statement is dropped because neither side can be read; the quiet line says so.",
+      s:{ kind:"stats", ref:"L0 · baseline", cost:{val:2815,ref:23040,title:T_COST}, hours:{val:40,ref:0}, touch:{val:5,ref:12,title:T_TCH}, over:null,
+        note:"Oversight is not compared: no step in the baseline carries a risk mark." } },
+    { t:"7. No baseline for this workflow", sub:"Existing no-reference state. Row shows one short statement; the quiet line keeps the existing explanation verbatim.",
+      s:{ kind:"x", html:stat("muted","No baseline for this workflow yet",""), note:"No baseline for this process yet, so there’s no saving to show. A document at L0 · baseline with the same Project and Workflow would give one." } },
+    { t:"8. More than one baseline", sub:"Existing state: nothing is picked.",
+      s:{ kind:"x", html:stat("muted","More than one baseline for this workflow",""), note:"This group has more than one baseline-level document, so nothing is picked as the reference." } },
+    { t:"9. This document is the baseline (L0)", sub:"No comparison, no percentages. The only statements are facts about this document: its own touchpoint count, and the existing sentence.",
+      s:{ kind:"x", html:stat("plain","Baseline — this process as it runs. Nothing to compare it against.","")+stat("","<b>12</b>human touchpoints",""), note:"" } },
+    { t:"10. No steps yet", sub:"Nothing to compare.",
+      s:{ kind:"x", html:stat("muted","Add steps to compare with the baseline",""), note:"" } },
+    { t:"11. State 1 at 900px", sub:"Reference label shortens to 'vs. L0' (full name on hover); statements keep full wording. Fits one row. Below about 800px the row wraps to a second line rather than clipping.",
+      narrow:true, s:null }
+  ];
+  STATES[10].s = STATES[0].s;
+
+  var out = document.getElementById("out");
+  STATES.forEach(function(st){
+    out.insertAdjacentHTML("beforeend", '<div class="st-title">'+st.t+'</div><p class="st-sub">'+st.sub+'</p>' + row(st.s, !!st.narrow));
+  });
+  document.getElementById("optDark").addEventListener("change", function(e){
+    document.documentElement.setAttribute("data-theme", e.target.checked ? "dark" : "light");
+  });
+</script>
+</body>
+</html>

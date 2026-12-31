@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Online teaser edition (ux/30, rev. 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Tokens copied from index.html :root (light, prefers-color-scheme dark, and [data-theme=dark]). */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8EBF0; --border:#D6DBE3;
+    --text:#1B1F27; --text-dim:#5B6472; --accent:#2F6A96; --accent-ink:#FFFFFF;
+    --good:#2F7350; --bad:#B0463E; --bad-bg:#F6E6E4;
+    --type-agent:#6B46C7; --type-tool:#0B6E77; --type-gate:#9C5209; --type-output:#A23E78;
+    --shadow: 0 1px 2px rgba(20,24,32,.06), 0 8px 24px -12px rgba(20,24,32,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+      --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --accent-ink:#0C1119;
+      --good:#5FB98A; --bad:#D97A72; --bad-bg:#2E1E1D;
+      --type-agent:#A98FE0; --type-tool:#4FC2C9; --type-gate:#E0A059; --type-output:#E58AB5;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11141B; --surface:#181C25; --surface-2:#212632; --border:#2C3240;
+    --text:#E9EBF1; --text-dim:#8B93A5; --accent:#6CA6D9; --accent-ink:#0C1119;
+    --good:#5FB98A; --bad:#D97A72; --bad-bg:#2E1E1D;
+    --type-agent:#A98FE0; --type-tool:#4FC2C9; --type-gate:#E0A059; --type-output:#E58AB5;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  *{ box-sizing:border-box; }
+  html{ font-size:17px; }
+  body{ margin:0; font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  button,input,select{ font-family:inherit; color:inherit; }
+  button:focus-visible,select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ---- mockup chrome (not product) ---- */
+  .wrap{ max-width:1260px; margin:0 auto; padding:24px 20px 80px; }
+  h1{ font-size:1.1rem; margin:0 0 6px; }
+  .mock-note{ font-size:.78rem; color:var(--text-dim); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin:0 0 10px; line-height:1.5; }
+  .mock-label{ font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin:30px 0 8px; }
+  .mock-label b{ color:var(--text); }
+  .theme-btn{ font-size:.75rem; padding:5px 10px; border:1px solid var(--border); background:var(--surface); border-radius:6px; cursor:pointer; }
+  .scroll-x{ overflow-x:auto; padding-bottom:6px; }
+  .frame{ position:relative; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--bg); display:flex; flex-direction:column; }
+  .frame.desk{ width:1180px; height:470px; }
+  .frame.phone{ width:390px; height:690px; flex:none; }
+  .phones{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .frame .sheet-backdrop{ position:absolute; z-index:5; }
+  .caption{ font-size:.74rem; color:var(--text-dim); margin:8px 0 0; max-width:66ch; line-height:1.45; }
+
+  /* ---- product CSS, copied from index.html ---- */
+  .topbar{ display:flex; flex-direction:column; gap:4px; padding:8px 20px; border-bottom:1px solid var(--border); background:var(--surface); flex:none; }
+  .topbar-row{ display:flex; align-items:center; gap:14px; min-height:34px; }
+  .topbar-row1{ flex-wrap:wrap; row-gap:4px; }
+  .topbar-row2{ gap:6px; }
+  .brand{ display:flex; flex-direction:column; line-height:1.1; margin-right:2px; }
+  .brand-name{ font-weight:700; font-size:1.05rem; letter-spacing:-0.01em; white-space:nowrap; }
+  .brand-sub{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+  .divider-v{ width:1px; align-self:stretch; margin:4px 0; background:var(--border); flex:0 0 1px; }
+  .level-select{ border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:6px; padding:8px 9px; font-size:.8rem; }
+  .topbar-group{ display:flex; gap:6px; align-items:center; flex:none; }
+  .icon-btn{ border:1px solid var(--border); background:var(--surface-2); color:var(--text-dim); border-radius:6px; padding:9px 14px; font-size:.8rem; font-weight:600; cursor:pointer; white-space:nowrap; min-height:34px; line-height:1.2; transition:background-color .12s ease,border-color .12s ease,color .12s ease; }
+  .icon-btn:hover,.icon-btn.force-hover{ background:var(--border); color:var(--text); border-color:var(--accent); }
+  .icon-btn:active{ transform:translateY(1px); }
+  .icon-btn.danger:hover{ background:var(--bad-bg); color:var(--bad); border-color:var(--bad); }
+  .icon-btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  .icon-btn.primary:hover,.icon-btn.primary.force-hover{ opacity:.9; background:var(--accent); color:var(--accent-ink); }
+  .icon-btn:disabled{ opacity:.35; cursor:default; transform:none; }
+  .icon-btn:disabled:hover{ background:var(--surface-2); color:var(--text-dim); border-color:var(--border); }
+  .icon-btn.force-focus{ outline:2px solid var(--accent); outline-offset:2px; }
+  .topbar-spacer{ flex:1; }
+  .total-chip{ display:flex; align-items:baseline; gap:8px; padding:8px 14px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); }
+  .total-chip .label{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; }
+  .total-chip .value{ font-size:1.05rem; font-weight:600; }
+  .mode-toggle{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .view-toggle{ flex:0 0 auto; }
+  .mode-toggle button{ flex:1; border:none; background:var(--surface-2); color:var(--text-dim); padding:9px 18px; font-size:.82rem; min-height:34px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+  .mode-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+  .workspace{ display:flex; flex:1; min-height:0; }
+  .palette{ flex:0 0 232px; border-right:1px solid var(--border); background:var(--surface); padding:16px 12px; overflow:hidden; }
+  .palette h2{ font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); margin:4px 8px 10px; font-weight:600; }
+  .block-card{ width:100%; display:flex; gap:10px; align-items:center; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:.82rem; font-weight:600; }
+  .block-icon{ flex:0 0 22px; width:22px; height:22px; border-radius:6px; background:var(--surface-2); }
+  .palette-note{ font-size:.72rem; color:var(--text-dim); line-height:1.5; padding:10px 8px 4px; border-top:1px solid var(--border); margin-top:8px; }
+  .canvas{ position:relative; flex:1; overflow:hidden; background-image:radial-gradient(var(--border) 1px, transparent 1px); background-size:22px 22px; }
+  .node{ position:absolute; width:210px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:9px 11px; box-shadow:var(--shadow); font-size:.8rem; }
+  .node .eyebrow{ font-size:.62rem; text-transform:uppercase; letter-spacing:.07em; color:var(--text-dim); }
+  .node .t{ font-weight:700; margin-top:1px; }
+  .node .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .sheet-backdrop{ position:fixed; inset:0; z-index:50; background:rgba(12,16,24,.55); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .sheet{ width:min(680px,100%); max-height:86vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:18px; }
+  .sheet h3{ margin:0 0 4px; font-size:.95rem; }
+  .sheet-sub{ margin:0 0 12px; font-size:.75rem; color:var(--text-dim); line-height:1.5; }
+  .sheet-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+  .model-read{ border:1px dashed var(--border); border-radius:10px; padding:12px; background:var(--surface); max-width:620px; }
+  .model-read-title{ font-size:.84rem; font-weight:600; }
+  .model-read-aside,.model-read-hint{ font-weight:400; color:var(--text-dim); font-size:.75rem; }
+  .model-read-hint{ margin:6px 0 0; }
+  .model-read-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+
+  /* ---- ux/31: the three selectors as a two-column form grid (copied from the ux/31 mockup) ---- */
+  .pipeline-identity{ display:grid; grid-template-columns:5rem 13rem; gap:4px 6px; align-items:center; flex:0 0 auto; }
+  .topbar-field{ display:contents; }
+  .topbar-field-label{ font-size:.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+  .topbar-field-box{ min-width:0; display:flex; align-items:center; gap:6px; }
+  .topbar-field-box > select{ flex:1 1 0; min-width:0; width:100%; padding:6px 9px; }
+
+  /* ---- NEW in ux/30 (spec §9) ---- */
+  .lock-mark{ width:11px; height:11px; margin-left:6px; vertical-align:-1px; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-btn.danger.is-locked:hover,.icon-btn.danger.is-locked.force-hover{ background:var(--border); color:var(--text); border-color:var(--accent); }
+  .edition-mark{ display:inline-block; margin-left:6px; padding:1px 7px; border:1px solid var(--border); border-radius:999px; font-size:.62rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); vertical-align:1px; }
+  .sheet-narrow{ width:min(440px,100%); }
+  .invite-body{ font-size:.85rem; line-height:1.55; }
+  .invite-body p{ margin:0 0 10px; }
+  .invite-mail{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:600; color:var(--accent); text-decoration:underline; text-underline-offset:2px; word-break:break-all; }
+  .invite-fallback{ font-size:.75rem; color:var(--text-dim); margin:2px 0 0; }
+  .invite-link-btn{ background:none; border:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  /* Narrow frame only: the proposed optional overflow-x (Q4). Not in the product today. */
+  .phone .topbar-row2{ overflow-x:auto; padding-bottom:4px; }
+  .phone .palette{ flex-basis:120px; }
+
+  /* spec-sheet bits */
+  .specimen{ display:grid; grid-template-columns:150px repeat(3, max-content); gap:12px 18px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; width:fit-content; }
+  .specimen .h{ font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); }
+  .faux-confirm{ width:330px; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); padding:14px 16px; font-size:.8rem; line-height:1.45; }
+  .faux-confirm .row{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 12 12"><rect x="2.25" y="5.25" width="7.5" height="5.5" rx="1.2"/><path d="M4 5.25V3.9a2 2 0 0 1 4 0v1.35"/></symbol>
+</svg>
+
+<!-- ============ templates, cloned into frames by the script at the foot ============ -->
+<template id="tpl-app">
+  <header class="topbar">
+    <div class="topbar-row topbar-row1">
+      <div class="brand">
+        <span class="brand-name">Gate &amp; Ledger</span>
+        <span class="brand-sub">workflow designer<span class="edition-mark">Preview</span></span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="mode-toggle view-toggle">
+        <button type="button" class="active">Canvas</button><button type="button">Tools</button><button type="button">Analysis</button><button type="button">Compare</button>
+      </div>
+      <div class="divider-v"></div>
+      <!-- the three selectors: the same online markup as the ux/31 mockup (Example team › Sprint delivery › L1) -->
+      <div class="pipeline-identity">
+        <div class="topbar-field"><span class="topbar-field-label">Project</span><div class="topbar-field-box"><select class="level-select" aria-label="Project"><option>Example team</option></select></div></div>
+        <div class="topbar-field"><span class="topbar-field-label">Workflow</span><div class="topbar-field-box"><select class="level-select" aria-label="Workflow"><option>Sprint delivery</option></select></div></div>
+        <div class="topbar-field"><span class="topbar-field-label">Level</span><div class="topbar-field-box"><select class="level-select" aria-label="Level"><option>L1 · crawl</option></select></div></div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="total-chip"><span class="label">Est. cost</span><span class="value mono">€2,310/mo</span></div>
+    </div>
+    <div class="topbar-row topbar-row2">
+      <div class="topbar-group">
+        <button class="icon-btn" disabled>Undo</button><button class="icon-btn" disabled>Redo</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="topbar-group">
+        <button class="icon-btn" data-reset title="Nothing to reset yet" disabled>Reset example</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="topbar-group">
+        <button class="icon-btn is-locked" aria-haspopup="dialog" aria-label="New workflow, switched off in this preview" title="New workflow — switched off in this preview">New<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+        <button class="icon-btn is-locked" aria-haspopup="dialog" aria-label="Duplicate, switched off in this preview" title="Duplicate — switched off in this preview">Duplicate<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+        <button class="icon-btn danger is-locked" aria-haspopup="dialog" aria-label="Delete, switched off in this preview" title="Delete — switched off in this preview">Delete<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="topbar-group">
+        <button class="icon-btn">Tidy</button><button class="icon-btn">Stage view</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="topbar-group">
+        <button class="icon-btn is-locked" aria-haspopup="dialog" aria-label="Copy, switched off in this preview" title="Copy — switched off in this preview">Copy<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+        <button class="icon-btn is-locked" aria-haspopup="dialog" aria-label="Paste, switched off in this preview" title="Paste — switched off in this preview">Paste<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="topbar-group">
+        <button class="icon-btn is-locked" aria-haspopup="dialog" aria-label="Import, switched off in this preview" title="Import — switched off in this preview">Import<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+        <button class="icon-btn primary is-locked" data-lock="Export" aria-haspopup="dialog" aria-label="Export, switched off in this preview" title="Export — switched off in this preview">Export<svg class="lock-mark" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside class="palette">
+      <h2>Blocks — click to add</h2>
+      <div class="block-card"><span class="block-icon"></span>Add trigger</div>
+      <div class="block-card"><span class="block-icon"></span>Add agent task</div>
+      <div class="block-card"><span class="block-icon"></span>Add human actor</div>
+      <div class="palette-note">Changes in this preview aren't saved. Reload the page, or use Reset example, to start over.</div>
+    </aside>
+    <main class="canvas">
+      <div class="node" style="left:36px;top:30px"><div class="eyebrow">Human actor</div><div class="t"><span class="dot" style="background:var(--type-gate)"></span>Refine the backlog</div></div>
+      <div class="node" style="left:300px;top:96px"><div class="eyebrow">Agent</div><div class="t"><span class="dot" style="background:var(--type-agent)"></span>Draft user stories</div></div>
+      <div class="node" style="left:564px;top:30px"><div class="eyebrow">Tool call</div><div class="t"><span class="dot" style="background:var(--type-tool)"></span>Ticket board</div></div>
+    </main>
+  </div>
+</template>
+
+<template id="tpl-modal">
+  <div class="sheet-backdrop">
+    <div class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-labelledby="inviteSheetTitle" aria-describedby="inviteBody">
+      <h3 id="inviteSheetTitle">This is a preview</h3>
+      <div id="inviteBody">
+        <p class="sheet-sub">Export is switched off here.</p>
+        <div class="invite-body">
+          <p>You can edit the example and open every view. Changes aren't saved, and importing, exporting and the copy-prompt buttons are off.</p>
+          <p>Want to map your own workflows? I'm looking for a few beta testers. Send a line about the process you'd map first to <a class="invite-mail" href="mailto:?subject=Workflow%20Designer%20beta">[beta address]</a>.</p>
+        </div>
+      </div>
+      <p class="invite-fallback" aria-live="polite">No mail app? <button class="invite-link-btn" type="button">Copy address</button></p>
+      <div class="sheet-actions"><button class="icon-btn primary force-focus" type="button">Close</button></div>
+    </div>
+  </div>
+</template>
+
+<div class="wrap">
+  <h1>Online teaser edition: mockup for ux/30 (revision 3)</h1>
+  <p class="mock-note">
+    Static mockup, built by hand from <code>index.html</code>'s CSS; <b>I have not opened it in a browser or measured it</b>.
+    Rev. 3: the topbar's document controls are now ux/31's three selectors (Example team › Sprint delivery › L1 · crawl, the online
+    seed); their states, edge cases and offline version are in <code>31-project-workflow-level.mockup.html</code>. Hover and focus states are
+    forced with classes. The app behind the modal at 390 px is today's desktop layout squeezed, not a mobile redesign (spec §10).
+    <button class="theme-btn" id="themeBtn" type="button">Toggle dark</button>
+  </p>
+
+  <div class="mock-label"><b>1.</b> Desktop (1180 px), at rest: Preview mark, the three selectors, Reset example (disabled until an edit), padlocks, the new palette note</div>
+  <div class="scroll-x"><div class="frame desk" data-app></div></div>
+  <p class="caption">Row 2: Undo Redo | Reset example | New Duplicate Delete | Tidy Stage view | Copy Paste | Import Export.
+    Undo, Redo, Tidy, Stage view work; the seven with a padlock open the invite. Export keeps its filled look (decision D4).</p>
+
+  <div class="mock-label"><b>2.</b> Desktop, the invite modal after clicking Export</div>
+  <div class="scroll-x"><div class="frame desk" data-app data-modal></div></div>
+
+  <div class="mock-label"><b>3.</b> Locked-control states</div>
+  <div class="specimen">
+    <span class="h"></span><span class="h">Rest</span><span class="h">Hover</span><span class="h">Focus (keyboard)</span>
+
+    <span class="h">Default (Import)</span>
+    <button class="icon-btn is-locked">Import<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn is-locked force-hover">Import<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn is-locked force-focus">Import<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+
+    <span class="h">Primary (Export)</span>
+    <button class="icon-btn primary is-locked">Export<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn primary is-locked force-hover">Export<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn primary is-locked force-focus">Export<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+
+    <span class="h">Danger (Delete): no red on hover</span>
+    <button class="icon-btn danger is-locked">Delete<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn danger is-locked force-hover">Delete<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    <button class="icon-btn danger is-locked force-focus">Delete<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+
+    <span class="h">For comparison: an unlocked Tidy</span>
+    <button class="icon-btn">Tidy</button>
+    <button class="icon-btn force-hover">Tidy</button>
+    <button class="icon-btn force-focus">Tidy</button>
+  </div>
+  <p class="caption">Not dimmed, not disabled. The padlock follows the label and takes its colour. Accessible name:
+    "Export, switched off in this preview" with <code>aria-haspopup="dialog"</code>; no <code>aria-disabled</code>. Entries inside a native list
+    (New project…, Create L3 from L2) cannot hold a padlock and say "(switched off)" instead: see the ux/31 mockup.</p>
+
+  <div class="mock-label"><b>4.</b> In-page lock: the Risks section's model-read slot (Copy risk-review prompt, Paste the answer)</div>
+  <div class="model-read">
+    <div class="model-read-title">Model read <span class="model-read-aside">· not part of the status</span></div>
+    <p class="model-read-hint">Copy this, paste it into any chat model, then paste the answer back here. The prompt already includes the workflow and the findings above.</p>
+    <div class="model-read-actions">
+      <button type="button" class="icon-btn primary is-locked" aria-haspopup="dialog" aria-label="Copy risk-review prompt, switched off in this preview">Copy risk-review prompt<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+      <button type="button" class="icon-btn is-locked" aria-haspopup="dialog" aria-label="Paste the answer, switched off in this preview">Paste the answer<svg class="lock-mark" aria-hidden="true"><use href="#i-lock"/></svg></button>
+    </div>
+  </div>
+  <p class="caption">The explanatory text stays; the buttons carry the padlock. Re-analyse (top of the Analysis view) gets the same treatment.</p>
+
+  <div class="mock-label"><b>5.</b> Reset example: three states</div>
+  <div style="display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start">
+    <div>
+      <div class="topbar-group"><button class="icon-btn" disabled title="Nothing to reset yet">Reset example</button></div>
+      <p class="caption">Nothing edited yet: disabled, like Undo.</p>
+    </div>
+    <div>
+      <div class="topbar-group"><button class="icon-btn" title="Put the example back as it was">Reset example</button></div>
+      <p class="caption">After any edit: enabled. Plain button, not red, not filled.</p>
+    </div>
+    <div>
+      <div class="faux-confirm" role="img" aria-label="The browser's confirmation dialog, drawn for the wording only">
+        Put the example back as it was? Your changes are discarded, and this can't be undone.
+        <div class="row"><button class="icon-btn" type="button">Cancel</button><button class="icon-btn primary" type="button">OK</button></div>
+      </div>
+      <p class="caption">On click: the browser's own <code>confirm()</code>, as Delete uses today (drawn here only to show the words).</p>
+    </div>
+  </div>
+
+  <div class="mock-label"><b>6.</b> Preview mark, close up</div>
+  <div class="topbar" style="width:fit-content;border:1px solid var(--border);border-radius:10px">
+    <div class="brand"><span class="brand-name">Gate &amp; Ledger</span><span class="brand-sub">workflow designer<span class="edition-mark">Preview</span></span></div>
+  </div>
+  <p class="caption">An outlined pill in the same family as the level pills. Not a button; no tooltip. The offline tool shows nothing here.</p>
+
+  <div class="mock-label"><b>7.</b> 390 px wide: the same two states</div>
+  <div class="phones">
+    <div>
+      <div class="frame phone" data-app></div>
+      <p class="caption">At rest. The three selectors are a 311 px grid in a 350 px container. Reset example is second in the
+        action row, which scrolls sideways (proposed <code>overflow-x:auto</code>, spec Q4; today's app clips this row).</p>
+    </div>
+    <div>
+      <div class="frame phone" data-app data-modal></div>
+      <p class="caption">Modal at 390 px: about 342 px wide, address wraps, Close reachable.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function tpl(id){ return document.getElementById(id).content.cloneNode(true); }
+  document.querySelectorAll('[data-app]').forEach(function(f){
+    f.appendChild(tpl('tpl-app'));
+    if (f.hasAttribute('data-modal')) {
+      f.appendChild(tpl('tpl-modal'));
+      var ex = f.querySelector('[data-lock="Export"]'); if (ex) ex.classList.add('force-focus');
+    }
+  });
+  // The modal frames show Reset enabled (the visitor has edited); the rest of the page shows it at rest (disabled).
+  document.querySelectorAll('[data-modal] [data-reset]').forEach(function(b){ b.disabled = false; b.title = 'Put the example back as it was'; });
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var r = document.documentElement;
+    var dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+</script>
+</body>
+</html>

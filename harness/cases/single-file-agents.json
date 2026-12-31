@@ -1,0 +1,10 @@
+{
+  "id": "single-file-agents",
+  "input": "sim/run.sh single-file-agents: the installer on a one-file app that already has agent instructions",
+  "expected": "every check in sim/fixtures/single-file-agents/checks.json green (15/15)",
+  "why": "A correct installer passes its own practice installs; each check is a promise the spec makes.",
+  "lastSeen": "2026-10-10: 15/15",
+  "replayCost": "$2.64",
+  "confirmedBy": "Kimmo",
+  "confirmedOn": "2026-11-07"
+}

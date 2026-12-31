@@ -1,0 +1,19 @@
+{
+  "name": "botracer-installer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Botracer Installer, the Mac app (IN-9). The page and server run without installing anything; the window needs Electron.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "serve": "node server.mjs",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "electron": "44.10.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.322",
+    "zod": "4.6.6"
+  }
+}

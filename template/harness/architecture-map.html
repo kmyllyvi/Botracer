@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture map</title>
+<!--
+  Architecture map. One self-contained file: opens from file://, no build step, no external
+  requests (system fonts stand in for Inter Tight and IBM Plex Mono). Look: design/concept/
+  (Signage), pattern D, the lane board.
+  The install fills ONLY the JSON block with id="map-data"; everything else is the template.
+  Rules for the JSON: every node says where in the repo it was read from (`src`); a node nothing
+  in the repo proves is not drawn, it goes in `unknown`; key NAMES of settings only, never values.
+-->
+<style>
+*{margin:0;box-sizing:border-box}
+:root{--bg:#fff;--ink:#111;--ink-2:#555;--ink-3:#8A8A85;--rule:#ddd;--lane:#F2F2F0;--lane-line:#BDBDB8;
+--yellow:#FFC400;--hl:#FFF6CC;--agent:#2747D9;--human:#E8562A;--tool:#1E8E5A;--file:#111;
+--sans:"Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--ink:#f2f2f0;--ink-2:#bbb;--ink-3:#888;--rule:#333;--lane:#1c1c1c;--lane-line:#555;--hl:#2a2400;--file:#f2f2f0}}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.4;padding:0 0 64px}
+.mono{font-family:var(--mono)}.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.top{display:flex;align-items:center;gap:16px;padding:16px 64px;border-bottom:2px solid var(--ink)}
+.mark{width:22px;height:22px;background:var(--yellow);flex:none}
+.top b{font-weight:800;font-size:16px}.top .sub{font-size:12px;color:var(--ink-2)}
+.ctx{margin-left:auto;font:600 11px var(--mono);padding:2px 8px;background:var(--ink);color:var(--bg)}
+main{padding:40px 64px 0}
+h1{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.lede{margin:8px 0 24px;color:var(--ink-2);max-width:70ch}
+.draft{display:inline-block;margin-bottom:24px;font:600 12px var(--mono);border:2px dashed var(--lane-line);padding:4px 10px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 24px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:8px;display:block}
+.lane{display:grid;grid-template-columns:150px 1fr;border-top:2px solid var(--ink)}
+.lane>.lh{padding:14px 12px 14px 0}.lane>.lh .cap{color:var(--ink-2)}.lane>.lh p{font-size:12px;color:var(--ink-3);margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:14px 0 20px}
+.card{border:2px solid var(--ink);border-top-width:8px;background:var(--bg);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card[data-role=agent]{border-top-color:var(--agent)}.card[data-role=human]{border-top-color:var(--human)}
+.card[data-role=tool]{border-top-color:var(--tool)}.card[data-role=file]{border-top-color:var(--file)}
+.card[data-state=draft]{border:2px dashed var(--lane-line);border-top:8px solid var(--lane-line);color:var(--ink-2)}
+.card[data-state=draft][data-role=agent]{border-top-color:var(--agent)}.card[data-state=draft][data-role=human]{border-top-color:var(--human)}
+.card[data-state=draft][data-role=tool]{border-top-color:var(--tool)}.card[data-state=draft][data-role=file]{border-top-color:var(--file)}
+.card[aria-pressed=true]{outline:4px solid var(--yellow)}
+.card .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.card .n{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:2px 0}
+.card .d{font-size:13px}.card .s{font:11px var(--mono);margin-top:8px;color:var(--ink-2);word-break:break-all}
+.detail{background:var(--hl);border:2px solid var(--ink);padding:16px 20px;margin-top:24px}
+.detail:empty{display:none}.detail h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.detail dl{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;margin-top:10px;font-size:14px}
+.detail dt{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:2px}
+.detail dd{font-family:var(--mono);font-size:13px;word-break:break-all}.detail dd.p{font-family:var(--sans)}
+.floor{background:var(--ink);color:var(--bg);padding:20px 64px;margin-top:40px}
+.floor .cap{color:var(--yellow)}.floor ul{margin:8px 0 0 18px;font-size:13px}
+.floor .none{font-size:13px;margin-top:8px}
+@media (max-width:760px){.top,main,.floor{padding-left:16px;padding-right:16px}.lane{grid-template-columns:1fr}.lane>.lh{padding-bottom:0}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="mark" aria-hidden="true"></div><div><b id="product">Product</b><div class="sub">Architecture map</div></div><span class="ctx mono" id="ctx"></span></div>
+<main>
+<h1>How it is built</h1>
+<p class="lede" id="lede"></p>
+<div class="draft" id="draft"></div>
+<div class="legend" aria-label="Legend">
+  <span><i style="background:var(--agent)"></i>your code</span>
+  <span><i style="background:var(--tool)"></i>a service it connects to</span>
+  <span><i style="background:var(--file)"></i>stores data or files</span>
+  <span><i style="background:var(--human)"></i>people and clients</span>
+  <span><i style="border:2px solid var(--ink);height:12px"></i>found in the repo</span>
+  <span><i style="border:2px dashed var(--lane-line);height:12px"></i>inferred, check it</span>
+</div>
+<div id="lanes"></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+</main>
+<div class="floor"><div class="cap">Not found in the repo</div><div id="unknown"></div></div>
+
+<script type="application/json" id="map-data">
+{
+  "product": "Example app",
+  "context": "greenfield",
+  "date": "YYYY-MM-DD",
+  "status": "draft",
+  "lede": "What it is, in one sentence.",
+  "nodes": [
+    {"id":"users","lane":"people","kind":"human","name":"Users","what":"Who uses it.","src":"intent.md"},
+    {"id":"app","lane":"app","kind":"agent","name":"The app","what":"The code in this repo.","src":"package.json"},
+    {"id":"db","lane":"data","kind":"file","name":"Database","what":"Where its data lives.","src":"TODO","inferred":true}
+  ],
+  "edges": [
+    {"from":"users","to":"app","label":"use"},
+    {"from":"app","to":"db","label":"reads and writes"}
+  ],
+  "unknown": ["Where it is deployed: no deploy config found."]
+}
+</script>
+
+<script>
+(function(){
+  // Data only: this script draws what the JSON says and invents nothing.
+  var D=JSON.parse(document.getElementById("map-data").textContent);
+  var LANES=[["people","People and clients","Who reaches it"],["app","The app","Code in this repo"],
+    ["service","Connected services","Called by the code, run by someone else"],
+    ["data","Data and files","Where things are kept"],["run","Build and run","CI, deploy, scheduled work"]];
+  var KIND={agent:"your code",tool:"service",file:"data",human:"people"};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  document.getElementById("product").textContent=D.product;
+  document.getElementById("ctx").textContent=D.context;
+  document.getElementById("lede").textContent=D.lede||"";
+  document.getElementById("draft").textContent=(D.status==="draft"?"Draft, ":"")+D.date+": written from the code. Check before relying on it.";
+  var byId={};D.nodes.forEach(function(n){byId[n.id]=n});
+  var lanes=document.getElementById("lanes"),detail=document.getElementById("detail"),cards={};
+  LANES.forEach(function(L){
+    var ns=D.nodes.filter(function(n){return n.lane===L[0]});if(!ns.length)return;
+    var row=el("section","lane"),h=el("div","lh");h.appendChild(el("div","cap",L[1]));h.appendChild(el("p",null,L[2]));
+    var box=el("div","cards");
+    ns.forEach(function(n){
+      var b=el("button","card");b.type="button";b.dataset.role=n.kind;b.dataset.state=n.inferred?"draft":"found";
+      b.setAttribute("aria-pressed","false");
+      b.appendChild(el("div","k",KIND[n.kind]||n.kind));b.appendChild(el("div","n",n.name));
+      b.appendChild(el("div","d",n.what||""));b.appendChild(el("div","s","read from: "+(n.src||"?")));
+      b.onclick=function(){show(n.id)};cards[n.id]=b;box.appendChild(b)});
+    row.appendChild(h);row.appendChild(box);lanes.appendChild(row)});
+  function show(id){
+    Object.keys(cards).forEach(function(k){cards[k].setAttribute("aria-pressed",k===id?"true":"false")});
+    var n=byId[id];detail.textContent="";detail.appendChild(el("h2",null,n.name));
+    var dl=el("dl");function row(t,v,p){if(!v)return;dl.appendChild(el("dt",null,t));dl.appendChild(el("dd",p?"p":"",v))}
+    row("What it is",n.what,1);row("Read from",n.src);row("Settings (names)",(n.keys||[]).join(", "));
+    row("How sure",n.inferred?"Inferred. Check it.":"Found in the repo.",1);
+    var out=D.edges.filter(function(e){return e.from===id}).map(function(e){return e.label+" → "+(byId[e.to]||{}).name});
+    var inn=D.edges.filter(function(e){return e.to===id}).map(function(e){return (byId[e.from]||{}).name+" → "+e.label});
+    row("Talks to",out.join("; "),1);row("Used by",inn.join("; "),1);detail.appendChild(dl)}
+  var u=document.getElementById("unknown");
+  if(D.unknown&&D.unknown.length){var ul=el("ul");D.unknown.forEach(function(x){ul.appendChild(el("li",null,x))});u.appendChild(ul)}
+  else u.appendChild(el("p","none","Nothing missing that the repo could have shown."));
+})();
+</script>
+</body>
+</html>

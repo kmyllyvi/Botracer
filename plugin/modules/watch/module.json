@@ -1,0 +1,141 @@
+{
+  "id": "watch",
+  "name": "Watch",
+  "state": "built",
+  "sentence": "When it runs unattended, failures reach a person and come back as work.",
+  "source": "docs/MODULES.md → The modules, Every catalogue part, placed (M-A, M-B, M-D, Kimmo 2026-11-12)",
+  "cards": [
+    {
+      "id": "alerts",
+      "name": "Alerts + run log",
+      "state": "v1",
+      "kind": "monitoring",
+      "phase": "RUN",
+      "sentence": "When something unattended fails, a named person hears about it.",
+      "neededBy": [
+        "F",
+        "G"
+      ]
+    },
+    {
+      "id": "tracker",
+      "name": "Error tracking",
+      "state": "v1",
+      "kind": "connector",
+      "phase": "RUN",
+      "sentence": "Errors from the live product, read back from the tracker you pick.",
+      "needs": [
+        "alerts"
+      ],
+      "tools": [
+        "Sentry",
+        "Rollbar",
+        "GlitchTip",
+        "another"
+      ]
+    },
+    {
+      "id": "triage",
+      "name": "Triage agent",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "RUN → INTENT",
+      "sentence": "Turns errors into backlog items in Intake.",
+      "needs": [
+        "alerts",
+        "backlog"
+      ]
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse checks",
+      "state": "v1",
+      "kind": "monitoring",
+      "phase": "RUN",
+      "sentence": "Up or down, expiring certificates and keys, fresh backups, a weekly test restore.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "crosschecks",
+      "name": "Cross-checks",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "RUN",
+      "sentence": "Reads the tracker against GitHub and a shared docs folder against the repo, flags where they disagree and proposes a fix, never applying it.",
+      "needs": [
+        "backlog",
+        "wiring"
+      ]
+    },
+    {
+      "id": "traces",
+      "name": "Traces",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "What each run did, how long it took and what it cost, in one place.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "runagents",
+      "name": "Run agents",
+      "state": "v1",
+      "kind": "agent",
+      "phase": "RUN",
+      "sentence": "Four watchers (cost, connections, newer models, improvements) read the live system and file items for a person; they never change anything.",
+      "needs": [
+        "watchdog"
+      ]
+    },
+    {
+      "id": "cost-loop",
+      "name": "Planned vs actual cost",
+      "state": "v1",
+      "kind": "monitoring",
+      "phase": "RUN",
+      "sentence": "Each month, the cost in the workflow drawing against what the runs really cost.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "registry",
+      "name": "Registry",
+      "state": "v1",
+      "kind": "monitoring",
+      "phase": "RUN",
+      "sentence": "Every member of a set that costs money or carries risk is listed with an owner; one live but unlisted, or listed but gone or overdue for review, fails by name.",
+      "needs": [
+        "alerts"
+      ]
+    },
+    {
+      "id": "scanwaivers",
+      "name": "Scan waivers that run out",
+      "state": "v1",
+      "kind": "script",
+      "phase": "RUN",
+      "sentence": "A dependency or image scan finding you accept for now gets a reason, a link and an end date at most 30 days out. It stays visible as waived, and the scan goes red again when the date passes. Nothing that runs in production is waived."
+    }
+  ],
+  "parts": [
+    "ops",
+    "triage",
+    "pulse",
+    "traces",
+    "runagents",
+    "cost-loop",
+    "crosschecks",
+    "registry"
+  ],
+  "claims": [
+    "G10",
+    "G12",
+    "G14"
+  ],
+  "coming": []
+}
